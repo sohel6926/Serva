@@ -1075,7 +1075,7 @@ export function AdminDashboardPage() {
           list = [newKyc, ...list];
         }
       }
-    } catch {}
+    } catch { }
     return list;
   });
 
@@ -1410,12 +1410,12 @@ export function AdminDashboardPage() {
     const updated = partnersList.map((p) =>
       p.id === selectedPartnerForWageEdit.id
         ? {
-            ...p,
-            wageBasis: editWageBasis,
-            dailyWagePaise: editDailyWage * 100,
-            hourlyWagePaise: editHourlyWage * 100,
-            operatorHourlyWagePaise: editOperatorWage * 100,
-          }
+          ...p,
+          wageBasis: editWageBasis,
+          dailyWagePaise: editDailyWage * 100,
+          hourlyWagePaise: editHourlyWage * 100,
+          operatorHourlyWagePaise: editOperatorWage * 100,
+        }
         : p
     );
     setPartnersList(updated);
@@ -3038,11 +3038,10 @@ export function AdminDashboardPage() {
                               <div
                                 key={cat.id}
                                 onClick={() => setSelectedAdminCategory(cat.id)}
-                                className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                                  isSelected
-                                    ? 'bg-[#F1F6FF] border-[#0B5FD9] shadow-xs'
-                                    : 'bg-white border-[#EAF2FF] hover:border-[#BED5FA] hover:bg-[#F8FAFD]'
-                                }`}
+                                className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${isSelected
+                                  ? 'bg-[#F1F6FF] border-[#0B5FD9] shadow-xs'
+                                  : 'bg-white border-[#EAF2FF] hover:border-[#BED5FA] hover:bg-[#F8FAFD]'
+                                  }`}
                               >
                                 <div className="flex items-center gap-3 min-w-0">
                                   <span className="text-2xl shrink-0 p-1 rounded-xl bg-white border border-[#DCE7F9] shadow-2xs">
@@ -3374,9 +3373,8 @@ export function AdminDashboardPage() {
                   {bannersList.map((banner) => (
                     <div
                       key={banner.id}
-                      className={`bg-white rounded-3xl border overflow-hidden shadow-sm flex flex-col justify-between transition-all ${
-                        banner.active ? 'border-[#DCE7F9]' : 'border-gray-200 opacity-60 bg-gray-50/50'
-                      }`}
+                      className={`bg-white rounded-3xl border overflow-hidden shadow-sm flex flex-col justify-between transition-all ${banner.active ? 'border-[#DCE7F9]' : 'border-gray-200 opacity-60 bg-gray-50/50'
+                        }`}
                     >
                       <div>
                         {/* Banner Image Preview */}
@@ -3391,9 +3389,8 @@ export function AdminDashboardPage() {
                           {/* Status Pill on Image */}
                           <div className="absolute top-3 left-3 flex items-center gap-2">
                             <span
-                              className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
-                                banner.active ? 'bg-emerald-500 text-white shadow-xs' : 'bg-gray-700 text-gray-200'
-                              }`}
+                              className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${banner.active ? 'bg-emerald-500 text-white shadow-xs' : 'bg-gray-700 text-gray-200'
+                                }`}
                             >
                               {banner.active ? '● LIVE ACTIVE' : 'PAUSED'}
                             </span>
@@ -3428,11 +3425,10 @@ export function AdminDashboardPage() {
                         <button
                           type="button"
                           onClick={() => handleToggleBanner(banner.id)}
-                          className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
-                            banner.active
-                              ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
-                              : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                          }`}
+                          className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${banner.active
+                            ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                            }`}
                         >
                           {banner.active ? 'Pause Banner' : 'Activate Banner'}
                         </button>
@@ -3633,7 +3629,7 @@ export function AdminDashboardPage() {
                             </button>
                           </div>
 
-                          {/* Modular Permissions 2-Column Grid */}
+                          {/* 15 Modules 2-Column Grid */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {ADMIN_MODULES.map((module) => {
                               const isChecked = newStaffPermissions.includes(module.id);
@@ -3645,18 +3641,16 @@ export function AdminDashboardPage() {
                                       isChecked ? prev.filter((id) => id !== module.id) : [...prev, module.id]
                                     );
                                   }}
-                                  className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 select-none ${
-                                    isChecked
-                                      ? 'border-[#0B5FD9] bg-[#F1F6FF] shadow-2xs'
-                                      : 'border-[#EAF2FF] bg-[#F8FAFD] hover:bg-white hover:border-[#BED5FA]'
-                                  }`}
+                                  className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 select-none ${isChecked
+                                    ? 'border-[#0B5FD9] bg-[#F1F6FF] shadow-2xs'
+                                    : 'border-[#EAF2FF] bg-[#F8FAFD] hover:bg-white hover:border-[#BED5FA]'
+                                    }`}
                                 >
                                   <div
-                                    className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 border ${
-                                      isChecked
-                                        ? 'bg-[#0B5FD9] text-white border-[#0B5FD9]'
-                                        : 'border-gray-300 bg-white text-transparent'
-                                    }`}
+                                    className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 border ${isChecked
+                                      ? 'bg-[#0B5FD9] text-white border-[#0B5FD9]'
+                                      : 'border-gray-300 bg-white text-transparent'
+                                      }`}
                                   >
                                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                                   </div>
@@ -3909,9 +3903,8 @@ export function AdminDashboardPage() {
                         .map((member) => (
                           <div
                             key={member.id}
-                            className={`bg-white rounded-3xl p-5 border shadow-sm transition-all flex flex-col justify-between ${
-                              member.status === 'ACTIVE' ? 'border-[#DCE7F9]' : 'border-gray-200 opacity-60 bg-gray-50/50'
-                            }`}
+                            className={`bg-white rounded-3xl p-5 border shadow-sm transition-all flex flex-col justify-between ${member.status === 'ACTIVE' ? 'border-[#DCE7F9]' : 'border-gray-200 opacity-60 bg-gray-50/50'
+                              }`}
                           >
                             <div className="space-y-3.5">
                               {/* Member Header */}
@@ -3927,11 +3920,10 @@ export function AdminDashboardPage() {
                                         {member.firstName} {member.lastName}
                                       </h3>
                                       <span
-                                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                          member.status === 'ACTIVE'
-                                            ? 'bg-emerald-100 text-emerald-800'
-                                            : 'bg-rose-100 text-rose-800'
-                                        }`}
+                                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${member.status === 'ACTIVE'
+                                          ? 'bg-emerald-100 text-emerald-800'
+                                          : 'bg-rose-100 text-rose-800'
+                                          }`}
                                       >
                                         {member.status}
                                       </span>
@@ -3970,7 +3962,7 @@ export function AdminDashboardPage() {
                                   <span>Assigned Modules:</span>
                                 </span>
                                 <span className="font-bold text-[#0B5FD9] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-                                  {member.permissions.length} of {ADMIN_MODULES.length} Enabled
+                                  {member.permissions.length} of 15 Enabled
                                 </span>
                               </div>
                             </div>
@@ -3980,11 +3972,10 @@ export function AdminDashboardPage() {
                               <button
                                 type="button"
                                 onClick={() => handleToggleStaff(member.id)}
-                                className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
-                                  member.status === 'ACTIVE'
-                                    ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
-                                    : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                                }`}
+                                className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${member.status === 'ACTIVE'
+                                  ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+                                  : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                  }`}
                               >
                                 {member.status === 'ACTIVE' ? 'Suspend Access' : 'Activate Access'}
                               </button>
@@ -4302,11 +4293,10 @@ export function AdminDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setPartnerSubTab('all')}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      partnerSubTab === 'all'
-                        ? 'bg-[#0B5FD9] text-white shadow-xs'
-                        : 'bg-white border border-[#DCE7F9] text-[#5B6B8C] hover:text-[#0A1F5C]'
-                    }`}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${partnerSubTab === 'all'
+                      ? 'bg-[#0B5FD9] text-white shadow-xs'
+                      : 'bg-white border border-[#DCE7F9] text-[#5B6B8C] hover:text-[#0A1F5C]'
+                      }`}
                   >
                     All Service Partners ({partnersList.length})
                   </button>
@@ -4314,11 +4304,10 @@ export function AdminDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setPartnerSubTab('wages')}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                      partnerSubTab === 'wages'
-                        ? 'bg-[#16A34A] text-white shadow-xs'
-                        : 'bg-white border border-[#DCE7F9] text-[#5B6B8C] hover:text-[#0A1F5C]'
-                    }`}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${partnerSubTab === 'wages'
+                      ? 'bg-[#16A34A] text-white shadow-xs'
+                      : 'bg-white border border-[#DCE7F9] text-[#5B6B8C] hover:text-[#0A1F5C]'
+                      }`}
                   >
                     <DollarSign className="w-3.5 h-3.5" />
                     <span>Worker & Machinery Wage Profiles ({partnersList.filter((p) => p.wageBasis).length})</span>
@@ -4327,11 +4316,10 @@ export function AdminDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setPartnerSubTab('interior_design')}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
-                      partnerSubTab === 'interior_design'
-                        ? 'bg-[#0A1F5C] text-white shadow-xs'
-                        : 'bg-white border border-[#DCE7F9] text-[#5B6B8C] hover:text-[#0A1F5C]'
-                    }`}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${partnerSubTab === 'interior_design'
+                      ? 'bg-[#0A1F5C] text-white shadow-xs'
+                      : 'bg-white border border-[#DCE7F9] text-[#5B6B8C] hover:text-[#0A1F5C]'
+                      }`}
                   >
                     <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                     <span>Interior Design & Portfolios Hub (6 Designers)</span>
@@ -4343,11 +4331,10 @@ export function AdminDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setPartnerSubTab('event_planners')}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
-                      partnerSubTab === 'event_planners'
-                        ? 'bg-purple-800 text-white shadow-xs'
-                        : 'bg-white border border-[#DCE7F9] text-[#5B6B8C] hover:text-[#0A1F5C]'
-                    }`}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${partnerSubTab === 'event_planners'
+                      ? 'bg-purple-800 text-white shadow-xs'
+                      : 'bg-white border border-[#DCE7F9] text-[#5B6B8C] hover:text-[#0A1F5C]'
+                      }`}
                   >
                     <Calendar className="w-3.5 h-3.5 text-purple-400" />
                     <span>Event Planners &amp; Portfolios Hub (6 Planners)</span>
@@ -4409,11 +4396,10 @@ export function AdminDashboardPage() {
                               </td>
                               <td className="py-3.5 px-4">
                                 <span
-                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                    p.status === 'ACTIVE'
-                                      ? 'bg-emerald-100 text-emerald-800'
-                                      : 'bg-red-100 text-red-800'
-                                  }`}
+                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${p.status === 'ACTIVE'
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-red-100 text-red-800'
+                                    }`}
                                 >
                                   {p.status}
                                 </span>
@@ -4432,11 +4418,10 @@ export function AdminDashboardPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleTogglePartnerBlock(p.id)}
-                                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                                      p.status === 'ACTIVE'
-                                        ? 'border border-red-200 text-red-600 hover:bg-red-50'
-                                        : 'border border-emerald-200 text-emerald-600 hover:bg-emerald-50'
-                                    }`}
+                                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${p.status === 'ACTIVE'
+                                      ? 'border border-red-200 text-red-600 hover:bg-red-50'
+                                      : 'border border-emerald-200 text-emerald-600 hover:bg-emerald-50'
+                                      }`}
                                   >
                                     {p.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
                                   </button>
@@ -4748,11 +4733,10 @@ export function AdminDashboardPage() {
                               key={st}
                               type="button"
                               onClick={() => setAdminInquiryStatusFilter(st)}
-                              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                                adminInquiryStatusFilter === st
-                                  ? 'bg-[#0B5FD9] text-white shadow-xs'
-                                  : 'bg-[#F1F6FF] text-[#5B6B8C] hover:text-[#0A1F5C]'
-                              }`}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${adminInquiryStatusFilter === st
+                                ? 'bg-[#0B5FD9] text-white shadow-xs'
+                                : 'bg-[#F1F6FF] text-[#5B6B8C] hover:text-[#0A1F5C]'
+                                }`}
                             >
                               {st === 'ALL' ? 'All Leads' : st.replace(/_/g, ' ')}
                             </button>
@@ -5005,11 +4989,10 @@ export function AdminDashboardPage() {
                               key={st}
                               type="button"
                               onClick={() => setAdminEventInquiryFilter(st)}
-                              className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                                adminEventInquiryFilter === st
-                                  ? 'bg-purple-700 text-white shadow-2xs'
-                                  : 'bg-[#F8FAFD] text-[#5B6B8C] border border-[#DCE7F9]'
-                              }`}
+                              className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${adminEventInquiryFilter === st
+                                ? 'bg-purple-700 text-white shadow-2xs'
+                                : 'bg-[#F8FAFD] text-[#5B6B8C] border border-[#DCE7F9]'
+                                }`}
                             >
                               {st}
                             </button>
@@ -5449,33 +5432,30 @@ export function AdminDashboardPage() {
                         <button
                           type="button"
                           onClick={() => setEditWageBasis('DAILY')}
-                          className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                            editWageBasis === 'DAILY'
-                              ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
-                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                          }`}
+                          className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${editWageBasis === 'DAILY'
+                            ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                            }`}
                         >
                           Daily Basis
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditWageBasis('HOURLY')}
-                          className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                            editWageBasis === 'HOURLY'
-                              ? 'bg-blue-600 text-white border-blue-700 shadow-xs'
-                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                          }`}
+                          className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${editWageBasis === 'HOURLY'
+                            ? 'bg-blue-600 text-white border-blue-700 shadow-xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                            }`}
                         >
                           Hourly Basis
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditWageBasis('PER_SERVICE')}
-                          className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                            editWageBasis === 'PER_SERVICE'
-                              ? 'bg-purple-600 text-white border-purple-700 shadow-xs'
-                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                          }`}
+                          className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${editWageBasis === 'PER_SERVICE'
+                            ? 'bg-purple-600 text-white border-purple-700 shadow-xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                            }`}
                         >
                           Per Service
                         </button>
@@ -6694,11 +6674,10 @@ export function AdminDashboardPage() {
                       key={emoji}
                       type="button"
                       onClick={() => setNewCatIcon(emoji)}
-                      className={`w-8 h-8 rounded-xl text-base flex items-center justify-center border transition-all cursor-pointer ${
-                        newCatIcon === emoji
-                          ? 'border-[#0B5FD9] bg-[#EBF2FE] shadow-xs scale-105'
-                          : 'border-[#DCE7F9] bg-white hover:bg-gray-50'
-                      }`}
+                      className={`w-8 h-8 rounded-xl text-base flex items-center justify-center border transition-all cursor-pointer ${newCatIcon === emoji
+                        ? 'border-[#0B5FD9] bg-[#EBF2FE] shadow-xs scale-105'
+                        : 'border-[#DCE7F9] bg-white hover:bg-gray-50'
+                        }`}
                     >
                       {emoji}
                     </button>
@@ -6807,15 +6786,14 @@ export function AdminDashboardPage() {
                     { label: 'Events', src: '/src/assets/images/hero_events_1794821796128.jpg' },
                     { label: 'Agri', src: '/src/assets/images/hero_agriculture_1794821795928.jpg' },
                     { label: 'Moving', src: '/src/assets/images/hero_moving_1794821795552.jpg' },
-                    { label: 'Constr.', src: '/src/assets/images/hero_contractors_1794821794939.jpg' },
+                    { label: 'Constr.', src: '/src/assets/images/hero_contractors_1794821794462.jpg' },
                   ].map((preset) => (
                     <button
                       key={preset.label}
                       type="button"
                       onClick={() => setNewBannerImage(preset.src)}
-                      className={`relative rounded-xl overflow-hidden h-14 border transition-all ${
-                        newBannerImage === preset.src ? 'border-[#0B5FD9] ring-2 ring-[#0B5FD9]' : 'border-gray-200 opacity-70 hover:opacity-100'
-                      }`}
+                      className={`relative rounded-xl overflow-hidden h-14 border transition-all ${newBannerImage === preset.src ? 'border-[#0B5FD9] ring-2 ring-[#0B5FD9]' : 'border-gray-200 opacity-70 hover:opacity-100'
+                        }`}
                     >
                       <img src={preset.src} alt={preset.label} className="w-full h-full object-cover" />
                       <span className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[9px] font-bold py-0.5 text-center">

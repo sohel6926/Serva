@@ -544,6 +544,12 @@ export function HomePage() {
             <img
               src={currentSlide.image}
               alt={currentSlide.title}
+              onError={(e) => {
+                const target = e.currentTarget;
+                if (!target.src.includes('hero_contractors_1794821794462.jpg')) {
+                  target.src = '/src/assets/images/hero_contractors_1794821794462.jpg';
+                }
+              }}
               className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 ease-out"
             />
             {/* Elegant dark scrim for text clarity without masking the image */}
@@ -745,7 +751,18 @@ export function HomePage() {
 
           {/* Rotating Banner */}
           <div className="lg:col-span-6 serva-card overflow-hidden relative min-h-[280px] flex flex-col justify-end">
-            <img src={currentSlide.image} alt={currentSlide.title} referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" />
+            <img
+              src={currentSlide.image}
+              alt={currentSlide.title}
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                const target = e.currentTarget;
+                if (!target.src.includes('hero_contractors_1794821794462.jpg')) {
+                  target.src = '/src/assets/images/hero_contractors_1794821794462.jpg';
+                }
+              }}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F5C]/90 via-[#0A1F5C]/45 to-transparent" />
             <div className="relative z-10 p-6 sm:p-8 text-white space-y-3">
               <h2 className="text-2xl font-bold text-white leading-snug">{currentSlide.title}</h2>

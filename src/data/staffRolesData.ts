@@ -186,7 +186,7 @@ export function getStoredStaff(): StaffMember[] {
       });
       return sanitized;
     }
-  } catch {}
+  } catch { }
   return INITIAL_STAFF_MEMBERS;
 }
 

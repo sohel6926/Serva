@@ -59,7 +59,7 @@ export const DEFAULT_BANNERS: BannerItem[] = [
     id: 'banner-contractors-5',
     title: 'Turnkey Civil Construction & Interior Design',
     subtitle: 'Hire verified architects, structural engineers, false ceiling and luxury fitout teams.',
-    image: '/src/assets/images/hero_contractors_1794821794939.jpg',
+    image: '/src/assets/images/hero_contractors_1794821794462.jpg',
     to: '/contractors',
     cta: 'Consult Experts',
     placement: 'HERO_CAROUSEL',
@@ -80,7 +80,14 @@ export function getStoredBanners(): BannerItem[] {
     }
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
+      // Fix any cached banners with incorrect image paths
+      const sanitized = parsed.map((item: BannerItem) => {
+        if (item.image && item.image.includes('hero_contractors_1794821794939.jpg')) {
+          return { ...item, image: '/src/assets/images/hero_contractors_1794821794462.jpg' };
+        }
+        return item;
+      });
+      return sanitized;
     }
   } catch {}
   return DEFAULT_BANNERS;
