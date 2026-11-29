@@ -170,7 +170,26 @@ export function RepairingPage() {
   const { navigate } = useRouter();
   const { data: catalog, loading } = useHomeCatalog();
 
-  const [domain, setDomain] = useState<'Kitchen' | 'Bathroom' | 'Electrical' | 'Vehicle'>('Electrical');
+  const [domain, setDomain] = useState<'Kitchen' | 'Bathroom' | 'Electrical' | 'Vehicle'>(() => {
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const d = sp.get('domain');
+      if (d === 'Kitchen' || d === 'Bathroom' || d === 'Electrical' || d === 'Vehicle') {
+        return d;
+      }
+    }
+    return 'Electrical';
+  });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const d = sp.get('domain');
+      if (d === 'Kitchen' || d === 'Bathroom' || d === 'Electrical' || d === 'Vehicle') {
+        setDomain(d);
+      }
+    }
+  }, []);
   const [selectedIds, setSelectedIds] = useState<string[]>(['rep-e-bulb']);
   const [units, setUnits] = useState(1);
   const [notes, setNotes] = useState('');

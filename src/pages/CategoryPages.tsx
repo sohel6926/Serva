@@ -5,15 +5,19 @@ import {
   Calendar,
   Car,
   ChefHat,
+  Cpu,
   HardHat,
   Info,
+  Layers,
+  MessageSquare,
   Paintbrush,
   Sparkles,
   Sprout,
   Truck,
   Users,
+  Wind,
   Wrench,
-  MessageSquare,
+  Zap,
 } from 'lucide-react';
 import { PortfolioGallery } from '../components/gallery/PortfolioGallery.tsx';
 import { getServicePath } from '../components/search/SearchBar.tsx';
@@ -209,59 +213,169 @@ function SeededServicesGrid({
 }
 
 /* 1. HOME SERVICES */
+interface HomeSubService {
+  label: string;
+  tag: string;
+  to: string;
+  icon: React.ComponentType<{ className?: string }>;
+  image: string;
+  badge?: string;
+  startingPrice?: string;
+}
+
+interface HomeCategoryGroup {
+  id: string;
+  title: string;
+  shortName: string;
+  icon: React.ComponentType<{ className?: string }>;
+  iconBg: string;
+  iconFg: string;
+  description: string;
+  badge: string;
+  items: HomeSubService[];
+}
+
+const HOME_SERVICE_GROUPS: HomeCategoryGroup[] = [
+  {
+    id: 'repairs',
+    title: 'Repairs & Maintenance',
+    shortName: 'Repairs (4)',
+    icon: Wrench,
+    iconBg: 'bg-blue-50 border border-blue-200',
+    iconFg: 'text-[#0B5FD9]',
+    badge: '4 Services',
+    description: 'Plumbing, electrical wiring, AC servicing & household appliances',
+    items: [
+      {
+        label: 'Plumbing',
+        tag: 'Pipes, Taps & Drains',
+        to: '/home-services/repairing?domain=Bathroom',
+        icon: Wrench,
+        image: '/src/assets/images/svc_plumbing_1794825491603.jpg',
+        badge: 'Top Booked',
+        startingPrice: 'From ₹199',
+      },
+      {
+        label: 'Electrical',
+        tag: 'Wiring, MCB & Sockets',
+        to: '/home-services/repairing?domain=Electrical',
+        icon: Zap,
+        image: '/src/assets/images/svc_electrician_1794825491346.jpg',
+        badge: 'Verified',
+        startingPrice: 'From ₹149',
+      },
+      {
+        label: 'AC Service',
+        tag: 'Gas, Filter & Cooling',
+        to: '/home-services/repairing?domain=Electrical',
+        icon: Wind,
+        image: '/src/assets/images/svc_ac_appliance_1794825492024.jpg',
+        badge: 'Seasonal',
+        startingPrice: 'From ₹499',
+      },
+      {
+        label: 'Appliance Repair',
+        tag: 'Washing, Fridge & TV',
+        to: '/home-services/repairing?domain=Kitchen',
+        icon: Cpu,
+        image: '/src/assets/images/svc_washing_1794825492995.jpg',
+        badge: 'Multi-Brand',
+        startingPrice: 'From ₹299',
+      },
+    ],
+  },
+  {
+    id: 'cleaning',
+    title: 'Cleaning & Sanitization',
+    shortName: 'Cleaning (1)',
+    icon: Sparkles,
+    iconBg: 'bg-cyan-50 border border-cyan-200',
+    iconFg: 'text-cyan-700',
+    badge: 'Deep Hygiene',
+    description: 'Complete home deep cleaning, bathroom sanitization & floor scrubbing',
+    items: [
+      {
+        label: 'Cleaning',
+        tag: 'Home Deep Cleaning & Scrubbing',
+        to: '/home-services/cleaning',
+        icon: Sparkles,
+        image: '/src/assets/images/svc_home_cleaning_1794825493004.jpg',
+        badge: 'Deep Clean',
+        startingPrice: 'From ₹899',
+      },
+    ],
+  },
+  {
+    id: 'painting',
+    title: 'Painting & Wall Art',
+    shortName: 'Painting (1)',
+    icon: Paintbrush,
+    iconBg: 'bg-purple-50 border border-purple-200',
+    iconFg: 'text-purple-700',
+    badge: '3D Textures',
+    description: 'Interior & exterior painting, waterproof sealing & designer 3D wall art',
+    items: [
+      {
+        label: 'Painting & 3D Art',
+        tag: 'Wall Textures & 3D Artwork',
+        to: '/home-services/painting',
+        icon: Paintbrush,
+        image: '/src/assets/images/svc_wall_painting_1794825494920.jpg',
+        badge: 'Designer Finish',
+        startingPrice: 'Free Quote',
+      },
+    ],
+  },
+  {
+    id: 'cooking',
+    title: 'Cooking & Chef Services',
+    shortName: 'Cooking (1)',
+    icon: ChefHat,
+    iconBg: 'bg-amber-50 border border-amber-200',
+    iconFg: 'text-amber-700',
+    badge: 'Fresh Meals',
+    description: 'Trained daily home cooks, specialized regional cuisine & party chefs',
+    items: [
+      {
+        label: 'Cooking',
+        tag: 'Daily Home Cooks & Event Chefs',
+        to: '/home-services/cooking',
+        icon: ChefHat,
+        image: '/src/assets/images/svc_cooking_1794825494618.jpg',
+        badge: 'Custom Menu',
+        startingPrice: 'From ₹350/day',
+      },
+    ],
+  },
+  {
+    id: 'vehicle',
+    title: 'Vehicle Repair & Doorstep Mechanic',
+    shortName: 'Vehicle Repair (1)',
+    icon: Car,
+    iconBg: 'bg-emerald-50 border border-emerald-200',
+    iconFg: 'text-emerald-700',
+    badge: 'On-Demand',
+    description: 'Doorstep two-wheeler & four-wheeler servicing, battery jumpstart & diagnostics',
+    items: [
+      {
+        label: 'Vehicle Repair',
+        tag: 'Doorstep Bike & Car Mechanic',
+        to: '/home-services/repairing?domain=Vehicle',
+        icon: Car,
+        image: '/src/assets/images/svc_vehicle_repair_1794825492574.jpg',
+        badge: 'Doorstep Quick',
+        startingPrice: 'From ₹249',
+      },
+    ],
+  },
+];
+
 export function HomeServicesLandingPage() {
   const { services, loading } = useCategoryServices('home-services');
+  const [activeTab, setActiveTab] = useState<string>('all');
 
-  const tiles = [
-    {
-      label: 'Plumbing',
-      to: '/home-services/repairing',
-      icon: Wrench,
-      image: '/src/assets/images/svc_plumbing_1794825491603.jpg',
-    },
-    {
-      label: 'Electrical',
-      to: '/home-services/repairing',
-      icon: Wrench,
-      image: '/src/assets/images/svc_electrician_1794825491346.jpg',
-    },
-    {
-      label: 'Cleaning',
-      to: '/home-services/cleaning',
-      icon: Sparkles,
-      image: '/src/assets/images/svc_home_cleaning_1794825493004.jpg',
-    },
-    {
-      label: 'Painting & 3D Art',
-      to: '/home-services/painting',
-      icon: Paintbrush,
-      image: '/src/assets/images/svc_wall_painting_1794825494920.jpg',
-    },
-    {
-      label: 'Cooking',
-      to: '/home-services/cooking',
-      icon: ChefHat,
-      image: '/src/assets/images/svc_cooking_1794825494618.jpg',
-    },
-    {
-      label: 'AC Service',
-      to: '/home-services/repairing',
-      icon: Wrench,
-      image: '/src/assets/images/svc_ac_appliance_1794825492024.jpg',
-    },
-    {
-      label: 'Appliance Repair',
-      to: '/home-services/repairing',
-      icon: Wrench,
-      image: '/src/assets/images/svc_washing_1794825492995.jpg',
-    },
-    {
-      label: 'Vehicle Repair',
-      to: '/home-services/repairing',
-      icon: Car,
-      image: '/src/assets/images/svc_vehicle_repair_1794825492574.jpg',
-    },
-  ];
+  const totalServices = HOME_SERVICE_GROUPS.reduce((acc, g) => acc + g.items.length, 0);
+  const activeGroup = HOME_SERVICE_GROUPS.find((g) => g.id === activeTab);
 
   return (
     <div className="space-y-8 pb-16">
@@ -273,30 +387,234 @@ export function HomeServicesLandingPage() {
         ctaTo="/home-services/repairing"
       />
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-bold text-[#0A1F5C]">Choose a Home Service</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {tiles.map((tile) => (
-            <Link
-              key={tile.label}
-              to={tile.to}
-              className="serva-card serva-card-press overflow-hidden flex flex-col hover:border-[#0B5FD9] transition-colors group"
+      {/* ── Choose a Home Service (Categorized) ── */}
+      <section className="space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] uppercase font-extrabold tracking-wider text-[#0B5FD9] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                Categorized Directory
+              </span>
+              <span className="text-xs text-[#5B6B8C] font-semibold">
+                {totalServices} Verified Services
+              </span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black text-[#0A1F5C] mt-1.5 tracking-tight">
+              Choose a Home Service
+            </h2>
+            <p className="text-xs sm:text-sm text-[#5B6B8C] mt-0.5 font-medium">
+              Cleanly separated by category for easy, smooth navigation
+            </p>
+          </div>
+
+          {activeTab !== 'all' && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('all')}
+              className="self-start sm:self-auto text-xs font-bold text-[#0B5FD9] bg-blue-50 hover:bg-blue-100 px-3.5 py-1.5 rounded-xl border border-blue-200 transition-colors cursor-pointer"
             >
-              <ServiceCardMedia
-                src={tile.image}
-                alt={tile.label}
-                aspectClass="aspect-[16/10]"
-                FallbackIcon={tile.icon}
-              />
-              <div className="p-3.5 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#EAF2FF] text-[#0B5FD9] flex items-center justify-center shrink-0">
-                  <tile.icon className="w-4 h-4" />
-                </div>
-                <span className="text-sm font-bold text-[#0A1F5C] leading-tight">{tile.label}</span>
-              </div>
-            </Link>
-          ))}
+              ← View All Categories
+            </button>
+          )}
         </div>
+
+        {/* ── Category Filter Pills Bar ── */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar -mx-1 px-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab('all')}
+            className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeTab === 'all'
+                ? 'bg-[#0B5FD9] text-white shadow-sm ring-2 ring-[#0B5FD9]/20'
+                : 'bg-white text-[#5B6B8C] border border-[#EAF2FF] hover:border-[#BED5FA] hover:text-[#0A1F5C] hover:bg-[#F8FAFD]'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>All Categories</span>
+            <span
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                activeTab === 'all' ? 'bg-white/20 text-white' : 'bg-[#EAF2FF] text-[#0B5FD9]'
+              }`}
+            >
+              {totalServices}
+            </span>
+          </button>
+
+          {HOME_SERVICE_GROUPS.map((group) => {
+            const isActive = activeTab === group.id;
+            const Icon = group.icon;
+            return (
+              <button
+                key={group.id}
+                type="button"
+                onClick={() => setActiveTab(group.id)}
+                className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-[#0B5FD9] text-white shadow-sm ring-2 ring-[#0B5FD9]/20'
+                    : 'bg-white text-[#5B6B8C] border border-[#EAF2FF] hover:border-[#BED5FA] hover:text-[#0A1F5C] hover:bg-[#F8FAFD]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{group.shortName}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* ── Categorized Content ── */}
+        {activeTab === 'all' ? (
+          <div className="space-y-7">
+            {HOME_SERVICE_GROUPS.map((group) => (
+              <div key={group.id} className="space-y-3.5">
+                {/* Clean Category Group Header */}
+                <div className="flex items-center justify-between pb-2 border-b border-[#EAF2FF]">
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${group.iconBg} ${group.iconFg}`}
+                    >
+                      <group.icon className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-sm sm:text-base font-extrabold text-[#0A1F5C] leading-snug">
+                          {group.title}
+                        </h3>
+                        <span className="text-[10px] font-bold text-[#0B5FD9] bg-[#EAF2FF] px-2 py-0.5 rounded-full border border-blue-100 hidden sm:inline-block">
+                          {group.badge}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#5B6B8C] font-medium leading-tight">
+                        {group.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab(group.id)}
+                    className="text-xs font-bold text-[#0B5FD9] hover:underline flex items-center gap-1 cursor-pointer shrink-0 pl-2"
+                  >
+                    <span>Filter ({group.items.length})</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
+
+                {/* Cards Grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                  {group.items.map((item) => (
+                    <Link
+                      key={item.label}
+                      to={item.to}
+                      className="serva-card serva-card-press overflow-hidden flex flex-col hover:border-[#0B5FD9] transition-all group bg-white shadow-2xs hover:shadow-md"
+                    >
+                      <div className="relative">
+                        <ServiceCardMedia
+                          src={item.image}
+                          alt={item.label}
+                          aspectClass="aspect-[16/10]"
+                          FallbackIcon={item.icon}
+                        />
+                        {item.badge && (
+                          <span className="absolute top-2 left-2 bg-white/95 backdrop-blur-sm text-[#0A1F5C] text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow-xs border border-slate-200/60">
+                            {item.badge}
+                          </span>
+                        )}
+                      </div>
+                      <div className="p-3 sm:p-3.5 flex flex-col justify-between flex-1 gap-1">
+                        <div className="flex items-center gap-2">
+                          <div className="w-7 h-7 rounded-lg bg-[#EAF2FF] text-[#0B5FD9] flex items-center justify-center shrink-0 group-hover:bg-[#0B5FD9] group-hover:text-white transition-colors">
+                            <item.icon className="w-3.5 h-3.5" />
+                          </div>
+                          <span className="text-sm font-extrabold text-[#0A1F5C] leading-tight truncate group-hover:text-[#0B5FD9] transition-colors">
+                            {item.label}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#5B6B8C] font-medium leading-tight truncate pl-0.5">
+                          {item.tag}
+                        </p>
+                        <div className="mt-1.5 pt-1.5 border-t border-[#F1F6FF] flex items-center justify-between text-[11px]">
+                          <span className="font-bold text-[#0B5FD9] font-mono-num">
+                            {item.startingPrice}
+                          </span>
+                          <span className="text-[#0B5FD9] font-bold group-hover:translate-x-0.5 transition-transform flex items-center">
+                            Book <ArrowRight className="w-2.5 h-2.5 ml-0.5" />
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          /* Single Selected Category View */
+          activeGroup && (
+            <div className="space-y-4 animate-in fade-in duration-200">
+              <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#EAF2FF] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-xs ${activeGroup.iconBg} ${activeGroup.iconFg}`}
+                  >
+                    <activeGroup.icon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-extrabold text-[#0A1F5C]">{activeGroup.title}</h3>
+                    <p className="text-xs text-[#5B6B8C] font-medium">{activeGroup.description}</p>
+                  </div>
+                </div>
+                <span className="text-xs font-bold text-[#0B5FD9] bg-blue-50 px-3 py-1 rounded-full border border-blue-200 shrink-0">
+                  {activeGroup.items.length} {activeGroup.items.length === 1 ? 'Service' : 'Services'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                {activeGroup.items.map((item) => (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    className="serva-card serva-card-press overflow-hidden flex flex-col hover:border-[#0B5FD9] transition-all group bg-white shadow-2xs hover:shadow-md"
+                  >
+                    <div className="relative">
+                      <ServiceCardMedia
+                        src={item.image}
+                        alt={item.label}
+                        aspectClass="aspect-[16/10]"
+                        FallbackIcon={item.icon}
+                      />
+                      {item.badge && (
+                        <span className="absolute top-2 left-2 bg-white/95 backdrop-blur-sm text-[#0A1F5C] text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow-xs border border-slate-200/60">
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-3 sm:p-3.5 flex flex-col justify-between flex-1 gap-1">
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-lg bg-[#EAF2FF] text-[#0B5FD9] flex items-center justify-center shrink-0 group-hover:bg-[#0B5FD9] group-hover:text-white transition-colors">
+                          <item.icon className="w-3.5 h-3.5" />
+                        </div>
+                        <span className="text-sm font-extrabold text-[#0A1F5C] leading-tight truncate group-hover:text-[#0B5FD9] transition-colors">
+                          {item.label}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#5B6B8C] font-medium leading-tight truncate pl-0.5">
+                        {item.tag}
+                      </p>
+                      <div className="mt-1.5 pt-1.5 border-t border-[#F1F6FF] flex items-center justify-between text-[11px]">
+                        <span className="font-bold text-[#0B5FD9] font-mono-num">
+                          {item.startingPrice}
+                        </span>
+                        <span className="text-[#0B5FD9] font-bold group-hover:translate-x-0.5 transition-transform flex items-center">
+                          Book <ArrowRight className="w-2.5 h-2.5 ml-0.5" />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )
+        )}
       </section>
 
       <section className="space-y-3">
