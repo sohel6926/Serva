@@ -1,7 +1,86 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowRight, Info, Sprout, Users, Wrench } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, Info, ShieldCheck, Sprout, Users, Wrench } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
+
+export interface AgriWorkTypeOption {
+  id: string;
+  name: string;
+  telugu: string;
+  baseAcreRatePaise: number;
+  desc: string;
+}
+
+export const AGRI_WORK_TYPES: AgriWorkTypeOption[] = [
+  {
+    id: 'harvesting',
+    name: 'Harvesting & Crop Cutting',
+    telugu: 'కోత / పంట కోత',
+    baseAcreRatePaise: 320000,
+    desc: 'Cutting standing crop, gathering bunches, field sorting and bundling.',
+  },
+  {
+    id: 'sowing',
+    name: 'Sowing & Transplantation',
+    telugu: 'వరి నాట్లు / విత్తనాలు నాటుట',
+    baseAcreRatePaise: 280000,
+    desc: 'Nursery seedling lifting, row transplantation and seed placement.',
+  },
+  {
+    id: 'weeding',
+    name: 'Weeding & Intercultural Operations',
+    telugu: 'కలుపు తీత పనులు',
+    baseAcreRatePaise: 220000,
+    desc: 'Manual weed eradication, inter-row soil aeration and root weeding.',
+  },
+  {
+    id: 'threshing',
+    name: 'Threshing, Winnowing & Bagging',
+    telugu: 'నూర్పిడి & తూర్పారబట్టుట',
+    baseAcreRatePaise: 240000,
+    desc: 'Grain separation from husk, winnowing, weighing, and gunny bag packing.',
+  },
+  {
+    id: 'fertilizer',
+    name: 'Fertilizer & Chemical Application',
+    telugu: 'ఎరువులు / మందుల చల్లుట',
+    baseAcreRatePaise: 160000,
+    desc: 'Broadcast fertilizer dispersion, urea spreading and manual spray work.',
+  },
+  {
+    id: 'land_prep',
+    name: 'Land Preparation & Bund Formation',
+    telugu: 'గట్లు వేయుట / మడి కట్టుట',
+    baseAcreRatePaise: 250000,
+    desc: 'Field bund plastering, ridge formation, channel cutting & water path maintenance.',
+  },
+  {
+    id: 'orchard',
+    name: 'Pruning & Orchard Maintenance',
+    telugu: 'తోట సంరక్షణ & కత్తిరింపులు',
+    baseAcreRatePaise: 260000,
+    desc: 'Horticulture pruning, plant staking, weed clearing & fruit picking.',
+  },
+  {
+    id: 'general_labour',
+    name: 'General Farm Field Labour',
+    telugu: 'సాధారణ వ్యవసాయ పనులు',
+    baseAcreRatePaise: 200000,
+    desc: 'Farm clearance, manual tractor loading, canal desilting and field support.',
+  },
+];
+
+export const AGRI_CROP_OPTIONS = [
+  'Paddy (Rice)',
+  'Cotton',
+  'Chilli / Mirchi',
+  'Maize (Corn)',
+  'Sugarcane',
+  'Groundnut & Pulses',
+  'Horticulture & Vegetables',
+  'Mango & Citrus Orchards',
+  'Other Crop',
+];
 
 interface AgriServiceOption {
   id: string;
@@ -34,6 +113,8 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
   );
   const [selectedServiceId, setSelectedServiceId] = useState('ag-drone');
   const [cropType, setCropType] = useState('Paddy (Rice)');
+  const [customCrop, setCustomCrop] = useState('');
+  const [workType, setWorkType] = useState('Harvesting & Crop Cutting');
   const [areaValue, setAreaValue] = useState(2);
   const [areaUnit, setAreaUnit] = useState<'ACRES' | 'GUNTAS' | 'HECTARES'>('ACRES');
   const [workerCount, setWorkerCount] = useState(entryPath === 'workers' ? 5 : 0);
@@ -116,6 +197,11 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
     [services, selectedServiceId]
   );
 
+  const selectedWorkTypeObj = useMemo(
+    () => AGRI_WORK_TYPES.find((w) => w.name === workType) || AGRI_WORK_TYPES[0],
+    [workType]
+  );
+
   // Live area conversion (1 acre = 40 guntas, 1 hectare ≈ 2.47 acres — Test 11)
   const convertedArea = useMemo(() => {
     const val = Math.max(0.1, areaValue || 1);
@@ -134,10 +220,15 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
 
   const estimateCalculation = useMemo(() => {
     let workerSubtotal = 0;
-    const workerDailyRate = agriWageSettings.workerDailyWagePaise || 60000;
-    const activeWorkers = mode === 'WORKERS' ? Math.max(1, workerCount) : workerCount;
+    const activeWorkers = mode === 'WORKERS' || workerCount > 0 ? Math.max(5, Math.min(20, workerCount || 5)) : 0;
+    const acresNum = Math.max(0.1, Number(convertedArea.acres));
+    const baseAcreRatePaise = selectedWorkTypeObj.baseAcreRatePaise;
+
     if (activeWorkers > 0) {
-      workerSubtotal = activeWorkers * workerDays * workerDailyRate;
+      // Wages are decided based on team size and plot size, NOT per worker per day
+      // 5 workers: base factor (1.0). Scales smoothly with deployed crew size up to 20 workers.
+      const crewScaleMultiplier = 1 + ((activeWorkers - 5) * 0.06);
+      workerSubtotal = Math.round(baseAcreRatePaise * acresNum * crewScaleMultiplier);
     }
 
     let serviceSubtotal = 0;
@@ -176,7 +267,7 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
 
     return {
       activeWorkers,
-      workerDailyRate,
+      baseAcreRatePaise,
       workerSubtotal,
       serviceSubtotal,
       machinerySubtotal,
@@ -187,9 +278,8 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
     };
   }, [
     workerCount,
-    workerDays,
-    agriWageSettings,
     mode,
+    selectedWorkTypeObj,
     selectedService,
     convertedArea.acres,
     combineMachinery,
@@ -197,6 +287,7 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
     machineryBilling,
     machineryDuration,
     includeOperator,
+    agriWageSettings,
   ]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -227,6 +318,7 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
 
     setSubmitting(true);
     try {
+      const effectiveCrop = cropType === 'Other Crop' ? (customCrop.trim() || 'Other Crop') : cropType;
       const res = await fetch('/api/agriculture/book', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -234,11 +326,12 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
         body: JSON.stringify({
           entryMode: mode,
           serviceId: mode === 'SERVICES' ? selectedServiceId : undefined,
-          cropType,
+          cropType: effectiveCrop,
+          workType,
           areaValue,
           areaUnit,
-          workerCount: mode === 'WORKERS' ? Math.max(1, workerCount) : workerCount,
-          workerDays: mode === 'WORKERS' || workerCount > 0 ? workerDays : 1,
+          workerCount: mode === 'WORKERS' || workerCount > 0 ? Math.max(5, Math.min(20, workerCount || 5)) : 0,
+          workerDays: 1,
           machineId: mode === 'MACHINERY' || combineMachinery ? selectedMachineId : undefined,
           machineryBilling,
           machineryDuration,
@@ -450,158 +543,235 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
             </div>
           )}
 
-          {/* Crop & Area Units (1 acre = 40 guntas, 1 hectare = 2.47 acres) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label htmlFor="ag-crop" className="block text-xs font-semibold text-[#0A1F5C] mb-1">
-                Crop Type
-              </label>
-              <input
-                id="ag-crop"
-                type="text"
-                value={cropType}
-                onChange={(e) => setCropType(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm"
-              />
-            </div>
-            <div>
-              <label htmlFor="ag-area-val" className="block text-xs font-semibold text-[#0A1F5C] mb-1">
-                Farm Area
-              </label>
-              <input
-                id="ag-area-val"
-                type="number"
-                step="0.1"
-                min="0.1"
-                value={areaValue}
-                onChange={(e) => setAreaValue(Math.max(0.1, Number(e.target.value)))}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm font-mono-num"
-              />
-            </div>
-            <div>
-              <label htmlFor="ag-area-unit" className="block text-xs font-semibold text-[#0A1F5C] mb-1">
-                Area Unit
-              </label>
-              <select
-                id="ag-area-unit"
-                value={areaUnit}
-                onChange={(e) => setAreaUnit(e.target.value as 'ACRES' | 'GUNTAS' | 'HECTARES')}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white"
-              >
-                <option value="ACRES">Acres</option>
-                <option value="GUNTAS">Guntas (40/acre)</option>
-                <option value="HECTARES">Hectares (2.47 ac)</option>
-              </select>
-            </div>
-          </div>
-
-          <p className="text-xs font-mono-num text-[#16A34A] font-semibold">
-            Equivalent Area: {convertedArea.acres} acres = {convertedArea.guntas} guntas ={' '}
-            {convertedArea.hectares} hectares
-          </p>
-
-          {/* Workers team & Daily Basis Shift selection */}
-          <div className="space-y-4 pt-4 border-t border-[#EAF2FF]">
+          {/* Crop, Work Type & Farm Area */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <div>
-                <label htmlFor="ag-workers" className="text-xs font-bold text-[#0A1F5C] flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-[#16A34A]" />
-                  <span>Agricultural Workers (Daily Basis Shift)</span>
-                </label>
-                <p className="text-[11px] text-[#5B6B8C]">
-                  Book verified farm labour teams on an approved daily basis wage.
-                </p>
-              </div>
-
-              <span className="px-2.5 py-1 rounded-xl bg-green-50 border border-green-200 text-xs font-bold text-[#16A34A]">
-                ₹{Math.round((agriWageSettings.workerDailyWagePaise || 60000) / 100)} / worker / day (Daily Basis)
+              <span className="text-xs font-bold text-[#0A1F5C] flex items-center gap-1.5 uppercase tracking-wide">
+                <Sprout className="w-4 h-4 text-[#16A34A]" />
+                <span>Crop, Farm Work & Land Size</span>
+              </span>
+              <span className="text-[11px] font-semibold text-[#16A34A] bg-green-50 px-2.5 py-1 rounded-full border border-green-200">
+                1 Acre = 40 Guntas = 0.405 Hectare
               </span>
             </div>
 
-            {/* Worker Count Presets */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-xs font-semibold text-[#5B6B8C]">Worker Team Size:</span>
-                <div className="flex gap-1.5">
-                  {[0, 5, 10, 20].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setWorkerCount(preset)}
-                      className={`min-h-[34px] px-3 rounded-lg text-xs font-bold cursor-pointer transition-all ${
-                        workerCount === preset
-                          ? 'bg-[#16A34A] text-white shadow-xs'
-                          : 'bg-[#F1F6FF] text-[#0A1F5C] hover:bg-slate-200'
-                      }`}
-                    >
-                      {preset === 0 ? 'None' : `${preset} workers`}
-                    </button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Type of Crop */}
+              <div>
+                <label htmlFor="ag-crop" className="block text-xs font-bold text-[#0A1F5C] mb-1.5">
+                  Type of Crop (పంట రకం) *
+                </label>
+                <select
+                  id="ag-crop"
+                  value={cropType}
+                  onChange={(e) => setCropType(e.target.value)}
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white font-semibold text-[#0A1F5C]"
+                >
+                  {AGRI_CROP_OPTIONS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
                   ))}
-                </div>
+                </select>
+                {cropType === 'Other Crop' && (
+                  <input
+                    type="text"
+                    value={customCrop}
+                    onChange={(e) => setCustomCrop(e.target.value)}
+                    placeholder="Enter crop name (e.g. Turmeric, Chilli, Soyabean)"
+                    className="w-full mt-2 min-h-[40px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white"
+                  />
+                )}
               </div>
 
-              <div className="flex items-center gap-3">
-                <input
-                  id="ag-workers"
-                  type="number"
-                  min={0}
-                  max={200}
-                  value={workerCount}
-                  onChange={(e) => setWorkerCount(Math.max(0, Number(e.target.value)))}
-                  className="w-32 min-h-[42px] px-3 rounded-xl border border-[#DCE7F9] text-sm font-mono-num font-bold text-[#0A1F5C]"
-                />
-                <span className="text-xs text-[#5B6B8C]">field workers</span>
+              {/* Type of Work */}
+              <div>
+                <label htmlFor="ag-work-type" className="block text-xs font-bold text-[#0A1F5C] mb-1.5">
+                  Type of Work (పని రకం) *
+                </label>
+                <select
+                  id="ag-work-type"
+                  value={workType}
+                  onChange={(e) => setWorkType(e.target.value)}
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white font-semibold text-[#0A1F5C]"
+                >
+                  {AGRI_WORK_TYPES.map((w) => (
+                    <option key={w.id} value={w.name}>
+                      {w.name} ({w.telugu})
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[11px] text-[#5B6B8C] mt-1 font-medium">
+                  {selectedWorkTypeObj.desc}
+                </p>
               </div>
             </div>
 
-            {/* Daily Shift Duration in Days (Daily Basis) */}
-            {(mode === 'WORKERS' || workerCount > 0) && (
-              <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#EAF2FF] space-y-3">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <label htmlFor="ag-worker-days" className="text-xs font-bold text-[#0A1F5C]">
-                    Duration in Days (Daily Basis)
-                  </label>
-                  <div className="flex gap-1.5">
-                    {[1, 2, 3, 5, 7].map((d) => (
+            {/* Farm Area & Unit */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#EAF2FF]">
+              <div className="sm:col-span-2">
+                <label htmlFor="ag-area-val" className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                  Farm Plot Size *
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="ag-area-val"
+                    type="number"
+                    step="0.1"
+                    min="0.1"
+                    value={areaValue}
+                    onChange={(e) => setAreaValue(Math.max(0.1, Number(e.target.value)))}
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm font-mono-num font-bold text-[#0A1F5C] bg-white"
+                  />
+                  <div className="flex gap-1">
+                    {[1, 2, 5, 10].map((ac) => (
                       <button
-                        key={d}
+                        key={ac}
                         type="button"
-                        onClick={() => setWorkerDays(d)}
-                        className={`min-h-[32px] px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${
-                          workerDays === d
-                            ? 'bg-[#0A1F5C] text-white shadow-xs'
+                        onClick={() => {
+                          setAreaValue(ac);
+                          setAreaUnit('ACRES');
+                        }}
+                        className={`min-h-[44px] px-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all ${
+                          areaValue === ac && areaUnit === 'ACRES'
+                            ? 'bg-[#16A34A] text-white shadow-xs'
                             : 'bg-white border border-[#DCE7F9] text-[#5B6B8C] hover:text-[#0A1F5C]'
                         }`}
                       >
-                        {d} {d === 1 ? 'Day' : 'Days'}
+                        {ac} ac
                       </button>
                     ))}
                   </div>
                 </div>
+              </div>
 
-                <div className="flex items-center gap-3">
-                  <input
-                    id="ag-worker-days"
-                    type="number"
-                    min={1}
-                    max={90}
-                    value={workerDays}
-                    onChange={(e) => setWorkerDays(Math.max(1, Number(e.target.value)))}
-                    className="w-32 min-h-[42px] px-3 rounded-xl border border-[#DCE7F9] text-sm font-mono-num font-bold text-[#0A1F5C] bg-white"
-                  />
-                  <span className="text-xs text-[#5B6B8C]">
-                    daily shift ({workerDays} {workerDays === 1 ? 'day' : 'days'} × {mode === 'WORKERS' ? Math.max(1, workerCount) : workerCount} workers = {(mode === 'WORKERS' ? Math.max(1, workerCount) : workerCount) * workerDays} man-days)
-                  </span>
+              <div>
+                <label htmlFor="ag-area-unit" className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                  Area Unit
+                </label>
+                <select
+                  id="ag-area-unit"
+                  value={areaUnit}
+                  onChange={(e) => setAreaUnit(e.target.value as 'ACRES' | 'GUNTAS' | 'HECTARES')}
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white font-semibold text-[#0A1F5C]"
+                >
+                  <option value="ACRES">Acres</option>
+                  <option value="GUNTAS">Guntas (40 / acre)</option>
+                  <option value="HECTARES">Hectares (2.47 ac)</option>
+                </select>
+              </div>
+            </div>
+
+            <p className="text-xs font-mono-num text-[#16A34A] font-semibold bg-white p-2.5 rounded-xl border border-green-100 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
+              <span>
+                Equivalent Area: <strong>{convertedArea.acres} acres</strong> = {convertedArea.guntas} guntas ={' '}
+                {convertedArea.hectares} hectares
+              </span>
+            </p>
+          </div>
+
+          {/* Workers Team Size Dropdown & Contract Pricing */}
+          <div className="space-y-4 pt-4 border-t border-[#EAF2FF]">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <label htmlFor="ag-workers-dropdown" className="text-xs font-bold text-[#0A1F5C] flex items-center gap-1.5">
+                  <Users className="w-4 h-4 text-[#16A34A]" />
+                  <span>Number of Workers Needed (Min 5 to Max 20 Personals)</span>
+                </label>
+                <p className="text-[11px] text-[#5B6B8C]">
+                  Wages are decided based on team size and plot size. It is not based on per worker per day.
+                </p>
+              </div>
+
+              <span className="px-2.5 py-1 rounded-xl bg-green-50 border border-green-200 text-xs font-bold text-[#16A34A]">
+                ₹{Math.round(selectedWorkTypeObj.baseAcreRatePaise / 100).toLocaleString('en-IN')} / acre (Base Rate)
+              </span>
+            </div>
+
+            {/* Dropdown Button for Worker Team Size (Min 5, Max 20) */}
+            <div className="space-y-3 p-4 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                <div>
+                  <label htmlFor="ag-workers-dropdown" className="block text-xs font-bold text-[#0A1F5C] mb-1.5">
+                    Select Number of Workers (Dropdown) *
+                  </label>
+                  <select
+                    id="ag-workers-dropdown"
+                    value={mode === 'WORKERS' ? Math.max(5, Math.min(20, workerCount || 5)) : workerCount}
+                    onChange={(e) => setWorkerCount(Number(e.target.value))}
+                    className="w-full min-h-[46px] px-3.5 rounded-xl border-2 border-[#16A34A] bg-white text-sm font-bold text-[#0A1F5C] shadow-xs cursor-pointer focus:ring-2 focus:ring-[#16A34A]"
+                  >
+                    {mode !== 'WORKERS' && <option value={0}>0 Workers (No Labour Required)</option>}
+                    {Array.from({ length: 16 }, (_, i) => i + 5).map((num) => (
+                      <option key={num} value={num}>
+                        {num} Workers {num === 5 ? '(Minimum - 5 Workers)' : num === 10 ? '(Standard Farm Crew)' : num === 15 ? '(Heavy Harvest Crew)' : num === 20 ? '(Maximum - 20 Workers)' : ''}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
-                <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
-                  <span className="text-[#5B6B8C]">Labour Wages Subtotal (Daily Basis):</span>
-                  <span className="font-mono-num font-extrabold text-[#16A34A] text-sm">
-                    ₹{(estimateCalculation.workerSubtotal / 100).toLocaleString('en-IN')}
-                  </span>
+                {/* Quick Selection Pills */}
+                <div>
+                  <span className="block text-xs font-semibold text-[#5B6B8C] mb-1.5">Quick Select Team Size:</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(mode !== 'WORKERS' ? [0, 5, 8, 10, 15, 20] : [5, 8, 10, 15, 20]).map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setWorkerCount(preset)}
+                        className={`min-h-[36px] px-3 rounded-xl text-xs font-bold cursor-pointer transition-all ${
+                          workerCount === preset
+                            ? 'bg-[#16A34A] text-white shadow-xs'
+                            : 'bg-white border border-[#DCE7F9] text-[#0A1F5C] hover:bg-slate-100'
+                        }`}
+                      >
+                        {preset === 0 ? 'None' : `${preset} workers`}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            )}
+
+              {/* Plot Size & Team Size Contract Card */}
+              {(mode === 'WORKERS' || workerCount > 0) && (
+                <div className="p-4 rounded-xl bg-white border border-green-200 shadow-xs space-y-2.5">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-[#16A34A]" />
+                      <span className="text-xs font-bold text-[#0A1F5C]">
+                        Agricultural Labour Contract Package
+                      </span>
+                    </div>
+                    <span className="font-mono-num font-extrabold text-[#16A34A] text-base">
+                      ₹{(estimateCalculation.workerSubtotal / 100).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-[#5B6B8C] pt-2 border-t border-slate-100">
+                    <div>
+                      <span className="block text-[#0A1F5C] font-semibold">Crop & Work</span>
+                      <span>{cropType === 'Other Crop' ? (customCrop || 'Other') : cropType} &bull; {selectedWorkTypeObj.name}</span>
+                    </div>
+                    <div>
+                      <span className="block text-[#0A1F5C] font-semibold">Plot Size</span>
+                      <span>{convertedArea.acres} Acres ({convertedArea.guntas} Guntas)</span>
+                    </div>
+                    <div>
+                      <span className="block text-[#0A1F5C] font-semibold">Team Size</span>
+                      <span>{estimateCalculation.activeWorkers} Workers Crew (Min 5, Max 20)</span>
+                    </div>
+                  </div>
+
+                  <div className="p-2.5 rounded-lg bg-green-50/70 border border-green-100 text-[11px] text-green-900 flex items-start gap-2">
+                    <Info className="w-3.5 h-3.5 text-[#16A34A] shrink-0 mt-0.5" />
+                    <span>
+                      Wages are calibrated strictly based on your plot size ({convertedArea.acres} acres) and team size ({estimateCalculation.activeWorkers} workers). Not based on per worker per day wages.
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Combine Machinery option (Hourly Basis Wages) */}
@@ -819,7 +989,7 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
           <div className="flex items-center justify-between border-b border-[#EAF2FF] pb-3">
             <div>
               <h2 className="text-lg font-bold text-[#0A1F5C]">Farm Estimate</h2>
-              <p className="text-[11px] text-[#5B6B8C]">Itemized daily & hourly basis calculation</p>
+              <p className="text-[11px] text-[#5B6B8C]">Plot & team size contract calculation</p>
             </div>
             <span className="text-xs font-extrabold text-[#16A34A] bg-green-50 px-2.5 py-1 rounded-full border border-green-200">
               Live Total
@@ -827,7 +997,7 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
           </div>
 
           <p className="text-xs text-[#5B6B8C]">
-            Crop: <strong className="text-[#0A1F5C]">{cropType}</strong> &bull; Area:{' '}
+            Crop: <strong className="text-[#0A1F5C]">{cropType === 'Other Crop' ? (customCrop || 'Other') : cropType}</strong> &bull; Work: <strong className="text-[#0A1F5C]">{selectedWorkTypeObj.name}</strong> &bull; Area:{' '}
             <strong className="text-[#0A1F5C]">
               {convertedArea.acres} ac ({convertedArea.guntas} guntas)
             </strong>
@@ -838,13 +1008,13 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
             {estimateCalculation.activeWorkers > 0 && (
               <div className="p-3 rounded-xl bg-[#F8FAFD] border border-[#EAF2FF] space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#0A1F5C]">Agricultural Labour (Daily Basis)</span>
+                  <span className="font-bold text-[#0A1F5C]">Agricultural Field Labour</span>
                   <span className="font-bold text-[#16A34A] font-mono-num">
                     ₹{(estimateCalculation.workerSubtotal / 100).toLocaleString('en-IN')}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#5B6B8C]">
-                  {estimateCalculation.activeWorkers} workers &times; {workerDays} {workerDays === 1 ? 'day' : 'days'} @ ₹{Math.round(estimateCalculation.workerDailyRate / 100)}/day
+                  {selectedWorkTypeObj.name} &bull; {convertedArea.acres} ac &bull; {estimateCalculation.activeWorkers} workers team (Plot & Team Size Contract)
                 </p>
               </div>
             )}
@@ -892,7 +1062,7 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
             <div className="pt-3 border-t border-[#EAF2FF] flex items-center justify-between">
               <div>
                 <span className="text-xs uppercase font-extrabold text-[#0A1F5C] block">Total Estimated Cost</span>
-                <span className="text-[10px] text-[#5B6B8C]">Inclusive of daily & hourly wages</span>
+                <span className="text-[10px] text-[#5B6B8C]">Plot & team size contract wages</span>
               </div>
               <span className="text-2xl font-black text-[#16A34A] font-mono-num">
                 ₹{(estimateCalculation.totalPaise / 100).toLocaleString('en-IN')}
@@ -903,7 +1073,7 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
           <div className="p-3.5 rounded-xl bg-[#F5F9FF] border border-[#DCE7F9] text-[11px] text-[#5B6B8C] flex items-start gap-2">
             <Info className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" />
             <span>
-              Wages are calibrated with SERVA Rythu labour contractors. Workers receive approved daily basis shifts, and machinery is billed by operating hour.
+              Agricultural labour wages are decided strictly on plot size and deployed team size contract (not per worker per day). Farm machinery is billed by operating hour.
             </span>
           </div>
         </aside>

@@ -36,6 +36,7 @@ const agriBookSchema = z.object({
   entryMode: z.enum(['WORKERS', 'SERVICES', 'MACHINERY']).default('SERVICES'),
   serviceId: z.string().optional(),
   cropType: z.string().trim().min(2),
+  workType: z.string().trim().optional(),
   areaValue: z.number().positive(),
   areaUnit: z.enum(['ACRES', 'GUNTAS', 'HECTARES']),
   workerCount: z.number().int().min(0).max(200).optional().default(0),
@@ -73,16 +74,29 @@ agriMovingRouter.post('/agriculture/book', requireAuth, (req: Request, res: Resp
 
   const lines: Array<{ name: string; quantity: number; unitPaise: number; totalPaise: number }> = [];
 
-  // 1. Workers component (Daily Basis: ₹600/worker/day)
+  // 1. Workers component (Calculated based on plot size & team size, NOT per worker per day)
   if (d.entryMode === 'WORKERS' || d.workerCount > 0) {
-    const workers = Math.max(1, d.workerCount);
-    const days = Math.max(1, d.workerDays || 1);
-    const workerDailyUnitPaise = 60000; // standard daily basis rate
-    const workerTotal = workers * days * workerDailyUnitPaise;
+    const workers = Math.max(5, Math.min(20, d.workerCount || 5));
+    const acres = Math.max(0.1, areaConverted.acres);
+    const workTypeRates: Record<string, number> = {
+      'Harvesting & Crop Cutting': 320000,
+      'Sowing & Transplantation': 280000,
+      'Weeding & Intercultural Operations': 220000,
+      'Threshing, Winnowing & Bagging': 240000,
+      'Fertilizer & Chemical Application': 160000,
+      'Land Preparation & Bund Formation': 250000,
+      'Pruning & Orchard Maintenance': 260000,
+      'General Farm Field Labour': 200000,
+    };
+    const workTypeName = d.workType || 'Harvesting & Crop Cutting';
+    const baseAcreRate = workTypeRates[workTypeName] || 250000;
+    const crewMultiplier = 1 + ((workers - 5) * 0.06);
+    const workerTotal = Math.round(baseAcreRate * acres * crewMultiplier);
+
     lines.push({
-      name: `Agricultural Workers (${workers} workers × ${days} ${days === 1 ? 'day' : 'days'} Daily Basis)`,
-      quantity: workers * days,
-      unitPaise: workerDailyUnitPaise,
+      name: `Agricultural Workers (${workers} Workers Team · ${acres.toFixed(2)} Acres · ${workTypeName})`,
+      quantity: workers,
+      unitPaise: Math.round(workerTotal / workers),
       totalPaise: workerTotal,
     });
   }
