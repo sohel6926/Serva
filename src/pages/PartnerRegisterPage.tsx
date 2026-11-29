@@ -8,6 +8,8 @@ import {
   CheckSquare,
   ChevronDown,
   Search,
+  Sprout,
+  Users,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
@@ -20,7 +22,7 @@ import {
 } from '../data/partnerCategoriesData.ts';
 
 const PARTNER_TYPES = [
-  'Technician / Home Worker',
+  'Individual Professional / Specialist',
   'Home / Event Cook',
   'Painter & 3D Wall Artist',
   'Contractor & Site Crew',
@@ -74,6 +76,7 @@ export function PartnerRegisterPage() {
   }, []);
   const [experienceYears, setExperienceYears] = useState(3);
   const [teamSize, setTeamSize] = useState(1);
+  const [agriWorkforceType, setAgriWorkforceType] = useState<'INDIVIDUAL' | 'TEAM'>('INDIVIDUAL');
 
   const [identityDocRef, setIdentityDocRef] = useState('');
   const [bio, setBio] = useState('');
@@ -354,7 +357,7 @@ export function PartnerRegisterPage() {
               <div className="flex items-center justify-between mb-1">
                 <h2 className="text-lg font-bold text-[#0A1F5C]">2. Categories, Sub-Categories & Skills</h2>
                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#EBF2FE] text-[#0B5FD9] border border-[#DCE7F9]">
-                  {isIndividual ? '👤 Individual Technician' : '🏪 Shop / Business'}
+                  {isIndividual ? '👤 Individual Professional' : '🏪 Shop / Business'}
                 </span>
               </div>
               <p className="text-xs text-[#5B6B8C]">
@@ -384,6 +387,121 @@ export function PartnerRegisterPage() {
                 ))}
               </div>
             </div>
+
+            {/* Agriculture Workforce Enrollment Type (Individual vs Farm Team) */}
+            {categories.some((c) => c.toLowerCase().includes('agri')) && (
+              <div className="bg-emerald-50/70 border border-emerald-200 p-4 rounded-2xl space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Sprout className="w-4 h-4 text-emerald-700" />
+                    <label className="text-xs font-bold text-emerald-950">
+                      Agriculture Enrollment Mode *
+                    </label>
+                  </div>
+                  <span className="text-[10px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200">
+                    Adjustable in Profile
+                  </span>
+                </div>
+
+                <p className="text-[11px] text-emerald-800 leading-relaxed">
+                  Are you enrolling as a solo individual worker or with a farm labor crew / harvesting team?
+                </p>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAgriWorkforceType('INDIVIDUAL');
+                      setTeamSize(1);
+                    }}
+                    className={`p-2.5 rounded-xl text-xs font-bold border text-center transition-all cursor-pointer ${
+                      agriWorkforceType === 'INDIVIDUAL'
+                        ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+                        : 'bg-white border-emerald-200 text-emerald-900 hover:bg-emerald-50'
+                    }`}
+                  >
+                    👤 Individual Person (1 Worker)
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAgriWorkforceType('TEAM');
+                      if (teamSize <= 1) setTeamSize(5);
+                    }}
+                    className={`p-2.5 rounded-xl text-xs font-bold border text-center transition-all cursor-pointer ${
+                      agriWorkforceType === 'TEAM'
+                        ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+                        : 'bg-white border-emerald-200 text-emerald-900 hover:bg-emerald-50'
+                    }`}
+                  >
+                    👥 Farm Team / Crew
+                  </button>
+                </div>
+
+                {agriWorkforceType === 'TEAM' && (
+                  <div className="bg-white p-3 rounded-xl border border-emerald-200 space-y-2 animate-in fade-in">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-[#0A1F5C] flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-emerald-700" />
+                        <span>Active Farm Team Size</span>
+                      </label>
+                      <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 font-mono-num">
+                        {teamSize} Workers
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center border border-[#DCE7F9] rounded-xl overflow-hidden bg-white shadow-2xs">
+                        <button
+                          type="button"
+                          onClick={() => setTeamSize(Math.max(2, teamSize - 1))}
+                          className="px-3 py-1.5 bg-gray-50 hover:bg-gray-100 font-bold text-gray-700 text-sm cursor-pointer select-none"
+                        >
+                          -
+                        </button>
+                        <input
+                          type="number"
+                          min={2}
+                          max={150}
+                          value={teamSize}
+                          onChange={(e) => setTeamSize(Math.max(2, parseInt(e.target.value) || 2))}
+                          className="w-16 text-center font-bold text-xs py-1.5 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setTeamSize(Math.min(150, teamSize + 1))}
+                          className="px-3 py-1.5 bg-gray-50 hover:bg-gray-100 font-bold text-gray-700 text-sm cursor-pointer select-none"
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 text-[11px] text-[#5B6B8C]">
+                        {[3, 5, 10, 15, 20].map((quickSize) => (
+                          <button
+                            key={quickSize}
+                            type="button"
+                            onClick={() => setTeamSize(quickSize)}
+                            className={`px-2 py-1 rounded-md border text-[10px] font-bold cursor-pointer transition-all ${
+                              teamSize === quickSize
+                                ? 'bg-emerald-600 text-white border-emerald-600'
+                                : 'bg-white border-[#DCE7F9] text-[#0A1F5C] hover:bg-emerald-50'
+                            }`}
+                          >
+                            {quickSize}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <p className="text-[10px] text-[#5B6B8C]">
+                      💡 You can adjust your farm worker team size anytime from your partner profile.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Sub-Categories Accordion Dropdown with Multi-Select Checkboxes */}
             <div className="bg-[#F8FAFD] p-4 rounded-2xl border border-[#DCE7F9] space-y-3">

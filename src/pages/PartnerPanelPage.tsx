@@ -36,6 +36,7 @@ import {
   Shield,
   ShieldCheck,
   Sparkles,
+  Sprout,
   Star,
   Tag,
   Trash2,
@@ -388,6 +389,10 @@ function PartnerAuthGate({ onSignedIn }: PartnerAuthGateProps) {
   const [servicesOffered, setServicesOffered] = useState('Electrician & Wiring, AC Repair, Geyser Care');
   const [serviceArea, setServiceArea] = useState('Hyderabad (All Zones)');
 
+  // Agriculture Workforce Enrollment (Individual Person vs Team / Labour Crew & Team Size)
+  const [agriWorkforceType, setAgriWorkforceType] = useState<'INDIVIDUAL' | 'TEAM'>('INDIVIDUAL');
+  const [agriTeamSize, setAgriTeamSize] = useState<number>(5);
+
   useEffect(() => {
     const handleCategoryUpdate = (e: any) => {
       if (e.detail && Array.isArray(e.detail)) {
@@ -507,6 +512,8 @@ function PartnerAuthGate({ onSignedIn }: PartnerAuthGateProps) {
         panNumber: partnerType === 'INDIVIDUAL' ? panNumber : undefined,
         shopName: partnerType === 'SHOP_BUSINESS' ? shopName : undefined,
         gstNumber: partnerType === 'SHOP_BUSINESS' ? gstNumber : undefined,
+        agriWorkforceType: category.toLowerCase().includes('agri') ? agriWorkforceType : undefined,
+        teamSize: category.toLowerCase().includes('agri') ? (agriWorkforceType === 'TEAM' ? agriTeamSize : 1) : undefined,
         payoutMode,
         payoutDest: payoutMode === 'UPI' ? upiId : `${bankName} - ${bankAccount}`,
         status: 'PENDING_APPROVAL',
@@ -599,7 +606,8 @@ function PartnerAuthGate({ onSignedIn }: PartnerAuthGateProps) {
                 </h2>
                 <p className="text-xs text-[#5B6B8C] mt-1">
                   Thank you <strong>{submittedKyc.fullName}</strong>. Your partner profile for{' '}
-                  <strong>{submittedKyc.category}</strong> ({submittedKyc.partnerType === 'SHOP_BUSINESS' ? 'Shop / Business' : 'Individual Technician'}) has been forwarded to SERVA Admin for verification.
+                  <strong>{submittedKyc.category}</strong> ({submittedKyc.partnerType === 'SHOP_BUSINESS' ? 'Shop / Business' : 'Individual Professional'}
+                  {submittedKyc.agriWorkforceType === 'TEAM' ? ` · Farm Team of ${submittedKyc.teamSize || 5} Workers` : submittedKyc.agriWorkforceType === 'INDIVIDUAL' ? ' · Solo Individual' : ''}) has been forwarded to SERVA Admin for verification.
                 </p>
                 {submittedKyc.subCategories && submittedKyc.subCategories.length > 0 && (
                   <div className="mt-3 text-left bg-[#F8FAFD] p-3 rounded-xl border border-[#DCE7F9]">
@@ -811,7 +819,7 @@ function PartnerAuthGate({ onSignedIn }: PartnerAuthGateProps) {
                               : 'bg-[#F8FAFD] border-[#DCE7F9] text-[#0A1F5C]'
                             }`}
                         >
-                          👤 Individual Technician
+                          👤 Individual Professional
                         </button>
                         <button
                           type="button"
@@ -903,7 +911,7 @@ function PartnerAuthGate({ onSignedIn }: PartnerAuthGateProps) {
                               Category *
                             </label>
                             <span className="text-[10px] font-semibold text-[#0B5FD9]">
-                              {partnerType === 'INDIVIDUAL' ? '👤 Individual Technician' : '🏪 Shop / Business'}
+                              {partnerType === 'INDIVIDUAL' ? '👤 Individual Professional' : '🏪 Shop / Business'}
                             </span>
                           </div>
                           <select
@@ -931,6 +939,121 @@ function PartnerAuthGate({ onSignedIn }: PartnerAuthGateProps) {
                         </div>
                       </div>
 
+                      {/* Agriculture Enrolment Type: Individual Person vs Farm Team */}
+                      {category.toLowerCase().includes('agri') && (
+                        <div className="bg-emerald-50/70 border border-emerald-200 p-3.5 rounded-2xl space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Sprout className="w-4 h-4 text-emerald-700" />
+                              <label className="text-xs font-bold text-emerald-900">
+                                Agriculture Enrollment Mode *
+                              </label>
+                            </div>
+                            <span className="text-[10px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200">
+                              Adjustable in Profile
+                            </span>
+                          </div>
+
+                          <p className="text-[11px] text-emerald-800 leading-relaxed">
+                            Are you enrolling as an individual person or with a farm labor / harvesting team?
+                          </p>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAgriWorkforceType('INDIVIDUAL');
+                                setAgriTeamSize(1);
+                              }}
+                              className={`p-2.5 rounded-xl text-xs font-bold border text-center transition-all cursor-pointer ${
+                                agriWorkforceType === 'INDIVIDUAL'
+                                  ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+                                  : 'bg-white border-emerald-200 text-emerald-900 hover:bg-emerald-50'
+                              }`}
+                            >
+                              👤 Individual Person (1 Worker)
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAgriWorkforceType('TEAM');
+                                if (agriTeamSize <= 1) setAgriTeamSize(5);
+                              }}
+                              className={`p-2.5 rounded-xl text-xs font-bold border text-center transition-all cursor-pointer ${
+                                agriWorkforceType === 'TEAM'
+                                  ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+                                  : 'bg-white border-emerald-200 text-emerald-900 hover:bg-emerald-50'
+                              }`}
+                            >
+                              👥 Farm Team / Crew
+                            </button>
+                          </div>
+
+                          {agriWorkforceType === 'TEAM' && (
+                            <div className="bg-white p-3 rounded-xl border border-emerald-200 space-y-2 animate-in fade-in">
+                              <div className="flex items-center justify-between">
+                                <label className="text-xs font-bold text-[#0A1F5C] flex items-center gap-1.5">
+                                  <Users className="w-3.5 h-3.5 text-emerald-700" />
+                                  <span>Initial Farm Team Size</span>
+                                </label>
+                                <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 font-mono-num">
+                                  {agriTeamSize} Workers
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-3">
+                                <div className="flex items-center border border-[#DCE7F9] rounded-xl overflow-hidden bg-white shadow-2xs">
+                                  <button
+                                    type="button"
+                                    onClick={() => setAgriTeamSize(Math.max(2, agriTeamSize - 1))}
+                                    className="px-3 py-1.5 bg-gray-50 hover:bg-gray-100 font-bold text-gray-700 text-sm cursor-pointer select-none"
+                                  >
+                                    -
+                                  </button>
+                                  <input
+                                    type="number"
+                                    min={2}
+                                    max={150}
+                                    value={agriTeamSize}
+                                    onChange={(e) => setAgriTeamSize(Math.max(2, parseInt(e.target.value) || 2))}
+                                    className="w-16 text-center font-bold text-xs py-1.5 focus:outline-none"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => setAgriTeamSize(Math.min(150, agriTeamSize + 1))}
+                                    className="px-3 py-1.5 bg-gray-50 hover:bg-gray-100 font-bold text-gray-700 text-sm cursor-pointer select-none"
+                                  >
+                                    +
+                                  </button>
+                                </div>
+
+                                <div className="flex items-center gap-1.5 text-[11px] text-[#5B6B8C]">
+                                  {[3, 5, 10, 15, 20].map((quickSize) => (
+                                    <button
+                                      key={quickSize}
+                                      type="button"
+                                      onClick={() => setAgriTeamSize(quickSize)}
+                                      className={`px-2 py-1 rounded-md border text-[10px] font-bold cursor-pointer transition-all ${
+                                        agriTeamSize === quickSize
+                                          ? 'bg-emerald-600 text-white border-emerald-600'
+                                          : 'bg-white border-[#DCE7F9] text-[#0A1F5C] hover:bg-emerald-50'
+                                      }`}
+                                    >
+                                      {quickSize}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <p className="text-[10px] text-[#5B6B8C]">
+                                💡 You can easily adjust your team size in the future anytime directly in your Partner Profile.
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {/* Dynamic Sub-Categories Dropdown with Multi-Select Checkboxes */}
                       <div className="bg-[#F8FAFD] p-3 rounded-2xl border border-[#DCE7F9] space-y-2.5">
                         <div className="flex items-center justify-between">
@@ -942,7 +1065,7 @@ function PartnerAuthGate({ onSignedIn }: PartnerAuthGateProps) {
                               </label>
                             </div>
                             <p className="text-[10px] text-[#5B6B8C]">
-                              Tailored for <span className="font-semibold text-[#0A1F5C]">{partnerType === 'INDIVIDUAL' ? 'Individual Technician' : 'Shop / Business'}</span> in <span className="font-semibold text-[#0B5FD9]">{category}</span>
+                              Tailored for <span className="font-semibold text-[#0A1F5C]">{partnerType === 'INDIVIDUAL' ? 'Individual Professional' : 'Shop / Business'}</span> in <span className="font-semibold text-[#0B5FD9]">{category}</span>
                             </p>
                           </div>
 
@@ -1387,6 +1510,69 @@ export function PartnerPanelPage() {
   const [editFormEmail, setEditFormEmail] = useState(profileEmail);
   const [editFormAddress, setEditFormAddress] = useState(profileAddress);
   const [editFormRadius, setEditFormRadius] = useState(profileServiceRadius);
+
+  // Profile Workforce & Team Capacity State (Individual Person vs Team / Crew & Team Size)
+  const [profileWorkforceType, setProfileWorkforceType] = useState<'INDIVIDUAL' | 'TEAM'>(() => {
+    try {
+      const saved = localStorage.getItem('serva_partner_workforce_type');
+      if (saved === 'INDIVIDUAL' || saved === 'TEAM') return saved;
+      const kyc = localStorage.getItem('serva_partner_kyc');
+      if (kyc) {
+        const parsed = JSON.parse(kyc);
+        if (parsed.agriWorkforceType) return parsed.agriWorkforceType;
+      }
+    } catch { }
+    return 'TEAM';
+  });
+  const [profileTeamSize, setProfileTeamSize] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('serva_partner_team_size');
+      if (saved) return parseInt(saved, 10) || 8;
+      const kyc = localStorage.getItem('serva_partner_kyc');
+      if (kyc) {
+        const parsed = JSON.parse(kyc);
+        if (parsed.teamSize) return parsed.teamSize;
+      }
+    } catch { }
+    return 8;
+  });
+  const [editFormWorkforceType, setEditFormWorkforceType] = useState(profileWorkforceType);
+  const [editFormTeamSize, setEditFormTeamSize] = useState(profileTeamSize);
+
+  const handleUpdateTeamSize = (newSize: number) => {
+    const valid = Math.max(1, newSize);
+    setProfileTeamSize(valid);
+    setEditFormTeamSize(valid);
+    try {
+      localStorage.setItem('serva_partner_team_size', valid.toString());
+    } catch { }
+    setProfileNotice(`✓ Active workforce team size adjusted to ${valid} workers!`);
+    setTimeout(() => setProfileNotice(null), 3500);
+  };
+
+  const handleUpdateWorkforceType = (newType: 'INDIVIDUAL' | 'TEAM') => {
+    setProfileWorkforceType(newType);
+    setEditFormWorkforceType(newType);
+    if (newType === 'INDIVIDUAL') {
+      setProfileTeamSize(1);
+      setEditFormTeamSize(1);
+      try {
+        localStorage.setItem('serva_partner_team_size', '1');
+      } catch { }
+    } else if (profileTeamSize <= 1) {
+      setProfileTeamSize(5);
+      setEditFormTeamSize(5);
+      try {
+        localStorage.setItem('serva_partner_team_size', '5');
+      } catch { }
+    }
+    try {
+      localStorage.setItem('serva_partner_workforce_type', newType);
+    } catch { }
+    setProfileNotice(`✓ Enrollment mode updated to ${newType === 'TEAM' ? 'Team / Labour Crew' : 'Individual Person'}!`);
+    setTimeout(() => setProfileNotice(null), 3500);
+  };
+
   const [profileNotice, setProfileNotice] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState(false);
 
@@ -1535,13 +1721,17 @@ export function PartnerPanelPage() {
     setProfileEmail(editFormEmail);
     setProfileAddress(editFormAddress);
     setProfileServiceRadius(editFormRadius);
+    setProfileWorkforceType(editFormWorkforceType);
+    setProfileTeamSize(editFormTeamSize);
     localStorage.setItem('serva_partner_mobile', editFormMobile);
     localStorage.setItem('serva_partner_altmobile', editFormAltMobile);
     localStorage.setItem('serva_partner_email', editFormEmail);
     localStorage.setItem('serva_partner_address', editFormAddress);
     localStorage.setItem('serva_partner_radius', editFormRadius);
+    localStorage.setItem('serva_partner_workforce_type', editFormWorkforceType);
+    localStorage.setItem('serva_partner_team_size', editFormTeamSize.toString());
     setIsEditingProfile(false);
-    setProfileNotice('✓ Profile contact details updated successfully!');
+    setProfileNotice('✓ Profile and workforce details updated successfully!');
     setTimeout(() => setProfileNotice(null), 3500);
   };
 
@@ -3035,7 +3225,7 @@ Verification Portal: https://serva.in/verify/PTR-8821
                   </div>
                   <div className="flex flex-col sm:flex-row sm:justify-between py-1.5 border-b border-slate-100 gap-1">
                     <span className="text-[#5B6B8C]">Partner Classification:</span>
-                    <span className="font-bold text-[#0A1F5C]">Individual Professional Technician</span>
+                    <span className="font-bold text-[#0A1F5C]">Individual Professional Partner</span>
                   </div>
                   <div className="flex flex-col sm:flex-row sm:justify-between py-1.5 border-b border-slate-100 gap-1">
                     <span className="text-[#5B6B8C]">Permanent Account Number (PAN):</span>
@@ -3107,7 +3297,109 @@ Verification Portal: https://serva.in/verify/PTR-8821
                 </div>
               </div>
 
-              {/* Card E: Approved Wage Structure & Shift Rates (Verified by SERVA Admin) */}
+              {/* Card E: Agriculture & Workforce Team Capacity */}
+              <div className="bg-white rounded-3xl border border-[#DCE7F9] p-6 shadow-sm space-y-4 md:col-span-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#F0F4FA] pb-3 gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200 shadow-2xs">
+                      <Sprout className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-[#0A1F5C] flex items-center gap-2">
+                        <span>Workforce & Team Capacity Settings</span>
+                        <span className="text-[10px] font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                          {profileWorkforceType === 'TEAM' ? `👥 Team (${profileTeamSize} Workers)` : '👤 Individual Person'}
+                        </span>
+                      </h3>
+                      <p className="text-[11px] text-[#5B6B8C]">
+                        Configure whether you operate as a solo professional or with a farm labor crew. Adjust team size anytime.
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg w-fit">
+                    Capacity Synced
+                  </span>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#EAF2FF] space-y-3.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div>
+                      <span className="text-xs font-bold text-[#0A1F5C] block">Workforce Operating Mode:</span>
+                      <span className="text-[11px] text-[#5B6B8C]">
+                        Switch between solo individual person and farm labor / worker crew
+                      </span>
+                    </div>
+
+                    <div className="flex gap-1.5 bg-white p-1 rounded-xl border border-[#DCE7F9] self-start sm:self-auto">
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateWorkforceType('INDIVIDUAL')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          profileWorkforceType === 'INDIVIDUAL'
+                            ? 'bg-[#0B5FD9] text-white shadow-xs'
+                            : 'text-[#5B6B8C] hover:text-[#0A1F5C]'
+                        }`}
+                      >
+                        👤 Individual Person
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateWorkforceType('TEAM')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          profileWorkforceType === 'TEAM'
+                            ? 'bg-[#0B5FD9] text-white shadow-xs'
+                            : 'text-[#5B6B8C] hover:text-[#0A1F5C]'
+                        }`}
+                      >
+                        👥 Farm Team / Crew
+                      </button>
+                    </div>
+                  </div>
+
+                  {profileWorkforceType === 'TEAM' && (
+                    <div className="pt-3 border-t border-[#EAF2FF] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
+                      <div>
+                        <span className="text-xs font-bold text-[#0A1F5C] block">
+                          Active Workforce Team Size:
+                        </span>
+                        <span className="text-[11px] text-[#5B6B8C]">
+                          Adjust number of available workers for harvesting, planting & field labor bookings
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 self-start sm:self-auto">
+                        <div className="flex items-center border border-[#DCE7F9] rounded-xl overflow-hidden bg-white shadow-2xs">
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateTeamSize(Math.max(2, profileTeamSize - 1))}
+                            className="px-3.5 py-1.5 bg-gray-50 hover:bg-gray-100 font-bold text-gray-700 text-sm cursor-pointer select-none"
+                            title="Decrease team size"
+                          >
+                            -
+                          </button>
+                          <span className="w-14 text-center font-black text-[#0A1F5C] text-sm font-mono-num">
+                            {profileTeamSize}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateTeamSize(Math.min(150, profileTeamSize + 1))}
+                            className="px-3.5 py-1.5 bg-gray-50 hover:bg-gray-100 font-bold text-gray-700 text-sm cursor-pointer select-none"
+                            title="Increase team size"
+                          >
+                            +
+                          </button>
+                        </div>
+                        <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                          Active Workers
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Card F: Approved Wage Structure & Shift Rates (Verified by SERVA Admin) */}
               <div className="bg-white rounded-3xl border border-emerald-200 p-6 shadow-sm space-y-4 md:col-span-2 bg-gradient-to-br from-emerald-50/20 via-white to-white">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#F0F4FA] pb-3 gap-2">
                   <div className="flex items-center gap-2.5">
@@ -4403,6 +4695,58 @@ Verification Portal: https://serva.in/verify/PTR-8821
                     <option value="15 km radius (Cyberabad & Central Hyderabad)">15 km radius (Cyberabad & Central Hyderabad)</option>
                     <option value="25 km radius (All Hyderabad Zones)">25 km radius (All Hyderabad Zones)</option>
                   </select>
+                </div>
+
+                {/* Workforce Mode & Team Size in Modal */}
+                <div className="p-3 rounded-2xl bg-[#F8FAFD] border border-[#EAF2FF] space-y-2.5">
+                  <label className="block font-bold text-[#0A1F5C]">Workforce & Enrollment Mode</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditFormWorkforceType('INDIVIDUAL');
+                        setEditFormTeamSize(1);
+                      }}
+                      className={`py-2 px-3 rounded-xl font-bold border text-center transition-all cursor-pointer ${
+                        editFormWorkforceType === 'INDIVIDUAL'
+                          ? 'bg-[#0B5FD9] text-white border-[#0B5FD9] shadow-xs'
+                          : 'bg-white text-[#0A1F5C] border-[#DCE7F9]'
+                      }`}
+                    >
+                      👤 Individual Person
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditFormWorkforceType('TEAM');
+                        if (editFormTeamSize <= 1) setEditFormTeamSize(5);
+                      }}
+                      className={`py-2 px-3 rounded-xl font-bold border text-center transition-all cursor-pointer ${
+                        editFormWorkforceType === 'TEAM'
+                          ? 'bg-[#0B5FD9] text-white border-[#0B5FD9] shadow-xs'
+                          : 'bg-white text-[#0A1F5C] border-[#DCE7F9]'
+                      }`}
+                    >
+                      👥 Farm Team / Crew
+                    </button>
+                  </div>
+
+                  {editFormWorkforceType === 'TEAM' && (
+                    <div className="pt-2 border-t border-[#EAF2FF] flex items-center justify-between">
+                      <span className="font-bold text-[#0A1F5C]">Active Team Size (Workers):</span>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          min={2}
+                          max={150}
+                          value={editFormTeamSize}
+                          onChange={(e) => setEditFormTeamSize(Math.max(2, parseInt(e.target.value) || 2))}
+                          className="w-20 p-1.5 rounded-lg border border-[#DCE7F9] font-bold text-center text-xs bg-white"
+                        />
+                        <span className="text-[#5B6B8C] font-semibold">Workers</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="pt-2 flex items-center justify-end gap-2.5">

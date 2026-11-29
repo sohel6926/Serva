@@ -134,6 +134,8 @@ interface PartnerKYCRequest {
   submittedAt: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'RESUBMIT';
   rejectionReason?: string;
+  agriWorkforceType?: 'INDIVIDUAL' | 'TEAM';
+  teamSize?: number;
   // Documents
   panNumber?: string;
   panImageUrl?: string;
@@ -190,6 +192,9 @@ interface PlatformPartner {
   rating: number;
   status: 'ACTIVE' | 'SUSPENDED';
   joinedDate: string;
+  partnerType?: 'INDIVIDUAL' | 'SHOP_BUSINESS';
+  agriWorkforceType?: 'INDIVIDUAL' | 'TEAM';
+  teamSize?: number;
   wageBasis?: 'DAILY' | 'HOURLY' | 'PER_SERVICE';
   dailyWagePaise?: number;
   hourlyWagePaise?: number;
@@ -283,6 +288,8 @@ const INITIAL_KYC_REQUESTS: PartnerKYCRequest[] = [
     services: ['Tractor Rental with Operator', 'Harvester Machine', 'Farm Labor Team'],
     serviceArea: 'Warangal Rural, Nalgonda, Suryapet',
     experienceYears: 12,
+    agriWorkforceType: 'TEAM',
+    teamSize: 8,
     submittedAt: 'Today, 11:15 AM',
     status: 'PENDING',
     panNumber: 'ABCDE1234F',
@@ -513,6 +520,9 @@ const INITIAL_PARTNERS: PlatformPartner[] = [
     commissionPaidPaise: 2520000,
     rating: 4.9,
     status: 'ACTIVE',
+    partnerType: 'INDIVIDUAL',
+    agriWorkforceType: 'TEAM',
+    teamSize: 12,
     joinedDate: '10 Sep 2026',
     wageBasis: 'DAILY',
     dailyWagePaise: 60000, // ₹600/day
@@ -530,6 +540,9 @@ const INITIAL_PARTNERS: PlatformPartner[] = [
     commissionPaidPaise: 3072000,
     rating: 4.85,
     status: 'ACTIVE',
+    partnerType: 'INDIVIDUAL',
+    agriWorkforceType: 'INDIVIDUAL',
+    teamSize: 1,
     joinedDate: '04 Oct 2026',
     wageBasis: 'HOURLY',
     hourlyWagePaise: 180000, // ₹1,800/hr
@@ -1157,14 +1170,14 @@ export function AdminDashboardPage() {
     } else {
       setBusinessSubCatInput('');
     }
-    setCategoryFeedback(`Added "${text.trim()}" to ${targetType === 'INDIVIDUAL' ? 'Individual Technician' : 'Shop / Business'}.`);
+    setCategoryFeedback(`Added "${text.trim()}" to ${targetType === 'INDIVIDUAL' ? 'Individual Professional' : 'Shop / Business'}.`);
     setTimeout(() => setCategoryFeedback(null), 3000);
   };
 
   const handleRemoveSubCategory = (targetType: 'INDIVIDUAL' | 'SHOP_BUSINESS', subName: string) => {
     const updated = removePlatformSubCategory(selectedAdminCategory, targetType, subName);
     setManagedCategories(updated);
-    setCategoryFeedback(`Removed "${subName}" from ${targetType === 'INDIVIDUAL' ? 'Individual Technician' : 'Shop / Business'}.`);
+    setCategoryFeedback(`Removed "${subName}" from ${targetType === 'INDIVIDUAL' ? 'Individual Professional' : 'Shop / Business'}.`);
     setTimeout(() => setCategoryFeedback(null), 3000);
   };
 
@@ -1393,6 +1406,8 @@ export function AdminDashboardPage() {
   const [editDailyWage, setEditDailyWage] = useState<number>(600);
   const [editHourlyWage, setEditHourlyWage] = useState<number>(900);
   const [editOperatorWage, setEditOperatorWage] = useState<number>(300);
+  const [editAgriWorkforceType, setEditAgriWorkforceType] = useState<'INDIVIDUAL' | 'TEAM'>('TEAM');
+  const [editTeamSize, setEditTeamSize] = useState<number>(8);
   const [wageSuccessMsg, setWageSuccessMsg] = useState<string | null>(null);
 
   const handleOpenWageModal = (partner: PlatformPartner) => {
@@ -1401,6 +1416,8 @@ export function AdminDashboardPage() {
     setEditDailyWage(partner.dailyWagePaise ? partner.dailyWagePaise / 100 : 600);
     setEditHourlyWage(partner.hourlyWagePaise ? partner.hourlyWagePaise / 100 : 900);
     setEditOperatorWage(partner.operatorHourlyWagePaise ? partner.operatorHourlyWagePaise / 100 : 300);
+    setEditAgriWorkforceType(partner.agriWorkforceType || (partner.teamSize && partner.teamSize > 1 ? 'TEAM' : 'INDIVIDUAL'));
+    setEditTeamSize(partner.teamSize || 8);
   };
 
   const handleSaveWageProfile = (e: React.FormEvent) => {
@@ -1415,6 +1432,8 @@ export function AdminDashboardPage() {
           dailyWagePaise: editDailyWage * 100,
           hourlyWagePaise: editHourlyWage * 100,
           operatorHourlyWagePaise: editOperatorWage * 100,
+          agriWorkforceType: editAgriWorkforceType,
+          teamSize: editAgriWorkforceType === 'TEAM' ? editTeamSize : 1,
         }
         : p
     );
@@ -2784,9 +2803,14 @@ export function AdminDashboardPage() {
                               {partner.status}
                             </span>
                           </div>
-                          <p className="text-xs text-[#5B6B8C] mt-0.5">
-                            Owner: <strong>{partner.ownerName}</strong> &bull;{' '}
-                            {partner.partnerType === 'SHOP_BUSINESS' ? '🏪 Shop/Business' : '👤 Individual Partner'}
+                          <p className="text-xs text-[#5B6B8C] mt-0.5 flex items-center flex-wrap gap-1.5">
+                            <span>Owner: <strong>{partner.ownerName}</strong> &bull; {partner.partnerType === 'SHOP_BUSINESS' ? '🏪 Shop/Business' : '👤 Individual Professional'}</span>
+                            {(partner.categories.some((c) => c.toLowerCase().includes('agri')) || partner.agriWorkforceType) && (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                <Sprout className="w-3 h-3 text-emerald-600" />
+                                <span>{partner.agriWorkforceType === 'TEAM' ? `🌾 Farm Team (${partner.teamSize || 5} Workers)` : '🌾 Solo Individual'}</span>
+                              </span>
+                            )}
                           </p>
                         </div>
 
@@ -2932,7 +2956,7 @@ export function AdminDashboardPage() {
                           Categories & Sub-Categories Access
                         </h2>
                         <p className="text-xs sm:text-sm text-[#5B6B8C] mt-1 max-w-2xl">
-                          Full admin authority to add and remove service categories and customize specific sub-categories offered by Individual Technicians and Shop/Businesses.
+                          Full admin authority to add and remove service categories and customize specific sub-categories offered by Individual Professionals and Shop/Businesses.
                         </p>
                       </div>
 
@@ -3121,7 +3145,7 @@ export function AdminDashboardPage() {
 
                         {/* Two Columns for Sub-Categories: Individual vs Business */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                          {/* 1. INDIVIDUAL TECHNICIAN SUB-CATEGORIES */}
+                          {/* 1. INDIVIDUAL PROFESSIONAL SUB-CATEGORIES */}
                           <div className="bg-white rounded-3xl p-5 border border-[#DCE7F9] shadow-sm space-y-4">
                             <div className="flex items-center justify-between border-b border-[#EAF2FF] pb-3">
                               <div className="flex items-center gap-2">
@@ -3129,7 +3153,7 @@ export function AdminDashboardPage() {
                                   👤
                                 </div>
                                 <div>
-                                  <h4 className="text-xs sm:text-sm font-bold text-[#0A1F5C]">Individual Technician</h4>
+                                  <h4 className="text-xs sm:text-sm font-bold text-[#0A1F5C]">Individual Professional</h4>
                                   <span className="text-[10px] text-[#5B6B8C]">
                                     {currentCat.subCategories?.INDIVIDUAL?.length || 0} sub-categories
                                   </span>
@@ -4370,6 +4394,21 @@ export function AdminDashboardPage() {
                                 <div className="text-[11px] text-[#5B6B8C]">
                                   {p.ownerName} &bull; {p.mobile}
                                 </div>
+                                {p.category?.toLowerCase().includes('agri') && (
+                                  <div className="mt-1">
+                                    {p.agriWorkforceType === 'TEAM' || (p.teamSize && p.teamSize > 1) ? (
+                                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                                        <Users className="w-3 h-3 text-emerald-600" />
+                                        <span>🌾 Farm Team ({p.teamSize || 8} Workers)</span>
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
+                                        <User className="w-3 h-3 text-slate-500" />
+                                        <span>🌾 Solo Individual</span>
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
                               </td>
                               <td className="py-3.5 px-4 font-semibold text-[#0B5FD9]">{p.category}</td>
                               <td className="py-3.5 px-4">
@@ -5527,6 +5566,67 @@ export function AdminDashboardPage() {
                         Hourly compensation credited to the equipment operator/driver.
                       </p>
                     </div>
+
+                    {/* Agriculture Workforce & Team Size Settings */}
+                    {selectedPartnerForWageEdit.category?.toLowerCase().includes('agri') && (
+                      <div className="p-3.5 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] space-y-2.5">
+                        <label className="block text-xs font-bold text-[#0A1F5C] flex items-center gap-1.5">
+                          <Sprout className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Agriculture Workforce Mode & Team Size</span>
+                        </label>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditAgriWorkforceType('INDIVIDUAL');
+                              setEditTeamSize(1);
+                            }}
+                            className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                              editAgriWorkforceType === 'INDIVIDUAL'
+                                ? 'bg-[#0B5FD9] text-white border-[#0B5FD9] shadow-xs'
+                                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                            }`}
+                          >
+                            👤 Individual Person
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditAgriWorkforceType('TEAM');
+                              if (editTeamSize <= 1) setEditTeamSize(8);
+                            }}
+                            className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                              editAgriWorkforceType === 'TEAM'
+                                ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
+                                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                            }`}
+                          >
+                            👥 Farm Team / Crew
+                          </button>
+                        </div>
+
+                        {editAgriWorkforceType === 'TEAM' && (
+                          <div className="pt-2 border-t border-[#EAF2FF] flex items-center justify-between">
+                            <div>
+                              <span className="block text-xs font-bold text-[#0A1F5C]">Configured Team Size:</span>
+                              <span className="text-[10px] text-[#5B6B8C]">Field workers available for booking dispatch</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="number"
+                                min={2}
+                                max={150}
+                                value={editTeamSize}
+                                onChange={(e) => setEditTeamSize(Math.max(2, parseInt(e.target.value) || 2))}
+                                className="w-20 p-1.5 border border-[#DCE7F9] rounded-xl text-xs font-bold text-center bg-white"
+                              />
+                              <span className="text-xs font-semibold text-[#5B6B8C]">Workers</span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                     {/* Notice Info Box */}
                     <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs space-y-1">
@@ -6694,7 +6794,7 @@ export function AdminDashboardPage() {
 
               <div>
                 <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
-                  Initial Sub-Categories for Individual Technicians (comma-separated)
+                  Initial Sub-Categories for Individual Professionals (comma-separated)
                 </label>
                 <textarea
                   rows={2}
