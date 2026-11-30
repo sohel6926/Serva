@@ -249,7 +249,7 @@ const HOME_SERVICE_GROUPS: HomeCategoryGroup[] = [
       {
         label: 'Plumbing',
         tag: 'Pipes, Taps & Drains',
-        to: '/home-services/repairing?domain=Bathroom',
+        to: '/home-services/plumbing',
         icon: Wrench,
         image: '/src/assets/images/svc_plumbing_1794825491603.jpg',
         badge: 'Top Booked',
@@ -258,7 +258,7 @@ const HOME_SERVICE_GROUPS: HomeCategoryGroup[] = [
       {
         label: 'Electrical',
         tag: 'Wiring, MCB & Sockets',
-        to: '/home-services/repairing?domain=Electrical',
+        to: '/home-services/electrical',
         icon: Zap,
         image: '/src/assets/images/svc_electrician_1794825491346.jpg',
         badge: 'Verified',
@@ -267,7 +267,7 @@ const HOME_SERVICE_GROUPS: HomeCategoryGroup[] = [
       {
         label: 'AC Service',
         tag: 'Gas, Filter & Cooling',
-        to: '/home-services/repairing?domain=Electrical',
+        to: '/home-services/ac-service',
         icon: Wind,
         image: '/src/assets/images/svc_ac_appliance_1794825492024.jpg',
         badge: 'Seasonal',
@@ -276,7 +276,7 @@ const HOME_SERVICE_GROUPS: HomeCategoryGroup[] = [
       {
         label: 'Appliance Repair',
         tag: 'Washing, Fridge & TV',
-        to: '/home-services/repairing?domain=Kitchen',
+        to: '/home-services/appliance-repair',
         icon: Cpu,
         image: '/src/assets/images/svc_washing_1794825492995.jpg',
         badge: 'Multi-Brand',
@@ -360,7 +360,7 @@ const HOME_SERVICE_GROUPS: HomeCategoryGroup[] = [
       {
         label: 'Vehicle Repair',
         tag: 'Doorstep Bike & Car Mechanic',
-        to: '/home-services/repairing?domain=Vehicle',
+        to: '/home-services/vehicle-repair',
         icon: Car,
         image: '/src/assets/images/svc_vehicle_repair_1794825492574.jpg',
         badge: 'Doorstep Quick',

@@ -1,23 +1,121 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Car,
   Check,
   ChefHat,
+  Cpu,
   CreditCard,
   Image as ImageIcon,
   Info,
   Paintbrush,
   Sparkles,
   Utensils,
+  Wind,
   Wrench,
+  Zap,
 } from 'lucide-react';
 import { PortfolioGallery } from '../components/gallery/PortfolioGallery.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
 
+export type RepairDomain = 'Electrical' | 'Plumbing' | 'Bathroom' | 'Kitchen' | 'Appliance' | 'Vehicle' | 'AC';
+
+export interface ServiceMeta {
+  domain: RepairDomain;
+  slug: string;
+  label: string;
+  telugu: string;
+  tagline: string;
+  title: string;
+  description: string;
+  icon: React.ElementType;
+  defaultOptionId: string;
+}
+
+export const SERVICE_METAS: Record<string, ServiceMeta> = {
+  Vehicle: {
+    domain: 'Vehicle',
+    slug: 'vehicle-repair',
+    label: 'Vehicle Repair',
+    telugu: 'వెహికల్ రిపేర్ & మెకానిక్',
+    tagline: 'VEHICLE REPAIR & DOORSTEP MECHANIC',
+    title: 'Vehicle Repair & Doorstep Mechanic',
+    description: 'Select one or more two-wheeler or car repair & servicing tasks below. Doorstep mechanic will arrive with tools.',
+    icon: Car,
+    defaultOptionId: 'rep-v-bike',
+  },
+  Electrical: {
+    domain: 'Electrical',
+    slug: 'electrician',
+    label: 'Electrical',
+    telugu: 'ఎలక్ట్రికల్ & ఎలక్ట్రీషియన్',
+    tagline: 'ELECTRICAL SERVICES',
+    title: 'Electrical Services & Electrician',
+    description: 'Select one or more electrical wiring, fixture or switchboard tasks below. Verified electrician deployed.',
+    icon: Zap,
+    defaultOptionId: 'rep-e-bulb',
+  },
+  Plumbing: {
+    domain: 'Plumbing',
+    slug: 'plumbing',
+    label: 'Plumbing',
+    telugu: 'ప్లంబింగ్ & పైప్ రిపేర్',
+    tagline: 'PLUMBING SERVICES',
+    title: 'Plumbing Services & Plumber',
+    description: 'Select one or more tap, pipe leakage, drain blockage or fitting tasks below. Professional plumber deployed.',
+    icon: Wrench,
+    defaultOptionId: 'rep-p-tap',
+  },
+  Bathroom: {
+    domain: 'Plumbing',
+    slug: 'plumbing',
+    label: 'Plumbing',
+    telugu: 'ప్లంబింగ్ & పైప్ రిపేర్',
+    tagline: 'PLUMBING SERVICES',
+    title: 'Plumbing Services & Plumber',
+    description: 'Select one or more tap, pipe leakage, drain blockage or fitting tasks below. Professional plumber deployed.',
+    icon: Wrench,
+    defaultOptionId: 'rep-p-tap',
+  },
+  AC: {
+    domain: 'AC',
+    slug: 'ac-service',
+    label: 'AC Service',
+    telugu: 'ఏసీ సర్వీసింగ్ & రిపేర్',
+    tagline: 'AIR CONDITIONER SERVICES',
+    title: 'AC Service & Repair',
+    description: 'Select one or more AC jet wash, gas refill or cooling diagnostic tasks below. Certified technician deployed.',
+    icon: Wind,
+    defaultOptionId: 'rep-ac-jet',
+  },
+  Appliance: {
+    domain: 'Appliance',
+    slug: 'ac-service',
+    label: 'Appliance Repair',
+    telugu: 'గృహోపకరణాల రిపేర్',
+    tagline: 'APPLIANCE REPAIR SERVICES',
+    title: 'Appliance Repair Services',
+    description: 'Select one or more washing machine, refrigerator, RO or microwave repair tasks below.',
+    icon: Cpu,
+    defaultOptionId: 'rep-k-ro',
+  },
+  Kitchen: {
+    domain: 'Appliance',
+    slug: 'ac-service',
+    label: 'Appliance Repair',
+    telugu: 'గృహోపకరణాల రిపేర్',
+    tagline: 'APPLIANCE REPAIR SERVICES',
+    title: 'Appliance Repair Services',
+    description: 'Select one or more washing machine, refrigerator, RO or microwave repair tasks below.',
+    icon: Cpu,
+    defaultOptionId: 'rep-k-ro',
+  },
+};
+
 interface RepairOption {
   id: string;
-  domain: 'Kitchen' | 'Bathroom' | 'Electrical' | 'Vehicle';
+  domain: string;
   name: string;
   subLabel: string;
   estimatedServicePricePaise: number;
@@ -163,34 +261,42 @@ function ScheduleAddressFields({
 }
 
 /* ============================================================================
- * 1. REPAIRING PAGE (Spec §6.2)
+ * 1. REPAIRING & SPECIALIZED HOME SERVICES PAGE (Spec §6.2)
  * ========================================================================== */
-export function RepairingPage() {
+export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain }) {
   const { user, city } = useAuth();
   const { navigate } = useRouter();
   const { data: catalog, loading } = useHomeCatalog();
 
-  const [domain, setDomain] = useState<'Kitchen' | 'Bathroom' | 'Electrical' | 'Vehicle'>(() => {
+  const [domain, setDomain] = useState<RepairDomain>(() => {
+    if (initialDomain) return initialDomain;
     if (typeof window !== 'undefined') {
       const sp = new URLSearchParams(window.location.search);
       const d = sp.get('domain');
-      if (d === 'Kitchen' || d === 'Bathroom' || d === 'Electrical' || d === 'Vehicle') {
-        return d;
+      if (d && (d in SERVICE_METAS || d === 'Bathroom' || d === 'Kitchen')) {
+        return (d === 'Bathroom' ? 'Plumbing' : d === 'Kitchen' ? 'Appliance' : d) as RepairDomain;
       }
     }
     return 'Electrical';
   });
 
   useEffect(() => {
+    if (initialDomain) {
+      setDomain(initialDomain);
+      return;
+    }
     if (typeof window !== 'undefined') {
       const sp = new URLSearchParams(window.location.search);
       const d = sp.get('domain');
-      if (d === 'Kitchen' || d === 'Bathroom' || d === 'Electrical' || d === 'Vehicle') {
-        setDomain(d);
+      if (d && (d in SERVICE_METAS || d === 'Bathroom' || d === 'Kitchen')) {
+        setDomain((d === 'Bathroom' ? 'Plumbing' : d === 'Kitchen' ? 'Appliance' : d) as RepairDomain);
       }
     }
-  }, []);
-  const [selectedIds, setSelectedIds] = useState<string[]>(['rep-e-bulb']);
+  }, [initialDomain]);
+
+  const currentMeta = SERVICE_METAS[domain] || SERVICE_METAS.Electrical;
+
+  const [selectedIds, setSelectedIds] = useState<string[]>(() => [currentMeta.defaultOptionId || 'rep-e-bulb']);
   const [units, setUnits] = useState(1);
   const [notes, setNotes] = useState('');
   const [date, setDate] = useState('2026-11-18');
@@ -202,21 +308,43 @@ export function RepairingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const domainOptions = useMemo(
-    () => (catalog?.repairOptions ?? []).filter((o) => o.domain === domain),
-    [catalog, domain]
-  );
+  // When domain switches, select default option for that service domain
+  useEffect(() => {
+    if (currentMeta?.defaultOptionId) {
+      setSelectedIds([currentMeta.defaultOptionId]);
+    }
+  }, [domain]);
+
+  const domainOptions = useMemo(() => {
+    const all = catalog?.repairOptions ?? [];
+    if (domain === 'Plumbing' || domain === 'Bathroom') {
+      return all.filter((o) => o.domain === 'Plumbing' || o.domain === 'Bathroom');
+    }
+    if (domain === 'Appliance' || domain === 'Kitchen') {
+      return all.filter((o) => o.domain === 'Appliance' || o.domain === 'Kitchen');
+    }
+    return all.filter((o) => o.domain === domain);
+  }, [catalog, domain]);
 
   useEffect(() => {
     if (selectedIds.length === 0) {
       setEstimatePaise(0);
       return;
     }
+    const targetSlug =
+      domain === 'Plumbing' || domain === 'Bathroom'
+        ? 'plumbing'
+        : domain === 'Vehicle'
+        ? 'vehicle-repair'
+        : domain === 'AC' || domain === 'Appliance' || domain === 'Kitchen'
+        ? 'ac-service'
+        : 'electrician';
+
     fetch('/api/home-services/estimate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        serviceSlug: 'electrician',
+        serviceSlug: targetSlug,
         quantity: units,
         details: { subFlow: 'repairing', selectedOptionIds: selectedIds, units },
       }),
@@ -228,7 +356,7 @@ export function RepairingPage() {
         }
       })
       .catch(() => {});
-  }, [selectedIds, units]);
+  }, [selectedIds, units, domain]);
 
   const toggleId = (id: string) => {
     setSelectedIds((prev) =>
@@ -240,19 +368,19 @@ export function RepairingPage() {
     e.preventDefault();
     setError(null);
     if (!user) {
-      navigate('/login?next=/home-services/repairing');
+      navigate(`/login?next=/home-services/${currentMeta.slug}`);
       return;
     }
     if (selectedIds.length === 0) {
-      setError('Select at least one repair issue to continue.');
+      setError(`Select at least one ${currentMeta.label.toLowerCase()} task to continue.`);
       return;
     }
     const serviceSlug =
-      domain === 'Bathroom'
+      domain === 'Plumbing' || domain === 'Bathroom'
         ? 'plumbing'
         : domain === 'Vehicle'
         ? 'vehicle-repair'
-        : domain === 'Kitchen'
+        : domain === 'AC' || domain === 'Appliance' || domain === 'Kitchen'
         ? 'ac-service'
         : 'electrician';
 
@@ -276,7 +404,7 @@ export function RepairingPage() {
       if (!res.ok) setError(d.error || 'Booking failed.');
       else navigate(`/book/pay?id=${encodeURIComponent(d.booking.id)}`);
     } catch {
-      setError('Network error submitting repair booking.');
+      setError('Network error submitting booking.');
     } finally {
       setSubmitting(false);
     }
@@ -284,24 +412,29 @@ export function RepairingPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 text-xs text-[#5B6B8C]">
-        <Link to="/home-services" className="hover:text-[#0B5FD9] font-medium">
-          Home Services
+      <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-[#5B6B8C]">
+        <div className="flex items-center gap-2">
+          <Link to="/home-services" className="hover:text-[#0B5FD9] font-medium">
+            Home Services
+          </Link>
+          <span>/</span>
+          <span className="text-[#0A1F5C] font-semibold">{currentMeta.label}</span>
+        </div>
+        <Link to="/home-services" className="text-xs text-[#0B5FD9] hover:underline font-semibold">
+          &larr; All Home Services
         </Link>
-        <span>/</span>
-        <span className="text-[#0A1F5C] font-semibold">Repairing</span>
       </div>
 
       <section className="serva-card p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B5FD9] uppercase tracking-wide">
-            <Wrench className="w-4 h-4" /> Repairing Services
+            <currentMeta.icon className="w-4 h-4" /> {currentMeta.tagline}
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#0A1F5C] mt-1">
-            Kitchen, Bathroom, Electrical & Vehicle Repair
+            {currentMeta.title}
           </h1>
           <p className="text-sm text-[#5B6B8C] mt-1">
-            Select one or more repair tasks below. Instant Special Offer discount applied at checkout.
+            {currentMeta.description}
           </p>
         </div>
       </section>
@@ -314,24 +447,31 @@ export function RepairingPage() {
             </div>
           )}
 
-          {/* Domain Tabs */}
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Repair domains">
-            {(['Electrical', 'Kitchen', 'Bathroom', 'Vehicle'] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                aria-selected={domain === tab}
-                onClick={() => setDomain(tab)}
-                className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold cursor-pointer transition-colors ${
-                  domain === tab
-                    ? 'bg-[#0B5FD9] text-white'
-                    : 'bg-[#F1F6FF] text-[#0A1F5C] hover:bg-[#EAF2FF]'
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
+          {/* Dedicated Category Active Indicator & Switcher */}
+          <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-[#EAF2FF]">
+            <span className="text-xs font-bold text-[#0A1F5C] uppercase tracking-wide flex items-center gap-1.5">
+              <span>{currentMeta.label} Tasks ({domainOptions.length} available)</span>
+            </span>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {(['Electrical', 'Plumbing', 'AC', 'Appliance', 'Vehicle'] as const).map((tab) => {
+                const meta = SERVICE_METAS[tab];
+                const active = domain === tab || (tab === 'Plumbing' && domain === 'Bathroom') || (tab === 'Appliance' && domain === 'Kitchen');
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setDomain(tab)}
+                    className={`min-h-[32px] px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-[#0B5FD9] text-white shadow-xs'
+                        : 'bg-[#F1F6FF] text-[#5B6B8C] hover:text-[#0A1F5C] hover:bg-slate-200'
+                    }`}
+                  >
+                    {meta.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {loading ? (
@@ -369,7 +509,7 @@ export function RepairingPage() {
           )}
 
           <div className="flex items-center justify-between pt-2">
-            <span className="text-sm font-semibold text-[#0A1F5C]">Units / Appliances</span>
+            <span className="text-sm font-semibold text-[#0A1F5C]">Units / Appliances / Tasks</span>
             <div className="inline-flex items-center gap-3 border border-[#DCE7F9] rounded-xl p-1">
               <button
                 type="button"
@@ -400,7 +540,7 @@ export function RepairingPage() {
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Hall ceiling fan humming or kitchen tap dripping"
+              placeholder="e.g. Specific details, brand model, or emergency requirement..."
               className="w-full p-3 rounded-xl border border-[#DCE7F9] text-sm"
             />
           </div>
@@ -419,14 +559,14 @@ export function RepairingPage() {
           />
 
           <button type="submit" disabled={submitting} className="w-full serva-pill-btn">
-            <span>{submitting ? 'Creating Booking...' : 'Continue to Price Summary & Payment'}</span>
+            <span>{submitting ? 'Creating Booking...' : `Book ${currentMeta.label} Service`}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
         <aside className="lg:col-span-4 serva-card p-6 space-y-4 lg:sticky lg:top-24">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#0A1F5C]">Service Estimate</h2>
+            <h2 className="text-lg font-bold text-[#0A1F5C]">{currentMeta.label} Estimate</h2>
             <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
               Estimated
             </span>
@@ -451,15 +591,14 @@ export function RepairingPage() {
 }
 
 /* ============================================================================
- * 2. CLEANING & WASHING PAGE (Spec §6.3)
+ * 2. CLEANING & SANITIZATION PAGE (Spec §6.3)
  * ========================================================================== */
 export function CleaningPage() {
   const { user, city } = useAuth();
   const { navigate } = useRouter();
   const { data: catalog, loading } = useHomeCatalog();
 
-  const [tab, setTab] = useState<'Home Cleaning' | 'Vehicle Cleaning' | 'Washing'>('Home Cleaning');
-  const [quantities, setQuantities] = useState<Record<string, number>>({ 'cln-floor': 2 });
+  const [quantities, setQuantities] = useState<Record<string, number>>({ 'clean-deep-home': 1 });
   const [workers, setWorkers] = useState(1);
   const [selectedSupplies, setSelectedSupplies] = useState<string[]>(['sup-scrubber', 'sup-liquid']);
   const [date, setDate] = useState('2026-11-19');
@@ -471,9 +610,10 @@ export function CleaningPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Dedicated Home Cleaning options only
   const tabOptions = useMemo(
-    () => (catalog?.cleaningOptions ?? []).filter((o) => o.tab === tab),
-    [catalog, tab]
+    () => (catalog?.cleaningOptions ?? []).filter((o) => o.tab === 'Home Cleaning'),
+    [catalog]
   );
 
   useEffect(() => {
@@ -481,7 +621,7 @@ export function CleaningPage() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        serviceSlug: tab === 'Washing' ? 'washing-service' : 'home-cleaning',
+        serviceSlug: 'home-cleaning',
         quantity: 1,
         details: { subFlow: 'cleaning', quantities, workers },
       }),
@@ -493,7 +633,7 @@ export function CleaningPage() {
         }
       })
       .catch(() => {});
-  }, [quantities, workers, tab]);
+  }, [quantities, workers]);
 
   const setQty = (id: string, delta: number) => {
     setQuantities((prev) => ({
@@ -529,12 +669,12 @@ export function CleaningPage() {
         credentials: 'include',
         body: JSON.stringify({
           categorySlug: 'home-services',
-          serviceSlug: tab === 'Washing' ? 'washing-service' : 'home-cleaning',
+          serviceSlug: 'home-cleaning',
           quantity: 1,
           scheduledDate: date,
           scheduledTime: time,
           address: { line1: line1.trim(), area: area.trim(), city, pincode: pincode.trim() },
-          details: { subFlow: 'cleaning', tab, quantities, workers, selectedSupplies },
+          details: { subFlow: 'cleaning', tab: 'Home Cleaning', quantities, workers, selectedSupplies },
         }),
       });
       const d = await res.json();
@@ -549,23 +689,28 @@ export function CleaningPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 text-xs text-[#5B6B8C]">
-        <Link to="/home-services" className="hover:text-[#0B5FD9] font-medium">
-          Home Services
+      <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-[#5B6B8C]">
+        <div className="flex items-center gap-2">
+          <Link to="/home-services" className="hover:text-[#0B5FD9] font-medium">
+            Home Services
+          </Link>
+          <span>/</span>
+          <span className="text-[#0A1F5C] font-semibold">Cleaning Services</span>
+        </div>
+        <Link to="/home-services" className="text-xs text-[#0B5FD9] hover:underline font-semibold">
+          &larr; All Home Services
         </Link>
-        <span>/</span>
-        <span className="text-[#0A1F5C] font-semibold">Cleaning & Washing</span>
       </div>
 
       <section className="serva-card p-6 sm:p-8">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B5FD9] uppercase tracking-wide">
-          <Sparkles className="w-4 h-4" /> Cleaning & Washing
+          <Sparkles className="w-4 h-4" /> Cleaning & Sanitization Services
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#0A1F5C] mt-1">
-          Home Cleaning, Vehicle Wash & Laundry
+          Home Deep Cleaning & Sanitization
         </h1>
         <p className="text-sm text-[#5B6B8C] mt-1">
-          Adjust quantities with the steppers and pick any Required Cleaning Items needed for the visit.
+          Adjust room and area quantities below with the steppers. Professional hygiene specialists will arrive with verified supplies.
         </p>
       </section>
 
@@ -577,21 +722,13 @@ export function CleaningPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Cleaning categories">
-            {(['Home Cleaning', 'Vehicle Cleaning', 'Washing'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={tab === t}
-                onClick={() => setTab(t)}
-                className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold cursor-pointer ${
-                  tab === t ? 'bg-[#0B5FD9] text-white' : 'bg-[#F1F6FF] text-[#0A1F5C]'
-                }`}
-              >
-                {t}
-              </button>
-            ))}
+          <div className="flex items-center justify-between pb-2 border-b border-[#EAF2FF]">
+            <span className="text-xs font-bold text-[#0A1F5C] uppercase tracking-wide">
+              Home Cleaning Tasks ({tabOptions.length} available)
+            </span>
+            <span className="text-xs font-semibold text-[#16A34A] bg-green-50 px-2 py-0.5 rounded-full border border-green-200">
+              Hygiene Certified
+            </span>
           </div>
 
           {loading ? (
@@ -634,35 +771,33 @@ export function CleaningPage() {
                 );
               })}
 
-              {tab === 'Home Cleaning' && (
-                <div className="p-4 rounded-2xl bg-[#F5F9FF] border border-[#DCE7F9] flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-bold text-[#0A1F5C]">Number of Cleaning Workers</p>
-                    <p className="text-xs text-[#5B6B8C]">Recommended 2+ workers for multi-room deep clean</p>
-                  </div>
-                  <div className="inline-flex items-center gap-2 border border-[#DCE7F9] rounded-xl p-1 bg-white">
-                    <button
-                      type="button"
-                      aria-label="Decrease workers"
-                      onClick={() => setWorkers((w) => Math.max(1, w - 1))}
-                      className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer"
-                    >
-                      -
-                    </button>
-                    <span className="w-8 text-center font-mono-num font-bold text-[#0A1F5C]">
-                      {workers}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label="Increase workers"
-                      onClick={() => setWorkers((w) => Math.min(6, w + 1))}
-                      className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer"
-                    >
-                      +
-                    </button>
-                  </div>
+              <div className="p-4 rounded-2xl bg-[#F5F9FF] border border-[#DCE7F9] flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-bold text-[#0A1F5C]">Number of Cleaning Workers</p>
+                  <p className="text-xs text-[#5B6B8C]">Recommended 2+ workers for multi-room deep clean</p>
                 </div>
-              )}
+                <div className="inline-flex items-center gap-2 border border-[#DCE7F9] rounded-xl p-1 bg-white">
+                  <button
+                    type="button"
+                    aria-label="Decrease workers"
+                    onClick={() => setWorkers((w) => Math.max(1, w - 1))}
+                    className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <span className="w-8 text-center font-mono-num font-bold text-[#0A1F5C]">
+                    {workers}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Increase workers"
+                    onClick={() => setWorkers((w) => Math.min(6, w + 1))}
+                    className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 

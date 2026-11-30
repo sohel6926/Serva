@@ -80,7 +80,12 @@ function AppRoutes() {
   else if (pathname === '/shift' || pathname === '/shifting' || pathname === '/moving-shifting' || pathname === '/moving-and-shifting') pathname = '/moving';
   else if (pathname === '/home-shifting') pathname = '/moving/home-shifting';
   else if (pathname === '/cleaning' || pathname === '/clean') pathname = '/home-services/cleaning';
-  else if (pathname === '/repairing' || pathname === '/repair' || pathname === '/plumbing' || pathname === '/electrician' || pathname === '/ac-repair') pathname = '/home-services/repairing';
+  else if (pathname === '/vehicle-repair' || pathname === '/vehicle') pathname = '/home-services/vehicle-repair';
+  else if (pathname === '/plumbing') pathname = '/home-services/plumbing';
+  else if (pathname === '/electrician' || pathname === '/electrical') pathname = '/home-services/electrical';
+  else if (pathname === '/ac-repair' || pathname === '/ac-service') pathname = '/home-services/ac-service';
+  else if (pathname === '/appliance-repair' || pathname === '/appliance') pathname = '/home-services/appliance-repair';
+  else if (pathname === '/repairing' || pathname === '/repair') pathname = '/home-services/repairing';
   else if (pathname === '/cooking' || pathname === '/cook') pathname = '/home-services/cooking';
   else if (pathname === '/painting' || pathname === '/paint') pathname = '/home-services/painting';
   else if (pathname === '/offer' || pathname === '/deals' || pathname === '/deal') pathname = '/offers';
@@ -138,6 +143,16 @@ function AppRoutes() {
     );
   } else if (pathname === '/home-services') {
     content = <HomeServicesLandingPage />;
+  } else if (pathname === '/home-services/vehicle-repair') {
+    content = <RepairingPage initialDomain="Vehicle" />;
+  } else if (pathname === '/home-services/electrical') {
+    content = <RepairingPage initialDomain="Electrical" />;
+  } else if (pathname === '/home-services/plumbing') {
+    content = <RepairingPage initialDomain="Plumbing" />;
+  } else if (pathname === '/home-services/ac-service') {
+    content = <RepairingPage initialDomain="AC" />;
+  } else if (pathname === '/home-services/appliance-repair') {
+    content = <RepairingPage initialDomain="Appliance" />;
   } else if (pathname === '/home-services/repairing') {
     content = <RepairingPage />;
   } else if (pathname === '/home-services/cleaning') {

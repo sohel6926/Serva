@@ -42,7 +42,7 @@ const POPULAR_SEARCHED_WORKS: PopularWork[] = [
     category: 'Home Services',
     price: '₹250 per visit',
     badge: '⚡ Urgent / Same Day',
-    to: '/home-services/repairing',
+    to: '/home-services/electrical',
     image: '/src/assets/images/svc_electrician_1794825491346.jpg',
   },
   {
@@ -51,7 +51,7 @@ const POPULAR_SEARCHED_WORKS: PopularWork[] = [
     category: 'Home Services',
     price: '₹200 per visit',
     badge: '🔧 Tap & Leakage Repair',
-    to: '/home-services/repairing',
+    to: '/home-services/plumbing',
     image: '/src/assets/images/svc_plumbing_1794825491603.jpg',
   },
   {
