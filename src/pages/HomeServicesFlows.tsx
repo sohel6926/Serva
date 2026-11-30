@@ -591,14 +591,27 @@ export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain 
 }
 
 /* ============================================================================
- * 2. CLEANING & SANITIZATION PAGE (Spec §6.3)
+ * 2. CLEANING & WASHING PAGE (Dedicated Home vs. Vehicle Wash Flows)
  * ========================================================================== */
-export function CleaningPage() {
+export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 'vehicle' }) {
   const { user, city } = useAuth();
   const { navigate } = useRouter();
   const { data: catalog, loading } = useHomeCatalog();
 
-  const [quantities, setQuantities] = useState<Record<string, number>>({ 'clean-deep-home': 1 });
+  const [mode, setMode] = useState<'home' | 'vehicle'>(initialMode);
+
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
+
+  const defaultItem = mode === 'vehicle' ? 'clean-car-foam' : 'clean-deep-home';
+  const [quantities, setQuantities] = useState<Record<string, number>>({ [defaultItem]: 1 });
+
+  useEffect(() => {
+    const item = mode === 'vehicle' ? 'clean-car-foam' : 'clean-deep-home';
+    setQuantities({ [item]: 1 });
+  }, [mode]);
+
   const [workers, setWorkers] = useState(1);
   const [selectedSupplies, setSelectedSupplies] = useState<string[]>(['sup-scrubber', 'sup-liquid']);
   const [date, setDate] = useState('2026-11-19');
@@ -606,22 +619,27 @@ export function CleaningPage() {
   const [line1, setLine1] = useState('Flat 402, Sri Sai Residency, Madhapur');
   const [area, setArea] = useState('Madhapur');
   const [pincode, setPincode] = useState('500081');
-  const [estimatePaise, setEstimatePaise] = useState(38000);
+  const [estimatePaise, setEstimatePaise] = useState(mode === 'vehicle' ? 44000 : 38000);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Dedicated Home Cleaning options only
-  const tabOptions = useMemo(
-    () => (catalog?.cleaningOptions ?? []).filter((o) => o.tab === 'Home Cleaning'),
-    [catalog]
-  );
+  // Dedicated options per mode (Home Cleaning & Clothes Washing vs. Vehicle Wash & Detailing)
+  const tabOptions = useMemo(() => {
+    if (!catalog?.cleaningOptions) return [];
+    if (mode === 'vehicle') {
+      return catalog.cleaningOptions.filter((o) => o.tab === 'Vehicle Cleaning');
+    }
+    return catalog.cleaningOptions.filter((o) => o.tab === 'Home Cleaning' || o.tab === 'Washing');
+  }, [catalog, mode]);
+
+  const currentServiceSlug = mode === 'vehicle' ? 'washing-service' : 'home-cleaning';
 
   useEffect(() => {
     fetch('/api/home-services/estimate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        serviceSlug: 'home-cleaning',
+        serviceSlug: currentServiceSlug,
         quantity: 1,
         details: { subFlow: 'cleaning', quantities, workers },
       }),
@@ -633,7 +651,7 @@ export function CleaningPage() {
         }
       })
       .catch(() => {});
-  }, [quantities, workers]);
+  }, [quantities, workers, currentServiceSlug]);
 
   const setQty = (id: string, delta: number) => {
     setQuantities((prev) => ({
@@ -654,11 +672,11 @@ export function CleaningPage() {
     e.preventDefault();
     setError(null);
     if (!user) {
-      navigate('/login?next=/home-services/cleaning');
+      navigate(`/login?next=/home-services/${mode === 'vehicle' ? 'vehicle-wash' : 'cleaning'}`);
       return;
     }
     if (totalCount === 0) {
-      setError('Please select at least 1 cleaning item or room using the steppers.');
+      setError(`Please select at least 1 ${mode === 'vehicle' ? 'vehicle wash item' : 'cleaning task or room'} using the steppers.`);
       return;
     }
     setSubmitting(true);
@@ -669,23 +687,36 @@ export function CleaningPage() {
         credentials: 'include',
         body: JSON.stringify({
           categorySlug: 'home-services',
-          serviceSlug: 'home-cleaning',
+          serviceSlug: currentServiceSlug,
           quantity: 1,
           scheduledDate: date,
           scheduledTime: time,
           address: { line1: line1.trim(), area: area.trim(), city, pincode: pincode.trim() },
-          details: { subFlow: 'cleaning', tab: 'Home Cleaning', quantities, workers, selectedSupplies },
+          details: {
+            subFlow: 'cleaning',
+            tab: mode === 'vehicle' ? 'Vehicle Cleaning' : 'Home Cleaning',
+            quantities,
+            workers,
+            selectedSupplies,
+          },
         }),
       });
       const d = await res.json();
       if (!res.ok) setError(d.error || 'Booking failed.');
       else navigate(`/book/pay?id=${encodeURIComponent(d.booking.id)}`);
     } catch {
-      setError('Network error submitting cleaning booking.');
+      setError(`Network error submitting ${mode === 'vehicle' ? 'vehicle wash' : 'cleaning'} booking.`);
     } finally {
       setSubmitting(false);
     }
   };
+
+  const vehicleSupplies = [
+    { id: 'v-water', name: 'Running Water Tap Connection', hint: 'Required for high-pressure foam wash machine hookup' },
+    { id: 'v-power', name: 'Standard 16A Power Socket', hint: 'For high-pressure motor and deep vacuum cleaner' },
+    { id: 'v-space', name: 'Driveway / Open Parking Space', hint: 'Adequate space to open vehicle doors and drain water' },
+    { id: 'v-safe', name: 'Secure Vehicle Personal Items', hint: 'Remove loose cash, parking tags, and fragile items' },
+  ];
 
   return (
     <div className="space-y-6">
@@ -695,22 +726,61 @@ export function CleaningPage() {
             Home Services
           </Link>
           <span>/</span>
-          <span className="text-[#0A1F5C] font-semibold">Cleaning Services</span>
+          <span className="text-[#0A1F5C] font-semibold">
+            {mode === 'vehicle' ? 'Vehicle Cleaning & Washing' : 'Home Cleaning & Washing'}
+          </span>
         </div>
         <Link to="/home-services" className="text-xs text-[#0B5FD9] hover:underline font-semibold">
           &larr; All Home Services
         </Link>
       </div>
 
+      {/* Sub-Category Switcher: Dedicated Cards & Routes */}
+      <div className="p-1.5 rounded-2xl bg-[#F4F7FC] border border-[#DCE7F9] flex flex-wrap gap-1.5">
+        <Link
+          to="/home-services/cleaning"
+          className={`flex-1 min-h-[44px] px-3.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            mode === 'home'
+              ? 'bg-[#0B5FD9] text-white shadow-xs'
+              : 'bg-white text-[#0A1F5C] hover:bg-blue-50/50 border border-transparent'
+          }`}
+        >
+          <Sparkles className="w-4 h-4 shrink-0" />
+          <span>1. Home Cleaning & Washing</span>
+        </Link>
+        <Link
+          to="/home-services/vehicle-wash"
+          className={`flex-1 min-h-[44px] px-3.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            mode === 'vehicle'
+              ? 'bg-[#0B5FD9] text-white shadow-xs'
+              : 'bg-white text-[#0A1F5C] hover:bg-blue-50/50 border border-transparent'
+          }`}
+        >
+          <Car className="w-4 h-4 shrink-0" />
+          <span>2. Vehicle Cleaning & Washing</span>
+        </Link>
+      </div>
+
+      {/* Hero Header */}
       <section className="serva-card p-6 sm:p-8">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B5FD9] uppercase tracking-wide">
-          <Sparkles className="w-4 h-4" /> Cleaning & Sanitization Services
+          {mode === 'vehicle' ? (
+            <>
+              <Car className="w-4 h-4" /> Doorstep Vehicle Wash & Pressure Detailing
+            </>
+          ) : (
+            <>
+              <Sparkles className="w-4 h-4" /> Home Deep Cleaning & Clothes Washing
+            </>
+          )}
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#0A1F5C] mt-1">
-          Home Deep Cleaning & Sanitization
+          {mode === 'vehicle' ? 'Vehicle Cleaning & Pressure Foam Wash' : 'Home Cleaning & Clothes Washing'}
         </h1>
         <p className="text-sm text-[#5B6B8C] mt-1">
-          Adjust room and area quantities below with the steppers. Professional hygiene specialists will arrive with verified supplies.
+          {mode === 'vehicle'
+            ? 'Adjust vehicle wash and detailing quantities below with the steppers. Professional doorstep washers will arrive with pressure washers and foam equipment.'
+            : 'Adjust room, bathroom, sofa, and laundry quantities below with the steppers. Professional hygiene specialists will arrive with verified supplies.'}
         </p>
       </section>
 
@@ -724,10 +794,12 @@ export function CleaningPage() {
 
           <div className="flex items-center justify-between pb-2 border-b border-[#EAF2FF]">
             <span className="text-xs font-bold text-[#0A1F5C] uppercase tracking-wide">
-              Home Cleaning Tasks ({tabOptions.length} available)
+              {mode === 'vehicle'
+                ? `Vehicle Wash Tasks (${tabOptions.length} available)`
+                : `Home Cleaning & Laundry Tasks (${tabOptions.length} available)`}
             </span>
             <span className="text-xs font-semibold text-[#16A34A] bg-green-50 px-2 py-0.5 rounded-full border border-green-200">
-              Hygiene Certified
+              {mode === 'vehicle' ? 'Professional Detailing' : 'Hygiene Certified'}
             </span>
           </div>
 
@@ -751,7 +823,7 @@ export function CleaningPage() {
                         type="button"
                         aria-label={`Decrease ${opt.name}`}
                         onClick={() => setQty(opt.id, -1)}
-                        className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer"
+                        className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer hover:bg-[#E2ECFC]"
                       >
                         -
                       </button>
@@ -762,7 +834,7 @@ export function CleaningPage() {
                         type="button"
                         aria-label={`Increase ${opt.name}`}
                         onClick={() => setQty(opt.id, 1)}
-                        className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer"
+                        className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer hover:bg-[#E2ECFC]"
                       >
                         +
                       </button>
@@ -773,15 +845,21 @@ export function CleaningPage() {
 
               <div className="p-4 rounded-2xl bg-[#F5F9FF] border border-[#DCE7F9] flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-bold text-[#0A1F5C]">Number of Cleaning Workers</p>
-                  <p className="text-xs text-[#5B6B8C]">Recommended 2+ workers for multi-room deep clean</p>
+                  <p className="text-sm font-bold text-[#0A1F5C]">
+                    {mode === 'vehicle' ? 'Number of Wash Technicians' : 'Number of Cleaning Workers'}
+                  </p>
+                  <p className="text-xs text-[#5B6B8C]">
+                    {mode === 'vehicle'
+                      ? 'Recommended 1-2 technicians for car & bike detailing'
+                      : 'Recommended 2+ workers for multi-room deep clean'}
+                  </p>
                 </div>
                 <div className="inline-flex items-center gap-2 border border-[#DCE7F9] rounded-xl p-1 bg-white">
                   <button
                     type="button"
                     aria-label="Decrease workers"
                     onClick={() => setWorkers((w) => Math.max(1, w - 1))}
-                    className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer"
+                    className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer hover:bg-[#E2ECFC]"
                   >
                     -
                   </button>
@@ -792,7 +870,7 @@ export function CleaningPage() {
                     type="button"
                     aria-label="Increase workers"
                     onClick={() => setWorkers((w) => Math.min(6, w + 1))}
-                    className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer"
+                    className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer hover:bg-[#E2ECFC]"
                   >
                     +
                   </button>
@@ -801,11 +879,13 @@ export function CleaningPage() {
             </div>
           )}
 
-          {/* Required Cleaning Items Card Grid (Spec §6.3) */}
+          {/* Required Cleaning / Wash Items Card Grid */}
           <div className="space-y-3 pt-2">
-            <h2 className="text-base font-bold text-[#0A1F5C]">Required Cleaning Items</h2>
+            <h2 className="text-base font-bold text-[#0A1F5C]">
+              {mode === 'vehicle' ? 'Required Wash Site Checklist' : 'Required Cleaning Items'}
+            </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {(catalog?.requiredCleaningItems ?? []).map((item) => {
+              {(mode === 'vehicle' ? vehicleSupplies : (catalog?.requiredCleaningItems ?? [])).map((item) => {
                 const checked = selectedSupplies.includes(item.id);
                 return (
                   <label
@@ -846,21 +926,30 @@ export function CleaningPage() {
           />
 
           <button type="submit" disabled={submitting} className="w-full serva-pill-btn">
-            <span>{submitting ? 'Creating Booking...' : 'Review Summary & Pay'}</span>
+            <span>
+              {submitting
+                ? 'Creating Booking...'
+                : mode === 'vehicle'
+                ? `Review Vehicle Wash Estimate (₹${Math.round(estimatePaise / 100).toLocaleString('en-IN')}) & Pay`
+                : `Review Cleaning Estimate (₹${Math.round(estimatePaise / 100).toLocaleString('en-IN')}) & Pay`}
+            </span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
         <aside className="lg:col-span-4 serva-card p-6 space-y-4 lg:sticky lg:top-24">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#0A1F5C]">Cleaning Summary</h2>
+            <h2 className="text-lg font-bold text-[#0A1F5C]">
+              {mode === 'vehicle' ? 'Vehicle Wash Summary' : 'Cleaning Summary'}
+            </h2>
             <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
               Estimated
             </span>
           </div>
           <p className="text-xs text-[#5B6B8C]">
-            Selected units: <strong className="text-[#0A1F5C]">{totalCount}</strong> · Workers:{' '}
-            <strong className="text-[#0A1F5C]">{workers}</strong> · Materials:{' '}
+            Selected units: <strong className="text-[#0A1F5C]">{totalCount}</strong> ·{' '}
+            {mode === 'vehicle' ? 'Technicians' : 'Workers'}:{' '}
+            <strong className="text-[#0A1F5C]">{workers}</strong> · Checklist:{' '}
             <strong className="text-[#0A1F5C]">{selectedSupplies.length}</strong>
           </p>
           <div className="pt-3 border-t border-[#EAF2FF] flex justify-between items-baseline">

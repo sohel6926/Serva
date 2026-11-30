@@ -155,8 +155,14 @@ function AppRoutes() {
     content = <RepairingPage initialDomain="Appliance" />;
   } else if (pathname === '/home-services/repairing') {
     content = <RepairingPage />;
-  } else if (pathname === '/home-services/cleaning') {
-    content = <CleaningPage />;
+  } else if (pathname === '/home-services/cleaning' || pathname === '/home-services/home-cleaning') {
+    content = <CleaningPage initialMode="home" />;
+  } else if (
+    pathname === '/home-services/vehicle-wash' ||
+    pathname === '/home-services/vehicle-cleaning' ||
+    pathname === '/home-services/washing-service'
+  ) {
+    content = <CleaningPage initialMode="vehicle" />;
   } else if (pathname === '/home-services/cooking') {
     content = <CookingPage />;
   } else if (pathname === '/home-services/painting') {

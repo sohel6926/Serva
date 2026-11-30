@@ -12,7 +12,8 @@ interface Suggestion {
 
 export function getServicePath(categorySlug: string, slug: string): string {
   if (categorySlug === 'home-services') {
-    if (slug === 'home-cleaning' || slug === 'washing-service') return '/home-services/cleaning';
+    if (slug === 'home-cleaning') return '/home-services/cleaning';
+    if (slug === 'washing-service' || slug === 'vehicle-wash' || slug === 'vehicle-cleaning') return '/home-services/vehicle-wash';
     if (slug === 'home-cooking') return '/home-services/cooking';
     if (slug === 'wall-painting') return '/home-services/painting';
     return '/home-services/repairing';

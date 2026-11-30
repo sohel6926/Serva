@@ -303,6 +303,82 @@ export const CLEANING_OPTIONS: CleaningOptionCatalogItem[] = [
     hasWorkerStepper: false,
     workerPricePerUnitPaise: 50000, // ₹500
   },
+
+  // ── Washing & Laundry (Home Clothes & Fabrics) ──
+  {
+    id: 'clean-clothes-laundry',
+    tab: 'Washing',
+    name: 'Clothes Washing, Drying & Folding',
+    unitLabel: 'per Load (10 clothes)',
+    hasWorkerStepper: false,
+    workerPricePerUnitPaise: 25000, // ₹250
+  },
+  {
+    id: 'clean-curtain-wash',
+    tab: 'Washing',
+    name: 'Curtains & Drapes Steam Wash & Press',
+    unitLabel: 'per Window Set',
+    hasWorkerStepper: false,
+    workerPricePerUnitPaise: 20000, // ₹200
+  },
+  {
+    id: 'clean-blanket-quilt',
+    tab: 'Washing',
+    name: 'Heavy Blanket & Quilt Laundry Wash',
+    unitLabel: 'per Quilt',
+    hasWorkerStepper: false,
+    workerPricePerUnitPaise: 25000, // ₹250
+  },
+
+  // ── Vehicle Cleaning & Washing ──
+  {
+    id: 'clean-car-foam',
+    tab: 'Vehicle Cleaning',
+    name: 'Hatchback / Sedan Doorstep Foam Wash & Wax',
+    unitLabel: 'per Car',
+    hasWorkerStepper: true,
+    workerPricePerUnitPaise: 35000, // ₹350
+  },
+  {
+    id: 'clean-suv-foam',
+    tab: 'Vehicle Cleaning',
+    name: 'SUV / Luxury Car Deep Foam Wash & Detailing',
+    unitLabel: 'per SUV',
+    hasWorkerStepper: true,
+    workerPricePerUnitPaise: 50000, // ₹500
+  },
+  {
+    id: 'clean-bike-wash',
+    tab: 'Vehicle Cleaning',
+    name: 'Two-Wheeler / Bike Pressure Wash & Polish',
+    unitLabel: 'per Bike',
+    hasWorkerStepper: false,
+    workerPricePerUnitPaise: 20000, // ₹200
+  },
+  {
+    id: 'clean-car-interior',
+    tab: 'Vehicle Cleaning',
+    name: 'Car Interior Deep Vacuuming & Dashboard Buff',
+    unitLabel: 'per Car',
+    hasWorkerStepper: false,
+    workerPricePerUnitPaise: 30000, // ₹300
+  },
+  {
+    id: 'clean-engine-bay',
+    tab: 'Vehicle Cleaning',
+    name: 'Engine Bay Degreasing & Underbody Spray',
+    unitLabel: 'per Vehicle',
+    hasWorkerStepper: false,
+    workerPricePerUnitPaise: 25000, // ₹250
+  },
+  {
+    id: 'clean-windshield-polish',
+    tab: 'Vehicle Cleaning',
+    name: 'Glass Watermark Removal & Rain Repellent Polish',
+    unitLabel: 'per Car',
+    hasWorkerStepper: false,
+    workerPricePerUnitPaise: 20000, // ₹200
+  },
 ];
 
 export interface RequiredCleaningItem {
