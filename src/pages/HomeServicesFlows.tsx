@@ -263,6 +263,49 @@ function ScheduleAddressFields({
 /* ============================================================================
  * 1. REPAIRING & SPECIALIZED HOME SERVICES PAGE (Spec §6.2)
  * ========================================================================== */
+export const FALLBACK_REPAIR_OPTIONS: RepairOption[] = [
+  // Electrical
+  { id: 'rep-e-bulb', domain: 'Electrical', name: 'Light Bulb / Tube Light Replacement', subLabel: 'Switchboard, bulb fixture, LED tube & wiring check', estimatedServicePricePaise: 20700 },
+  { id: 'rep-e-fan', domain: 'Electrical', name: 'Ceiling Fan Installation & Repair', subLabel: 'Capacitor replacement, blade balancing, regulator fix', estimatedServicePricePaise: 36800 },
+  { id: 'rep-e-wiring', domain: 'Electrical', name: 'Short Circuit & MCB Tripping Fix', subLabel: 'Trace concealed electrical fault & reset circuit breaker', estimatedServicePricePaise: 52800 },
+  { id: 'rep-e-switch', domain: 'Electrical', name: 'Switchboard & Socket Replacement', subLabel: 'Modular switch repair, burnt plug replacement & dimmer', estimatedServicePricePaise: 31400 },
+  { id: 'rep-e-inverter', domain: 'Electrical', name: 'Inverter & UPS Line Wiring', subLabel: 'Backup battery line installation & dual circuit check', estimatedServicePricePaise: 58200 },
+  { id: 'rep-e-inspection', domain: 'Electrical', name: 'Complete Home Electrical Audit', subLabel: 'Earthing check, voltage surge inspection & load balancing', estimatedServicePricePaise: 63500 },
+
+  // Plumbing
+  { id: 'rep-p-tap', domain: 'Plumbing', name: 'Tap / Mixer Repair & Replacement', subLabel: 'Leakage fix, ceramic valve replacement, spindle washers', estimatedServicePricePaise: 26100 },
+  { id: 'rep-p-leak', domain: 'Plumbing', name: 'Drainage Pipe Blockage Removal', subLabel: 'Bathroom sink, wash basin, gully trap & drain clearing', estimatedServicePricePaise: 42100 },
+  { id: 'rep-p-flush', domain: 'Plumbing', name: 'Toilet Flush Tank & Commode Seat Repair', subLabel: 'Flush syphon valve, inlet float ball & leakage repair', estimatedServicePricePaise: 47500 },
+  { id: 'rep-p-concealed', domain: 'Plumbing', name: 'Concealed Water Pipe Seepage Fix', subLabel: 'Wall moisture inspection, joint soldering & sealant', estimatedServicePricePaise: 58200 },
+  { id: 'rep-p-tank', domain: 'Plumbing', name: 'Overhead Water Tank Connection & Float Valve', subLabel: 'Automatic level controller valve & overflow pipe setup', estimatedServicePricePaise: 52800 },
+  { id: 'rep-p-pump', domain: 'Plumbing', name: 'Water Motor Pump Pipeline Air-Lock Fix', subLabel: 'Priming, suction pipe inspection & motor valve check', estimatedServicePricePaise: 47500 },
+
+  // AC Service
+  { id: 'rep-ac-jet', domain: 'AC', name: 'Split / Window AC Deep Jet Foam Wash', subLabel: 'Indoor cooling coil, blower wheel, filter & drain tray wash', estimatedServicePricePaise: 58200 },
+  { id: 'rep-ac-gas', domain: 'AC', name: 'AC Gas Top-up & Refrigerant Leak Check', subLabel: 'R32 / R410A / R22 refrigerant charging & flare joint leak test', estimatedServicePricePaise: 90300 },
+  { id: 'rep-ac-cooling', domain: 'AC', name: 'AC Not Cooling Diagnostic & Capacitor Fix', subLabel: 'Compressor relay check, cooling sensor & run capacitor', estimatedServicePricePaise: 36800 },
+  { id: 'rep-ac-install', domain: 'AC', name: 'AC Uninstallation & Wall Re-Installation', subLabel: 'Copper pipe flare fitting, outdoor bracket mount & vacuuming', estimatedServicePricePaise: 84900 },
+  { id: 'rep-ac-drain', domain: 'AC', name: 'Water Leakage & Drain Pipe De-clogging', subLabel: 'Indoor unit water dripping fix, level align & drain line clear', estimatedServicePricePaise: 31400 },
+
+  // Appliance Repair
+  { id: 'rep-k-ro', domain: 'Appliance', name: 'RO Water Purifier Filter & Membrane Service', subLabel: 'Sediment filter, carbon block & RO pump pressure check', estimatedServicePricePaise: 47500 },
+  { id: 'rep-k-washing', domain: 'Appliance', name: 'Washing Machine Drum & Motor Repair', subLabel: 'Spin cycle vibration, drain motor, belt & inlet valve fix', estimatedServicePricePaise: 47500 },
+  { id: 'rep-k-fridge', domain: 'Appliance', name: 'Refrigerator Cooling & Compressor Repair', subLabel: 'Thermostat sensor, defrost timer & cooling coil fix', estimatedServicePricePaise: 52800 },
+  { id: 'rep-k-micro', domain: 'Appliance', name: 'Microwave Oven & OTG Heating Fix', subLabel: 'Magnetron replacement, high-voltage diode & heating coil', estimatedServicePricePaise: 42100 },
+  { id: 'rep-k-sink', domain: 'Appliance', name: 'Kitchen Sink Waste Pipe & Sealant Fix', subLabel: 'Clog clearing, flexi-pipe change & silicone sealing', estimatedServicePricePaise: 31400 },
+  { id: 'rep-k-chimney', domain: 'Appliance', name: 'Kitchen Chimney & Gas Hob Servicing', subLabel: 'Baffle filter degreasing, suction blower & burner unclog', estimatedServicePricePaise: 47500 },
+
+  // Vehicle Repair
+  { id: 'rep-v-bike', domain: 'Vehicle', name: 'Two-Wheeler Doorstep General Service', subLabel: 'Engine oil top-up, spark plug, brake shoe adjust & tune', estimatedServicePricePaise: 47500 },
+  { id: 'rep-v-car', domain: 'Vehicle', name: 'Car Jumpstart & Battery Diagnostics', subLabel: 'Heavy-duty booster cable jumpstart & battery load test', estimatedServicePricePaise: 42100 },
+  { id: 'rep-v-puncture', domain: 'Vehicle', name: 'Tubeless Tyre Puncture Fix & Air Pressure Check', subLabel: 'Doorstep puncture patch, valve replacement & inflation', estimatedServicePricePaise: 31400 },
+  { id: 'rep-v-brake', domain: 'Vehicle', name: 'Brake Pad / Cable Replacement', subLabel: 'Front & rear disc brake pads, drum shoe & cable lube', estimatedServicePricePaise: 36800 },
+  { id: 'rep-v-chain', domain: 'Vehicle', name: 'Drive Chain Lubrication & Tightening', subLabel: 'Chain degreasing, high-viscosity lube & slack adjustment', estimatedServicePricePaise: 29300 },
+  { id: 'rep-v-engine', domain: 'Vehicle', name: 'Engine Tuning & Carburetor / Injector Clean', subLabel: 'Air filter clean, idling speed tune & throttle cable check', estimatedServicePricePaise: 42100 },
+  { id: 'rep-v-carwash', domain: 'Vehicle', name: 'Doorstep Car Foam Wash & Polish', subLabel: 'Exterior pressure foam wash, tyre dressing & dashboard buff', estimatedServicePricePaise: 52800 },
+  { id: 'rep-v-checkup', domain: 'Vehicle', name: 'Comprehensive 30-Point Vehicle Health Inspection', subLabel: 'Brakes, battery, coolant, suspension, lights & road test', estimatedServicePricePaise: 47500 },
+];
+
 export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain }) {
   const { user, city } = useAuth();
   const { navigate } = useRouter();
@@ -313,17 +356,21 @@ export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain 
     if (currentMeta?.defaultOptionId) {
       setSelectedIds([currentMeta.defaultOptionId]);
     }
-  }, [domain]);
+  }, [domain, currentMeta]);
 
   const domainOptions = useMemo(() => {
-    const all = catalog?.repairOptions ?? [];
-    if (domain === 'Plumbing' || domain === 'Bathroom') {
-      return all.filter((o) => o.domain === 'Plumbing' || o.domain === 'Bathroom');
-    }
-    if (domain === 'Appliance' || domain === 'Kitchen') {
-      return all.filter((o) => o.domain === 'Appliance' || o.domain === 'Kitchen');
-    }
-    return all.filter((o) => o.domain === domain);
+    const all = catalog?.repairOptions?.length ? catalog.repairOptions : FALLBACK_REPAIR_OPTIONS;
+    const norm = domain.toLowerCase();
+    return all.filter((o) => {
+      const oNorm = o.domain.toLowerCase();
+      if (norm === 'plumbing' || norm === 'bathroom') {
+        return oNorm === 'plumbing' || oNorm === 'bathroom';
+      }
+      if (norm === 'appliance' || norm === 'kitchen') {
+        return oNorm === 'appliance' || oNorm === 'kitchen';
+      }
+      return oNorm === norm;
+    });
   }, [catalog, domain]);
 
   useEffect(() => {
@@ -447,34 +494,17 @@ export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain 
             </div>
           )}
 
-          {/* Dedicated Category Active Indicator & Switcher */}
+          {/* Dedicated Category Header - Clean & 100% Focused on Current Domain Only */}
           <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-[#EAF2FF]">
             <span className="text-xs font-bold text-[#0A1F5C] uppercase tracking-wide flex items-center gap-1.5">
               <span>{currentMeta.label} Tasks ({domainOptions.length} available)</span>
             </span>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {(['Electrical', 'Plumbing', 'AC', 'Appliance', 'Vehicle'] as const).map((tab) => {
-                const meta = SERVICE_METAS[tab];
-                const active = domain === tab || (tab === 'Plumbing' && domain === 'Bathroom') || (tab === 'Appliance' && domain === 'Kitchen');
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setDomain(tab)}
-                    className={`min-h-[32px] px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-[#0B5FD9] text-white shadow-xs'
-                        : 'bg-[#F1F6FF] text-[#5B6B8C] hover:text-[#0A1F5C] hover:bg-slate-200'
-                    }`}
-                  >
-                    {meta.label}
-                  </button>
-                );
-              })}
-            </div>
+            <span className="text-xs font-semibold text-[#16A34A] bg-green-50 px-2.5 py-0.5 rounded-full border border-green-200">
+              Verified {currentMeta.label} Specialist
+            </span>
           </div>
 
-          {loading ? (
+          {loading && !catalog ? (
             <div className="h-44 rounded-2xl bg-[#F5F9FF] animate-pulse" />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
