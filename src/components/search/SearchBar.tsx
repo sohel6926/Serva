@@ -13,10 +13,14 @@ interface Suggestion {
 export function getServicePath(categorySlug: string, slug: string): string {
   if (categorySlug === 'home-services') {
     if (slug === 'home-cleaning') return '/home-services/cleaning';
-    if (slug === 'washing-service' || slug === 'vehicle-wash' || slug === 'vehicle-cleaning') return '/home-services/vehicle-wash';
+    if (slug === 'vehicle-wash' || slug === 'vehicle-cleaning') return '/home-services/vehicle-cleaning';
+    if (slug === 'washing-service' || slug === 'washing') return '/home-services/washing';
+    if (slug === 'plumbing') return '/home-services/bathroom';
+    if (slug === 'ac-service' || slug === 'kitchen') return '/home-services/kitchen';
+    if (slug === 'vehicle-repair') return '/home-services/vehicle-repair';
     if (slug === 'home-cooking') return '/home-services/cooking';
     if (slug === 'wall-painting') return '/home-services/painting';
-    return '/home-services/repairing';
+    return '/home-services/electrical';
   }
   if (categorySlug === 'contractors') {
     if (slug === 'interior-design') return '/contractors/interior-design';

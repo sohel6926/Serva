@@ -40,6 +40,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Sprout,
   Star,
   Tag,
   Trash2,

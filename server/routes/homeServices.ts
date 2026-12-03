@@ -43,6 +43,7 @@ homeServicesRouter.get('/home-services/catalog', (_req: Request, res: Response) 
       id: o.id,
       tab: o.tab,
       name: o.name,
+      questionLabel: o.questionLabel,
       unitLabel: o.unitLabel,
       hasWorkerStepper: Boolean(o.hasWorkerStepper),
       estimatedUnitServicePricePaise: p.displayPricePaise,

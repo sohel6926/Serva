@@ -19,7 +19,7 @@ import { PortfolioGallery } from '../components/gallery/PortfolioGallery.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
 
-export type RepairDomain = 'Electrical' | 'Plumbing' | 'Bathroom' | 'Kitchen' | 'Appliance' | 'Vehicle' | 'AC';
+export type RepairDomain = 'Kitchen' | 'Bathroom' | 'Electrical' | 'Vehicle' | 'Plumbing' | 'Appliance' | 'AC';
 
 export interface ServiceMeta {
   domain: RepairDomain;
@@ -34,82 +34,82 @@ export interface ServiceMeta {
 }
 
 export const SERVICE_METAS: Record<string, ServiceMeta> = {
+  Kitchen: {
+    domain: 'Kitchen',
+    slug: 'kitchen',
+    label: 'Kitchen Repair',
+    telugu: 'కిచెన్ రిపేర్ & సర్వీస్',
+    tagline: '1. REPAIRING · KITCHEN',
+    title: 'Kitchen Repair & Appliances',
+    description: 'Select one or more kitchen repairing tasks: Mixi, Plumbing, Fridge, Beeruva, Gas Stove, Washing Machine & Water Purifier.',
+    icon: Cpu,
+    defaultOptionId: 'rep-k-mixi',
+  },
+  Bathroom: {
+    domain: 'Bathroom',
+    slug: 'bathroom',
+    label: 'Bathroom Repair',
+    telugu: 'బాత్రూమ్ & ప్లంబింగ్ రిపేర్',
+    tagline: '1. REPAIRING · BATHROOM',
+    title: 'Bathroom Plumbing & Leakage Repair',
+    description: 'Select one or more bathroom tasks: Plumbing, Pipe Leakage, and Flusher Repair.',
+    icon: Wrench,
+    defaultOptionId: 'rep-p-tap',
+  },
+  Electrical: {
+    domain: 'Electrical',
+    slug: 'electrical',
+    label: 'Electrical Repair',
+    telugu: 'ఎలక్ట్రికల్ & ఎలక్ట్రానిక్స్',
+    tagline: '1. REPAIRING · ELECTRICAL',
+    title: 'Electrical & Electronics Repair',
+    description: 'Bulb Board, Fan, Switch Board, MCB, Fuse, Phone, Laptop, Computer, Cooler, TV, Microwave & AC Repair.',
+    icon: Zap,
+    defaultOptionId: 'rep-e-bulb',
+  },
   Vehicle: {
     domain: 'Vehicle',
     slug: 'vehicle-repair',
     label: 'Vehicle Repair',
     telugu: 'వెహికల్ రిపేర్ & మెకానిక్',
-    tagline: 'VEHICLE REPAIR & DOORSTEP MECHANIC',
-    title: 'Vehicle Repair & Doorstep Mechanic',
-    description: 'Select one or more two-wheeler or car repair & servicing tasks below. Doorstep mechanic will arrive with tools.',
+    tagline: '1. REPAIRING · VEHICLE',
+    title: 'Vehicle Repair (Bike, Lorry, Auto, Cycle, Car)',
+    description: 'Select the vehicle and repair task below. Doorstep mechanic will arrive with tools.',
     icon: Car,
     defaultOptionId: 'rep-v-bike',
   },
-  Electrical: {
-    domain: 'Electrical',
-    slug: 'electrician',
-    label: 'Electrical',
-    telugu: 'ఎలక్ట్రికల్ & ఎలక్ట్రీషియన్',
-    tagline: 'ELECTRICAL SERVICES',
-    title: 'Electrical Services & Electrician',
-    description: 'Select one or more electrical wiring, fixture or switchboard tasks below. Verified electrician deployed.',
-    icon: Zap,
-    defaultOptionId: 'rep-e-bulb',
-  },
   Plumbing: {
-    domain: 'Plumbing',
-    slug: 'plumbing',
-    label: 'Plumbing',
-    telugu: 'ప్లంబింగ్ & పైప్ రిపేర్',
-    tagline: 'PLUMBING SERVICES',
-    title: 'Plumbing Services & Plumber',
-    description: 'Select one or more tap, pipe leakage, drain blockage or fitting tasks below. Professional plumber deployed.',
+    domain: 'Bathroom',
+    slug: 'bathroom',
+    label: 'Bathroom Repair',
+    telugu: 'బాత్రూమ్ & ప్లంబింగ్ రిపేర్',
+    tagline: '1. REPAIRING · BATHROOM',
+    title: 'Bathroom Plumbing & Leakage Repair',
+    description: 'Select one or more bathroom tasks: Plumbing, Pipe Leakage, and Flusher Repair.',
     icon: Wrench,
     defaultOptionId: 'rep-p-tap',
-  },
-  Bathroom: {
-    domain: 'Plumbing',
-    slug: 'plumbing',
-    label: 'Plumbing',
-    telugu: 'ప్లంబింగ్ & పైప్ రిపేర్',
-    tagline: 'PLUMBING SERVICES',
-    title: 'Plumbing Services & Plumber',
-    description: 'Select one or more tap, pipe leakage, drain blockage or fitting tasks below. Professional plumber deployed.',
-    icon: Wrench,
-    defaultOptionId: 'rep-p-tap',
-  },
-  AC: {
-    domain: 'AC',
-    slug: 'ac-service',
-    label: 'AC Service',
-    telugu: 'ఏసీ సర్వీసింగ్ & రిపేర్',
-    tagline: 'AIR CONDITIONER SERVICES',
-    title: 'AC Service & Repair',
-    description: 'Select one or more AC jet wash, gas refill or cooling diagnostic tasks below. Certified technician deployed.',
-    icon: Wind,
-    defaultOptionId: 'rep-ac-jet',
   },
   Appliance: {
-    domain: 'Appliance',
-    slug: 'ac-service',
-    label: 'Appliance Repair',
-    telugu: 'గృహోపకరణాల రిపేర్',
-    tagline: 'APPLIANCE REPAIR SERVICES',
-    title: 'Appliance Repair Services',
-    description: 'Select one or more washing machine, refrigerator, RO or microwave repair tasks below.',
+    domain: 'Kitchen',
+    slug: 'kitchen',
+    label: 'Kitchen Repair',
+    telugu: 'కిచెన్ రిపేర్ & సర్వీస్',
+    tagline: '1. REPAIRING · KITCHEN',
+    title: 'Kitchen Repair & Appliances',
+    description: 'Select one or more kitchen repairing tasks: Mixi, Plumbing, Fridge, Beeruva, Gas Stove, Washing Machine & Water Purifier.',
     icon: Cpu,
-    defaultOptionId: 'rep-k-ro',
+    defaultOptionId: 'rep-k-mixi',
   },
-  Kitchen: {
-    domain: 'Appliance',
-    slug: 'ac-service',
-    label: 'Appliance Repair',
-    telugu: 'గృహోపకరణాల రిపేర్',
-    tagline: 'APPLIANCE REPAIR SERVICES',
-    title: 'Appliance Repair Services',
-    description: 'Select one or more washing machine, refrigerator, RO or microwave repair tasks below.',
-    icon: Cpu,
-    defaultOptionId: 'rep-k-ro',
+  AC: {
+    domain: 'Electrical',
+    slug: 'electrical',
+    label: 'Electrical Repair',
+    telugu: 'ఎలక్ట్రికల్ & ఎలక్ట్రానిక్స్',
+    tagline: '1. REPAIRING · ELECTRICAL',
+    title: 'Electrical & Electronics Repair',
+    description: 'Bulb Board, Fan, Switch Board, MCB, Fuse, Phone, Laptop, Computer, Cooler, TV, Microwave & AC Repair.',
+    icon: Zap,
+    defaultOptionId: 'rep-e-ac',
   },
 };
 
@@ -125,6 +125,7 @@ interface CleaningOption {
   id: string;
   tab: 'Home Cleaning' | 'Vehicle Cleaning' | 'Washing';
   name: string;
+  questionLabel?: string;
   unitLabel: string;
   hasWorkerStepper: boolean;
   estimatedUnitServicePricePaise: number;
@@ -264,46 +265,40 @@ function ScheduleAddressFields({
  * 1. REPAIRING & SPECIALIZED HOME SERVICES PAGE (Spec §6.2)
  * ========================================================================== */
 export const FALLBACK_REPAIR_OPTIONS: RepairOption[] = [
-  // Electrical
-  { id: 'rep-e-bulb', domain: 'Electrical', name: 'Light Bulb / Tube Light Replacement', subLabel: 'Switchboard, bulb fixture, LED tube & wiring check', estimatedServicePricePaise: 20700 },
-  { id: 'rep-e-fan', domain: 'Electrical', name: 'Ceiling Fan Installation & Repair', subLabel: 'Capacitor replacement, blade balancing, regulator fix', estimatedServicePricePaise: 36800 },
-  { id: 'rep-e-wiring', domain: 'Electrical', name: 'Short Circuit & MCB Tripping Fix', subLabel: 'Trace concealed electrical fault & reset circuit breaker', estimatedServicePricePaise: 52800 },
-  { id: 'rep-e-switch', domain: 'Electrical', name: 'Switchboard & Socket Replacement', subLabel: 'Modular switch repair, burnt plug replacement & dimmer', estimatedServicePricePaise: 31400 },
-  { id: 'rep-e-inverter', domain: 'Electrical', name: 'Inverter & UPS Line Wiring', subLabel: 'Backup battery line installation & dual circuit check', estimatedServicePricePaise: 58200 },
-  { id: 'rep-e-inspection', domain: 'Electrical', name: 'Complete Home Electrical Audit', subLabel: 'Earthing check, voltage surge inspection & load balancing', estimatedServicePricePaise: 63500 },
+  // Kitchen Repair (7 exact items)
+  { id: 'rep-k-mixi', domain: 'Kitchen', name: 'Mixi Repair', subLabel: 'Motor coil, coupler, blades, overload switch & jar servicing', estimatedServicePricePaise: 26100 },
+  { id: 'rep-k-sink', domain: 'Kitchen', name: 'Plumbing (Kitchen Sink & Pipe)', subLabel: 'Sink drain unclogging, tap leakage & waste pipe fitting', estimatedServicePricePaise: 31400 },
+  { id: 'rep-k-fridge', domain: 'Kitchen', name: 'Fridge Repair', subLabel: 'Cooling issue, thermostat, compressor, gas & door gasket fix', estimatedServicePricePaise: 47500 },
+  { id: 'rep-k-beeruva', domain: 'Kitchen', name: 'Beeruva Repair', subLabel: 'Steel almirah door alignment, lock replacement & locker hinges', estimatedServicePricePaise: 36800 },
+  { id: 'rep-k-stove', domain: 'Kitchen', name: 'Gas Stove Repair', subLabel: 'Burner cleaning, low-flame jet fix, knob & gas pipe leak check', estimatedServicePricePaise: 31400 },
+  { id: 'rep-k-washing', domain: 'Kitchen', name: 'Washing Machine Repair', subLabel: 'Drum spin issue, drain motor, inlet water valve & belt repair', estimatedServicePricePaise: 47500 },
+  { id: 'rep-k-ro', domain: 'Kitchen', name: 'Water Purifier Repair', subLabel: 'RO / UV filter change, membrane service & booster pump fix', estimatedServicePricePaise: 47500 },
 
-  // Plumbing
-  { id: 'rep-p-tap', domain: 'Plumbing', name: 'Tap / Mixer Repair & Replacement', subLabel: 'Leakage fix, ceramic valve replacement, spindle washers', estimatedServicePricePaise: 26100 },
-  { id: 'rep-p-leak', domain: 'Plumbing', name: 'Drainage Pipe Blockage Removal', subLabel: 'Bathroom sink, wash basin, gully trap & drain clearing', estimatedServicePricePaise: 42100 },
-  { id: 'rep-p-flush', domain: 'Plumbing', name: 'Toilet Flush Tank & Commode Seat Repair', subLabel: 'Flush syphon valve, inlet float ball & leakage repair', estimatedServicePricePaise: 47500 },
-  { id: 'rep-p-concealed', domain: 'Plumbing', name: 'Concealed Water Pipe Seepage Fix', subLabel: 'Wall moisture inspection, joint soldering & sealant', estimatedServicePricePaise: 58200 },
-  { id: 'rep-p-tank', domain: 'Plumbing', name: 'Overhead Water Tank Connection & Float Valve', subLabel: 'Automatic level controller valve & overflow pipe setup', estimatedServicePricePaise: 52800 },
-  { id: 'rep-p-pump', domain: 'Plumbing', name: 'Water Motor Pump Pipeline Air-Lock Fix', subLabel: 'Priming, suction pipe inspection & motor valve check', estimatedServicePricePaise: 47500 },
+  // Bathroom Repair (3 exact items)
+  { id: 'rep-p-tap', domain: 'Bathroom', name: 'Plumbing', subLabel: 'Bathroom tap fitting, mixer repair, shower & jet spray setup', estimatedServicePricePaise: 26100 },
+  { id: 'rep-p-leak', domain: 'Bathroom', name: 'Pipe Leakage', subLabel: 'Wall/concealed pipe leakage, joint sealing & drain blockage fix', estimatedServicePricePaise: 36800 },
+  { id: 'rep-p-flush', domain: 'Bathroom', name: 'Flusher Repair', subLabel: 'Flush tank syphon, inlet float valve, handle & seat fixing', estimatedServicePricePaise: 36800 },
 
-  // AC Service
-  { id: 'rep-ac-jet', domain: 'AC', name: 'Split / Window AC Deep Jet Foam Wash', subLabel: 'Indoor cooling coil, blower wheel, filter & drain tray wash', estimatedServicePricePaise: 58200 },
-  { id: 'rep-ac-gas', domain: 'AC', name: 'AC Gas Top-up & Refrigerant Leak Check', subLabel: 'R32 / R410A / R22 refrigerant charging & flare joint leak test', estimatedServicePricePaise: 90300 },
-  { id: 'rep-ac-cooling', domain: 'AC', name: 'AC Not Cooling Diagnostic & Capacitor Fix', subLabel: 'Compressor relay check, cooling sensor & run capacitor', estimatedServicePricePaise: 36800 },
-  { id: 'rep-ac-install', domain: 'AC', name: 'AC Uninstallation & Wall Re-Installation', subLabel: 'Copper pipe flare fitting, outdoor bracket mount & vacuuming', estimatedServicePricePaise: 84900 },
-  { id: 'rep-ac-drain', domain: 'AC', name: 'Water Leakage & Drain Pipe De-clogging', subLabel: 'Indoor unit water dripping fix, level align & drain line clear', estimatedServicePricePaise: 31400 },
+  // Electrical Repair (12 exact items)
+  { id: 'rep-e-bulb', domain: 'Electrical', name: 'Bulb Board Repair', subLabel: 'Bulb holder, tube light, LED fixture & board connection', estimatedServicePricePaise: 20700 },
+  { id: 'rep-e-fan', domain: 'Electrical', name: 'Fan Repair', subLabel: 'Ceiling/table fan capacitor, winding, regulator & installation', estimatedServicePricePaise: 31400 },
+  { id: 'rep-e-switch', domain: 'Electrical', name: 'Switch Board Repair', subLabel: 'Modular switches, burnt sockets, wiring & dimmer replacement', estimatedServicePricePaise: 31400 },
+  { id: 'rep-e-wiring', domain: 'Electrical', name: 'MCB Repair', subLabel: 'MCB tripping fault, circuit breaker & distribution box fix', estimatedServicePricePaise: 42100 },
+  { id: 'rep-e-fuse', domain: 'Electrical', name: 'Fuse Repair', subLabel: 'Main fuse wire replacement, overload check & meter board fix', estimatedServicePricePaise: 26100 },
+  { id: 'rep-e-phone', domain: 'Electrical', name: 'Phone Repair', subLabel: 'Charging port, screen, speaker, mic & battery replacement', estimatedServicePricePaise: 42100 },
+  { id: 'rep-e-laptop', domain: 'Electrical', name: 'Laptop Repair', subLabel: 'Power adapter, keyboard, fan cleaning, screen & OS troubleshooting', estimatedServicePricePaise: 52800 },
+  { id: 'rep-e-computer', domain: 'Electrical', name: 'Computer Repair', subLabel: 'SMPS power supply, RAM/SSD check, monitor & desktop repair', estimatedServicePricePaise: 52800 },
+  { id: 'rep-e-cooler', domain: 'Electrical', name: 'Cooler Repair', subLabel: 'Air cooler water pump, fan motor, swing & cooling pad check', estimatedServicePricePaise: 36800 },
+  { id: 'rep-e-tv', domain: 'Electrical', name: 'TV Repair', subLabel: 'LED / Smart TV display, power board, HDMI & audio check', estimatedServicePricePaise: 52800 },
+  { id: 'rep-e-microwave', domain: 'Electrical', name: 'Microwave Repair', subLabel: 'Not heating fix, magnetron, touch keypad & door switch repair', estimatedServicePricePaise: 47500 },
+  { id: 'rep-e-ac', domain: 'Electrical', name: 'AC Repair', subLabel: 'Split/window AC cooling fix, gas top-up, jet wash & PCB check', estimatedServicePricePaise: 58200 },
 
-  // Appliance Repair
-  { id: 'rep-k-ro', domain: 'Appliance', name: 'RO Water Purifier Filter & Membrane Service', subLabel: 'Sediment filter, carbon block & RO pump pressure check', estimatedServicePricePaise: 47500 },
-  { id: 'rep-k-washing', domain: 'Appliance', name: 'Washing Machine Drum & Motor Repair', subLabel: 'Spin cycle vibration, drain motor, belt & inlet valve fix', estimatedServicePricePaise: 47500 },
-  { id: 'rep-k-fridge', domain: 'Appliance', name: 'Refrigerator Cooling & Compressor Repair', subLabel: 'Thermostat sensor, defrost timer & cooling coil fix', estimatedServicePricePaise: 52800 },
-  { id: 'rep-k-micro', domain: 'Appliance', name: 'Microwave Oven & OTG Heating Fix', subLabel: 'Magnetron replacement, high-voltage diode & heating coil', estimatedServicePricePaise: 42100 },
-  { id: 'rep-k-sink', domain: 'Appliance', name: 'Kitchen Sink Waste Pipe & Sealant Fix', subLabel: 'Clog clearing, flexi-pipe change & silicone sealing', estimatedServicePricePaise: 31400 },
-  { id: 'rep-k-chimney', domain: 'Appliance', name: 'Kitchen Chimney & Gas Hob Servicing', subLabel: 'Baffle filter degreasing, suction blower & burner unclog', estimatedServicePricePaise: 47500 },
-
-  // Vehicle Repair
-  { id: 'rep-v-bike', domain: 'Vehicle', name: 'Two-Wheeler Doorstep General Service', subLabel: 'Engine oil top-up, spark plug, brake shoe adjust & tune', estimatedServicePricePaise: 47500 },
-  { id: 'rep-v-car', domain: 'Vehicle', name: 'Car Jumpstart & Battery Diagnostics', subLabel: 'Heavy-duty booster cable jumpstart & battery load test', estimatedServicePricePaise: 42100 },
-  { id: 'rep-v-puncture', domain: 'Vehicle', name: 'Tubeless Tyre Puncture Fix & Air Pressure Check', subLabel: 'Doorstep puncture patch, valve replacement & inflation', estimatedServicePricePaise: 31400 },
-  { id: 'rep-v-brake', domain: 'Vehicle', name: 'Brake Pad / Cable Replacement', subLabel: 'Front & rear disc brake pads, drum shoe & cable lube', estimatedServicePricePaise: 36800 },
-  { id: 'rep-v-chain', domain: 'Vehicle', name: 'Drive Chain Lubrication & Tightening', subLabel: 'Chain degreasing, high-viscosity lube & slack adjustment', estimatedServicePricePaise: 29300 },
-  { id: 'rep-v-engine', domain: 'Vehicle', name: 'Engine Tuning & Carburetor / Injector Clean', subLabel: 'Air filter clean, idling speed tune & throttle cable check', estimatedServicePricePaise: 42100 },
-  { id: 'rep-v-carwash', domain: 'Vehicle', name: 'Doorstep Car Foam Wash & Polish', subLabel: 'Exterior pressure foam wash, tyre dressing & dashboard buff', estimatedServicePricePaise: 52800 },
-  { id: 'rep-v-checkup', domain: 'Vehicle', name: 'Comprehensive 30-Point Vehicle Health Inspection', subLabel: 'Brakes, battery, coolant, suspension, lights & road test', estimatedServicePricePaise: 47500 },
+  // Vehicle Repair (5 exact vehicle categories)
+  { id: 'rep-v-bike', domain: 'Vehicle', name: 'Bike Repair (Puncture, Brake Fail, Clutch)', subLabel: 'Two-wheeler puncture patch, brake fail fix, clutch cable & tuning', estimatedServicePricePaise: 36800 },
+  { id: 'rep-v-lorry', domain: 'Vehicle', name: 'Lorry Repair (All Breakdown & Mechanical Works)', subLabel: 'Heavy lorry roadside diagnostics, tyre, air brake, battery & engine check', estimatedServicePricePaise: 74200 },
+  { id: 'rep-v-auto', domain: 'Vehicle', name: 'Auto Repair', subLabel: 'Three-wheeler auto starter, clutch, brake, puncture & engine repair', estimatedServicePricePaise: 42100 },
+  { id: 'rep-v-cycle', domain: 'Vehicle', name: 'Cycle Repair (Brake, Chain, Handle)', subLabel: 'Bicycle brake adjustment, chain fitting, handle alignment & puncture', estimatedServicePricePaise: 22900 },
+  { id: 'rep-v-car', domain: 'Vehicle', name: 'Car Repair (Puncture, Brake Fail, Engine, AC, Steering)', subLabel: 'Car puncture, brake fail, engine diagnostics, car AC & steering repairing', estimatedServicePricePaise: 58200 },
 ];
 
 export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain }) {
@@ -311,35 +306,39 @@ export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain 
   const { navigate } = useRouter();
   const { data: catalog, loading } = useHomeCatalog();
 
+  const normalizeDomain = (raw?: string | null): RepairDomain => {
+    if (!raw) return 'Kitchen';
+    if (raw === 'Plumbing' || raw === 'Bathroom') return 'Bathroom';
+    if (raw === 'Kitchen' || raw === 'Appliance') return 'Kitchen';
+    if (raw === 'Electrical' || raw === 'AC') return 'Electrical';
+    if (raw === 'Vehicle') return 'Vehicle';
+    return 'Kitchen';
+  };
+
   const [domain, setDomain] = useState<RepairDomain>(() => {
-    if (initialDomain) return initialDomain;
+    if (initialDomain) return normalizeDomain(initialDomain);
     if (typeof window !== 'undefined') {
       const sp = new URLSearchParams(window.location.search);
-      const d = sp.get('domain');
-      if (d && (d in SERVICE_METAS || d === 'Bathroom' || d === 'Kitchen')) {
-        return (d === 'Bathroom' ? 'Plumbing' : d === 'Kitchen' ? 'Appliance' : d) as RepairDomain;
-      }
+      return normalizeDomain(sp.get('domain'));
     }
-    return 'Electrical';
+    return 'Kitchen';
   });
 
   useEffect(() => {
     if (initialDomain) {
-      setDomain(initialDomain);
+      setDomain(normalizeDomain(initialDomain));
       return;
     }
     if (typeof window !== 'undefined') {
       const sp = new URLSearchParams(window.location.search);
       const d = sp.get('domain');
-      if (d && (d in SERVICE_METAS || d === 'Bathroom' || d === 'Kitchen')) {
-        setDomain((d === 'Bathroom' ? 'Plumbing' : d === 'Kitchen' ? 'Appliance' : d) as RepairDomain);
-      }
+      if (d) setDomain(normalizeDomain(d));
     }
   }, [initialDomain]);
 
-  const currentMeta = SERVICE_METAS[domain] || SERVICE_METAS.Electrical;
+  const currentMeta = SERVICE_METAS[domain] || SERVICE_METAS.Kitchen;
 
-  const [selectedIds, setSelectedIds] = useState<string[]>(() => [currentMeta.defaultOptionId || 'rep-e-bulb']);
+  const [selectedIds, setSelectedIds] = useState<string[]>(() => [currentMeta.defaultOptionId || 'rep-k-mixi']);
   const [units, setUnits] = useState(1);
   const [notes, setNotes] = useState('');
   const [date, setDate] = useState('2026-11-18');
@@ -361,16 +360,7 @@ export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain 
   const domainOptions = useMemo(() => {
     const all = catalog?.repairOptions?.length ? catalog.repairOptions : FALLBACK_REPAIR_OPTIONS;
     const norm = domain.toLowerCase();
-    return all.filter((o) => {
-      const oNorm = o.domain.toLowerCase();
-      if (norm === 'plumbing' || norm === 'bathroom') {
-        return oNorm === 'plumbing' || oNorm === 'bathroom';
-      }
-      if (norm === 'appliance' || norm === 'kitchen') {
-        return oNorm === 'appliance' || oNorm === 'kitchen';
-      }
-      return oNorm === norm;
-    });
+    return all.filter((o) => o.domain.toLowerCase() === norm);
   }, [catalog, domain]);
 
   useEffect(() => {
@@ -379,11 +369,11 @@ export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain 
       return;
     }
     const targetSlug =
-      domain === 'Plumbing' || domain === 'Bathroom'
+      domain === 'Bathroom'
         ? 'plumbing'
         : domain === 'Vehicle'
         ? 'vehicle-repair'
-        : domain === 'AC' || domain === 'Appliance' || domain === 'Kitchen'
+        : domain === 'Kitchen'
         ? 'ac-service'
         : 'electrician';
 
@@ -423,11 +413,11 @@ export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain 
       return;
     }
     const serviceSlug =
-      domain === 'Plumbing' || domain === 'Bathroom'
+      domain === 'Bathroom'
         ? 'plumbing'
         : domain === 'Vehicle'
         ? 'vehicle-repair'
-        : domain === 'AC' || domain === 'Appliance' || domain === 'Kitchen'
+        : domain === 'Kitchen'
         ? 'ac-service'
         : 'electrician';
 
@@ -621,48 +611,87 @@ export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain 
 }
 
 /* ============================================================================
- * 2. CLEANING & WASHING PAGE (Dedicated Home vs. Vehicle Wash Flows)
+ * 2. CLEANING & WASHING PAGE (Strictly Separated: Home Cleaning / Vehicle Cleaning / Washing)
  * ========================================================================== */
-export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 'vehicle' }) {
+const FALLBACK_CLEANING_OPTIONS: CleaningOption[] = [
+  // Home Cleaning (9 exact items from PDF)
+  { id: 'clean-door', tab: 'Home Cleaning', name: 'Door Cleaning', questionLabel: 'No. of doors?', unitLabel: 'doors', hasWorkerStepper: false, estimatedUnitServicePricePaise: 20700 },
+  { id: 'clean-fan', tab: 'Home Cleaning', name: 'Fan Cleaning', questionLabel: 'No. of fans?', unitLabel: 'fans', hasWorkerStepper: false, estimatedUnitServicePricePaise: 18600 },
+  { id: 'clean-fridge', tab: 'Home Cleaning', name: 'Fridge Cleaning', questionLabel: 'No. of fridges', unitLabel: 'fridges', hasWorkerStepper: false, estimatedUnitServicePricePaise: 36800 },
+  { id: 'clean-floor', tab: 'Home Cleaning', name: 'Floor Cleaning', questionLabel: 'No. of rooms?', unitLabel: 'rooms', hasWorkerStepper: true, estimatedUnitServicePricePaise: 36800 },
+  { id: 'clean-window', tab: 'Home Cleaning', name: 'Window Cleaning', questionLabel: 'No. of windows?', unitLabel: 'windows', hasWorkerStepper: false, estimatedUnitServicePricePaise: 20700 },
+  { id: 'clean-garden', tab: 'Home Cleaning', name: 'Garden Cleaning', questionLabel: 'Garden sections / slots', unitLabel: 'slots', hasWorkerStepper: false, estimatedUnitServicePricePaise: 47500 },
+  { id: 'clean-terrace', tab: 'Home Cleaning', name: 'Terrace Cleaning', questionLabel: 'No. of terraces', unitLabel: 'terraces', hasWorkerStepper: false, estimatedUnitServicePricePaise: 52800 },
+  { id: 'clean-water-tank', tab: 'Home Cleaning', name: 'Water Tank Cleaning', questionLabel: 'No. of tanks', unitLabel: 'tanks', hasWorkerStepper: false, estimatedUnitServicePricePaise: 63500 },
+  { id: 'clean-bathroom', tab: 'Home Cleaning', name: 'Bathroom Cleaning', questionLabel: 'No. of bathrooms', unitLabel: 'bathrooms', hasWorkerStepper: false, estimatedUnitServicePricePaise: 42100 },
+
+  // Vehicle Cleaning (4 exact items from PDF)
+  { id: 'clean-v-car', tab: 'Vehicle Cleaning', name: 'Car Cleaning', questionLabel: 'No. of cars', unitLabel: 'cars', hasWorkerStepper: false, estimatedUnitServicePricePaise: 47500 },
+  { id: 'clean-v-bike', tab: 'Vehicle Cleaning', name: 'Bike Cleaning', questionLabel: 'No. of bikes', unitLabel: 'bikes', hasWorkerStepper: false, estimatedUnitServicePricePaise: 26100 },
+  { id: 'clean-v-scooty', tab: 'Vehicle Cleaning', name: 'Scooty Cleaning', questionLabel: 'No. of scootys', unitLabel: 'scootys', hasWorkerStepper: false, estimatedUnitServicePricePaise: 26100 },
+  { id: 'clean-v-other', tab: 'Vehicle Cleaning', name: 'Other Vehicles Cleaning', questionLabel: 'Auto, van, SUV & other vehicles', unitLabel: 'vehicles', hasWorkerStepper: false, estimatedUnitServicePricePaise: 42100 },
+
+  // Washing (5 exact items from PDF)
+  { id: 'wash-dish', tab: 'Washing', name: 'Dish Wash', questionLabel: 'No. of sink loads', unitLabel: 'loads', hasWorkerStepper: false, estimatedUnitServicePricePaise: 26100 },
+  { id: 'wash-shoe', tab: 'Washing', name: 'Shoe Wash', questionLabel: 'No. of pairs?', unitLabel: 'pairs', hasWorkerStepper: false, estimatedUnitServicePricePaise: 22900 },
+  { id: 'wash-bedsheet', tab: 'Washing', name: 'Bed Sheet Wash', questionLabel: 'No. of bed sheets', unitLabel: 'sheets', hasWorkerStepper: false, estimatedUnitServicePricePaise: 26100 },
+  { id: 'wash-cloth', tab: 'Washing', name: 'Cloth Wash', questionLabel: 'No. of cloth loads', unitLabel: 'loads', hasWorkerStepper: false, estimatedUnitServicePricePaise: 31400 },
+  { id: 'wash-other', tab: 'Washing', name: 'Other Washing Works', questionLabel: 'Curtains, blankets, covers & mats', unitLabel: 'works', hasWorkerStepper: false, estimatedUnitServicePricePaise: 36800 },
+];
+
+const FALLBACK_CLEANING_SUPPLIES: CleaningSupply[] = [
+  { id: 'sup-scrubber', name: 'Scrubber', hint: 'Heavy-duty scrub pad for tiles, dishes & tough stains' },
+  { id: 'sup-liquid', name: 'Dishwashing Liquid', hint: 'Liquid cleaner for kitchenware, sink & degreasing' },
+  { id: 'sup-bar', name: 'Dishwash Bar', hint: 'Compact wash bar for dishes, stains & wash basins' },
+  { id: 'item-water-elec', name: 'Water & Power Supply', hint: 'Running water & power plug point at your home' },
+];
+
+export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 'vehicle' | 'washing' }) {
   const { user, city } = useAuth();
   const { navigate } = useRouter();
   const { data: catalog, loading } = useHomeCatalog();
 
-  const [mode, setMode] = useState<'home' | 'vehicle'>(initialMode);
+  const [mode, setMode] = useState<'home' | 'vehicle' | 'washing'>(initialMode);
 
   useEffect(() => {
     setMode(initialMode);
   }, [initialMode]);
 
-  const defaultItem = mode === 'vehicle' ? 'clean-car-foam' : 'clean-deep-home';
-  const [quantities, setQuantities] = useState<Record<string, number>>({ [defaultItem]: 1 });
+  const getDefaultItem = (m: 'home' | 'vehicle' | 'washing') =>
+    m === 'vehicle' ? 'clean-v-car' : m === 'washing' ? 'wash-dish' : 'clean-floor';
+
+  const [quantities, setQuantities] = useState<Record<string, number>>({ [getDefaultItem(initialMode)]: 1 });
 
   useEffect(() => {
-    const item = mode === 'vehicle' ? 'clean-car-foam' : 'clean-deep-home';
-    setQuantities({ [item]: 1 });
+    setQuantities({ [getDefaultItem(mode)]: 1 });
   }, [mode]);
 
   const [workers, setWorkers] = useState(1);
-  const [selectedSupplies, setSelectedSupplies] = useState<string[]>(['sup-scrubber', 'sup-liquid']);
+  const [selectedSupplies, setSelectedSupplies] = useState<string[]>(['sup-scrubber', 'sup-liquid', 'sup-bar']);
+  const [notes, setNotes] = useState('');
   const [date, setDate] = useState('2026-11-19');
   const [time, setTime] = useState('09:00 AM');
   const [line1, setLine1] = useState('Flat 402, Sri Sai Residency, Madhapur');
   const [area, setArea] = useState('Madhapur');
   const [pincode, setPincode] = useState('500081');
-  const [estimatePaise, setEstimatePaise] = useState(mode === 'vehicle' ? 44000 : 38000);
+  const [estimatePaise, setEstimatePaise] = useState(mode === 'vehicle' ? 47500 : mode === 'washing' ? 26100 : 36800);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Dedicated options per mode (Home Cleaning & Clothes Washing vs. Vehicle Wash & Detailing)
+  // Strict category isolation: Home Cleaning only, Vehicle Cleaning only, or Washing only
   const tabOptions = useMemo(() => {
-    if (!catalog?.cleaningOptions) return [];
-    if (mode === 'vehicle') {
-      return catalog.cleaningOptions.filter((o) => o.tab === 'Vehicle Cleaning');
-    }
-    return catalog.cleaningOptions.filter((o) => o.tab === 'Home Cleaning' || o.tab === 'Washing');
+    const all = catalog?.cleaningOptions?.length ? catalog.cleaningOptions : FALLBACK_CLEANING_OPTIONS;
+    if (mode === 'vehicle') return all.filter((o) => o.tab === 'Vehicle Cleaning');
+    if (mode === 'washing') return all.filter((o) => o.tab === 'Washing');
+    return all.filter((o) => o.tab === 'Home Cleaning');
   }, [catalog, mode]);
 
-  const currentServiceSlug = mode === 'vehicle' ? 'washing-service' : 'home-cleaning';
+  const suppliesList = useMemo(
+    () => (catalog?.requiredCleaningItems?.length ? catalog.requiredCleaningItems : FALLBACK_CLEANING_SUPPLIES),
+    [catalog]
+  );
+
+  const currentServiceSlug = mode === 'home' ? 'home-cleaning' : 'washing-service';
 
   useEffect(() => {
     fetch('/api/home-services/estimate', {
@@ -698,15 +727,52 @@ export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 
 
   const totalCount = Object.values(quantities).reduce((s, n) => s + n, 0);
 
+  const pageMeta =
+    mode === 'vehicle'
+      ? {
+          breadcrumb: 'Vehicle Cleaning',
+          tag: '2. CLEANING · VEHICLE CLEANING',
+          title: 'Vehicle Cleaning (Car, Bike, Scooty)',
+          desc: 'Choose Car, Bike, Scooty or other vehicles below and set the count.',
+          sectionTitle: 'Vehicle Cleaning Options',
+          workerLabel: 'Number of Cleaning Workers',
+          workerHint: 'Select 1 or more workers for doorstep vehicle cleaning',
+          routePath: '/home-services/vehicle-cleaning',
+          tabName: 'Vehicle Cleaning',
+        }
+      : mode === 'washing'
+      ? {
+          breadcrumb: 'Washing',
+          tag: '3. WASHING SERVICES',
+          title: 'Washing (Dish, Shoe, Bed Sheet, Cloth & More)',
+          desc: 'Select Dish Wash, Shoe Wash (by pairs), Bed Sheet Wash, Cloth Wash or other washing works.',
+          sectionTitle: 'Washing Services Options',
+          workerLabel: 'Number of Washing Workers',
+          workerHint: 'Optional helper count for heavy washing loads',
+          routePath: '/home-services/washing',
+          tabName: 'Washing',
+        }
+      : {
+          breadcrumb: 'Home Cleaning',
+          tag: '2. CLEANING · HOME CLEANING',
+          title: 'Home Cleaning Services',
+          desc: 'Select Door, Fan, Fridge, Floor, Window, Garden, Terrace, Water Tank, and Bathroom cleaning.',
+          sectionTitle: 'Home Cleaning Tasks',
+          workerLabel: 'Number of Workers (for Floor & Home Cleaning)',
+          workerHint: 'Choose how many workers you need for cleaning',
+          routePath: '/home-services/cleaning',
+          tabName: 'Home Cleaning',
+        };
+
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (!user) {
-      navigate(`/login?next=/home-services/${mode === 'vehicle' ? 'vehicle-wash' : 'cleaning'}`);
+      navigate(`/login?next=${pageMeta.routePath}`);
       return;
     }
     if (totalCount === 0) {
-      setError(`Please select at least 1 ${mode === 'vehicle' ? 'vehicle wash item' : 'cleaning task or room'} using the steppers.`);
+      setError('Please select at least 1 option using the + button.');
       return;
     }
     setSubmitting(true);
@@ -724,10 +790,11 @@ export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 
           address: { line1: line1.trim(), area: area.trim(), city, pincode: pincode.trim() },
           details: {
             subFlow: 'cleaning',
-            tab: mode === 'vehicle' ? 'Vehicle Cleaning' : 'Home Cleaning',
+            tab: pageMeta.tabName,
             quantities,
             workers,
             selectedSupplies,
+            notes,
           },
         }),
       });
@@ -735,17 +802,17 @@ export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 
       if (!res.ok) setError(d.error || 'Booking failed.');
       else navigate(`/book/pay?id=${encodeURIComponent(d.booking.id)}`);
     } catch {
-      setError(`Network error submitting ${mode === 'vehicle' ? 'vehicle wash' : 'cleaning'} booking.`);
+      setError(`Network error submitting ${pageMeta.breadcrumb.toLowerCase()} booking.`);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const vehicleSupplies = [
-    { id: 'v-water', name: 'Running Water Tap Connection', hint: 'Required for high-pressure foam wash machine hookup' },
-    { id: 'v-power', name: 'Standard 16A Power Socket', hint: 'For high-pressure motor and deep vacuum cleaner' },
-    { id: 'v-space', name: 'Driveway / Open Parking Space', hint: 'Adequate space to open vehicle doors and drain water' },
-    { id: 'v-safe', name: 'Secure Vehicle Personal Items', hint: 'Remove loose cash, parking tags, and fragile items' },
+  const vehicleSupplies: CleaningSupply[] = [
+    { id: 'v-water', name: 'Running Water Supply', hint: 'Water tap / bucket water for vehicle cleaning' },
+    { id: 'sup-liquid', name: 'Vehicle Wash Shampoo', hint: 'Foam / wash liquid for exterior body' },
+    { id: 'sup-scrubber', name: 'Soft Microfiber & Sponge', hint: 'Scratch-free wipe and tyre scrubber' },
+    { id: 'v-space', name: 'Parking Space', hint: 'Space to clean your car, bike or scooty' },
   ];
 
   return (
@@ -756,61 +823,23 @@ export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 
             Home Services
           </Link>
           <span>/</span>
-          <span className="text-[#0A1F5C] font-semibold">
-            {mode === 'vehicle' ? 'Vehicle Cleaning & Washing' : 'Home Cleaning & Washing'}
-          </span>
+          <span className="text-[#0A1F5C] font-semibold">{pageMeta.breadcrumb}</span>
         </div>
         <Link to="/home-services" className="text-xs text-[#0B5FD9] hover:underline font-semibold">
           &larr; All Home Services
         </Link>
       </div>
 
-      {/* Sub-Category Switcher: Dedicated Cards & Routes */}
-      <div className="p-1.5 rounded-2xl bg-[#F4F7FC] border border-[#DCE7F9] flex flex-wrap gap-1.5">
-        <Link
-          to="/home-services/cleaning"
-          className={`flex-1 min-h-[44px] px-3.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
-            mode === 'home'
-              ? 'bg-[#0B5FD9] text-white shadow-xs'
-              : 'bg-white text-[#0A1F5C] hover:bg-blue-50/50 border border-transparent'
-          }`}
-        >
-          <Sparkles className="w-4 h-4 shrink-0" />
-          <span>1. Home Cleaning & Washing</span>
-        </Link>
-        <Link
-          to="/home-services/vehicle-wash"
-          className={`flex-1 min-h-[44px] px-3.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
-            mode === 'vehicle'
-              ? 'bg-[#0B5FD9] text-white shadow-xs'
-              : 'bg-white text-[#0A1F5C] hover:bg-blue-50/50 border border-transparent'
-          }`}
-        >
-          <Car className="w-4 h-4 shrink-0" />
-          <span>2. Vehicle Cleaning & Washing</span>
-        </Link>
-      </div>
-
       {/* Hero Header */}
       <section className="serva-card p-6 sm:p-8">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B5FD9] uppercase tracking-wide">
-          {mode === 'vehicle' ? (
-            <>
-              <Car className="w-4 h-4" /> Doorstep Vehicle Wash & Pressure Detailing
-            </>
-          ) : (
-            <>
-              <Sparkles className="w-4 h-4" /> Home Deep Cleaning & Clothes Washing
-            </>
-          )}
+          {mode === 'vehicle' ? <Car className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />} {pageMeta.tag}
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#0A1F5C] mt-1">
-          {mode === 'vehicle' ? 'Vehicle Cleaning & Pressure Foam Wash' : 'Home Cleaning & Clothes Washing'}
+          {pageMeta.title}
         </h1>
         <p className="text-sm text-[#5B6B8C] mt-1">
-          {mode === 'vehicle'
-            ? 'Adjust vehicle wash and detailing quantities below with the steppers. Professional doorstep washers will arrive with pressure washers and foam equipment.'
-            : 'Adjust room, bathroom, sofa, and laundry quantities below with the steppers. Professional hygiene specialists will arrive with verified supplies.'}
+          {pageMeta.desc}
         </p>
       </section>
 
@@ -824,31 +853,33 @@ export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 
 
           <div className="flex items-center justify-between pb-2 border-b border-[#EAF2FF]">
             <span className="text-xs font-bold text-[#0A1F5C] uppercase tracking-wide">
-              {mode === 'vehicle'
-                ? `Vehicle Wash Tasks (${tabOptions.length} available)`
-                : `Home Cleaning & Laundry Tasks (${tabOptions.length} available)`}
+              {pageMeta.sectionTitle} ({tabOptions.length} available)
             </span>
-            <span className="text-xs font-semibold text-[#16A34A] bg-green-50 px-2 py-0.5 rounded-full border border-green-200">
-              {mode === 'vehicle' ? 'Professional Detailing' : 'Hygiene Certified'}
+            <span className="text-xs font-semibold text-[#16A34A] bg-green-50 px-2.5 py-0.5 rounded-full border border-green-200">
+              Simple Step-by-Step Selection
             </span>
           </div>
 
-          {loading ? (
+          {loading && !catalog ? (
             <div className="h-48 rounded-2xl bg-[#F5F9FF] animate-pulse" />
           ) : (
             <div className="space-y-3">
               {tabOptions.map((opt) => {
                 const qty = quantities[opt.id] ?? 0;
+                const fallbackMeta = FALLBACK_CLEANING_OPTIONS.find((f) => f.id === opt.id);
+                const questionText = opt.questionLabel || fallbackMeta?.questionLabel || `Count (${opt.unitLabel})`;
                 return (
                   <div
                     key={opt.id}
-                    className="p-4 rounded-2xl border border-[#DCE7F9] flex flex-wrap items-center justify-between gap-3 bg-white"
+                    className={`p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 transition-colors ${
+                      qty > 0 ? 'border-[#0B5FD9] bg-[#F5F9FF]/60' : 'border-[#DCE7F9] bg-white'
+                    }`}
                   >
                     <div>
                       <p className="text-sm font-bold text-[#0A1F5C]">{opt.name}</p>
-                      <p className="text-xs text-[#5B6B8C]">Count in {opt.unitLabel}</p>
+                      <p className="text-xs text-[#0B5FD9] font-semibold mt-0.5">{questionText}</p>
                     </div>
-                    <div className="inline-flex items-center gap-2 border border-[#DCE7F9] rounded-xl p-1">
+                    <div className="inline-flex items-center gap-2 border border-[#DCE7F9] rounded-xl p-1 bg-white">
                       <button
                         type="button"
                         aria-label={`Decrease ${opt.name}`}
@@ -873,16 +904,11 @@ export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 
                 );
               })}
 
+              {/* Number of Workers Stepper (Explicitly highlighted for Floor Cleaning / Home Cleaning) */}
               <div className="p-4 rounded-2xl bg-[#F5F9FF] border border-[#DCE7F9] flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-bold text-[#0A1F5C]">
-                    {mode === 'vehicle' ? 'Number of Wash Technicians' : 'Number of Cleaning Workers'}
-                  </p>
-                  <p className="text-xs text-[#5B6B8C]">
-                    {mode === 'vehicle'
-                      ? 'Recommended 1-2 technicians for car & bike detailing'
-                      : 'Recommended 2+ workers for multi-room deep clean'}
-                  </p>
+                  <p className="text-sm font-bold text-[#0A1F5C]">{pageMeta.workerLabel}</p>
+                  <p className="text-xs text-[#5B6B8C]">{pageMeta.workerHint}</p>
                 </div>
                 <div className="inline-flex items-center gap-2 border border-[#DCE7F9] rounded-xl p-1 bg-white">
                   <button
@@ -909,18 +935,19 @@ export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 
             </div>
           )}
 
-          {/* Required Cleaning / Wash Items Card Grid */}
+          {/* Required Cleaning Items Card Grid (Matching PDF Page 3 Screenshot) */}
           <div className="space-y-3 pt-2">
-            <h2 className="text-base font-bold text-[#0A1F5C]">
-              {mode === 'vehicle' ? 'Required Wash Site Checklist' : 'Required Cleaning Items'}
-            </h2>
+            <div>
+              <h2 className="text-base font-bold text-[#0A1F5C]">Required Cleaning Items</h2>
+              <p className="text-xs text-[#5B6B8C]">Select the materials needed for this service.</p>
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {(mode === 'vehicle' ? vehicleSupplies : (catalog?.requiredCleaningItems ?? [])).map((item) => {
+              {(mode === 'vehicle' ? vehicleSupplies : suppliesList).map((item) => {
                 const checked = selectedSupplies.includes(item.id);
                 return (
                   <label
                     key={item.id}
-                    className={`p-3.5 rounded-2xl border cursor-pointer flex flex-col justify-between gap-2 transition-colors min-h-[84px] ${
+                    className={`p-3.5 rounded-2xl border cursor-pointer flex flex-col justify-between gap-2 transition-colors min-h-[88px] ${
                       checked
                         ? 'border-[#0B5FD9] bg-[#EAF2FF]/60'
                         : 'border-[#DCE7F9] bg-white hover:bg-[#F5F9FF]'
@@ -942,6 +969,28 @@ export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 
             </div>
           </div>
 
+          {(mode === 'vehicle' || mode === 'washing') && (
+            <div>
+              <label htmlFor="clean-notes" className="block text-xs font-semibold text-[#0A1F5C] mb-1">
+                {mode === 'vehicle'
+                  ? 'Vehicle Details / Special Requests (optional)'
+                  : 'Specify Washing Work Details (optional)'}
+              </label>
+              <input
+                id="clean-notes"
+                type="text"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder={
+                  mode === 'vehicle'
+                    ? 'e.g. White Swift Car + Activa Scooty'
+                    : 'e.g. 2 pairs sports shoes + 4 cotton bed sheets'
+                }
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm"
+              />
+            </div>
+          )}
+
           <ScheduleAddressFields
             date={date}
             setDate={setDate}
@@ -959,9 +1008,7 @@ export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 
             <span>
               {submitting
                 ? 'Creating Booking...'
-                : mode === 'vehicle'
-                ? `Review Vehicle Wash Estimate (₹${Math.round(estimatePaise / 100).toLocaleString('en-IN')}) & Pay`
-                : `Review Cleaning Estimate (₹${Math.round(estimatePaise / 100).toLocaleString('en-IN')}) & Pay`}
+                : `Review Summary (₹${Math.round(estimatePaise / 100).toLocaleString('en-IN')}) & Pay`}
             </span>
             <ArrowRight className="w-4 h-4" />
           </button>
@@ -969,17 +1016,14 @@ export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 
 
         <aside className="lg:col-span-4 serva-card p-6 space-y-4 lg:sticky lg:top-24">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#0A1F5C]">
-              {mode === 'vehicle' ? 'Vehicle Wash Summary' : 'Cleaning Summary'}
-            </h2>
+            <h2 className="text-lg font-bold text-[#0A1F5C]">{pageMeta.breadcrumb} Summary</h2>
             <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
               Estimated
             </span>
           </div>
           <p className="text-xs text-[#5B6B8C]">
-            Selected units: <strong className="text-[#0A1F5C]">{totalCount}</strong> ·{' '}
-            {mode === 'vehicle' ? 'Technicians' : 'Workers'}:{' '}
-            <strong className="text-[#0A1F5C]">{workers}</strong> · Checklist:{' '}
+            Selected tasks: <strong className="text-[#0A1F5C]">{totalCount}</strong> · Workers:{' '}
+            <strong className="text-[#0A1F5C]">{workers}</strong> · Items:{' '}
             <strong className="text-[#0A1F5C]">{selectedSupplies.length}</strong>
           </p>
           <div className="pt-3 border-t border-[#EAF2FF] flex justify-between items-baseline">
@@ -989,7 +1033,7 @@ export function CleaningPage({ initialMode = 'home' }: { initialMode?: 'home' | 
             </span>
           </div>
           <p className="text-xs text-[#16A34A] font-medium">
-            Special offer discount applies automatically on checkout.
+            Special offer discount (₹20–₹50) applies automatically at checkout.
           </p>
         </aside>
       </div>
@@ -1341,7 +1385,10 @@ export function CookingPage() {
 
               <div className="space-y-2">
                 <p className="text-xs font-bold text-[#0A1F5C] uppercase tracking-wide">
-                  Ingredients (Chef purchases fresh)
+                  Required Cooking Items (Chef buys these fresh for you)
+                </p>
+                <p className="text-[11px] text-[#5B6B8C]">
+                  Once accepted, your chef receives payment and buys items like Upma Ravva, Chilli, Paneer &amp; Green Chilli fresh.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {activeDish.ingredients.map((ing) => (
@@ -1431,6 +1478,7 @@ export function PaintingPage() {
   const [areaSqft, setAreaSqft] = useState(350);
   const [rooms, setRooms] = useState(2);
   const [finish, setFinish] = useState<'MATTE' | 'SATIN' | 'ROYAL_WASHABLE' | 'TEXTURE_3D'>('ROYAL_WASHABLE');
+  const [selectedWorkTitle, setSelectedWorkTitle] = useState<string>('');
   const [referencePhotoUrl, setReferencePhotoUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [date, setDate] = useState('2026-11-21');
@@ -1511,7 +1559,7 @@ export function PaintingPage() {
           scheduledDate: date,
           scheduledTime: time,
           address: { line1: line1.trim(), area: area.trim(), city, pincode: pincode.trim() },
-          details: { subFlow: 'painting', areaSqft, rooms, finish, referencePhotoUrl },
+          details: { subFlow: 'painting', areaSqft, rooms, finish, selectedWorkTitle, referencePhotoUrl },
         }),
       });
       const d = await res.json();
@@ -1526,24 +1574,29 @@ export function PaintingPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center gap-2 text-xs text-[#5B6B8C]">
-        <Link to="/home-services" className="hover:text-[#0B5FD9] font-medium">
-          Home Services
+      <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-[#5B6B8C]">
+        <div className="flex items-center gap-2">
+          <Link to="/home-services" className="hover:text-[#0B5FD9] font-medium">
+            Home Services
+          </Link>
+          <span>/</span>
+          <span className="text-[#0A1F5C] font-semibold">Wall Painting &amp; 3D Printing</span>
+        </div>
+        <Link to="/home-services" className="text-xs text-[#0B5FD9] hover:underline font-semibold">
+          &larr; All Home Services
         </Link>
-        <span>/</span>
-        <span className="text-[#0A1F5C] font-semibold">Wall Painting & 3D Wall Art</span>
       </div>
 
       <section className="serva-card p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B5FD9] uppercase tracking-wide">
-            <Paintbrush className="w-4 h-4" /> Wall Painting & 3D Printing
+            <Paintbrush className="w-4 h-4" /> 5. Painting · Wall Painting &amp; 3D Printing
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#0A1F5C] mt-1">
-            Wall Painting & 3D Wall Art
+            Wall Painting &amp; 3D Wall Printing
           </h1>
           <p className="text-sm text-[#5B6B8C] mt-1">
-            Browse real artist photos and walkthrough videos, pick a finish, and pay the full amount online.
+            Workers post photos and videos of past Wall Painting &amp; 3D Printing works below. Choose a design you like and pay the total online (No Cash on Delivery).
           </p>
         </div>
         <span className="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 inline-flex items-center gap-1.5">
@@ -1554,9 +1607,31 @@ export function PaintingPage() {
       <PortfolioGallery
         category="home-services"
         subCategory="painting"
-        heading="Painter & 3D Wall Art Showcase"
-        subtitle="Browse real photos and walkthrough videos from verified wall painters"
+        heading="Wall Painting & 3D Printing Works (Photos & Videos)"
+        subtitle="Browse past photos and videos uploaded by Wall Painting and 3D Printing workers"
+        selectLabel="Choose This Work"
+        onSelectItem={(item) => {
+          setSelectedWorkTitle(item.title);
+          if (item.style_tag?.toLowerCase().includes('3d')) {
+            setFinish('TEXTURE_3D');
+          }
+        }}
       />
+
+      {selectedWorkTitle && (
+        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3 text-xs text-emerald-900">
+          <span>
+            Selected Worker Design: <strong>{selectedWorkTitle}</strong>
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedWorkTitle('')}
+            className="text-emerald-700 font-bold hover:underline cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <form onSubmit={handleBook} className="lg:col-span-7 serva-card p-6 space-y-5">

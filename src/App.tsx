@@ -80,11 +80,15 @@ function AppRoutes() {
   else if (pathname === '/shift' || pathname === '/shifting' || pathname === '/moving-shifting' || pathname === '/moving-and-shifting') pathname = '/moving';
   else if (pathname === '/home-shifting') pathname = '/moving/home-shifting';
   else if (pathname === '/cleaning' || pathname === '/clean') pathname = '/home-services/cleaning';
+  else if (pathname === '/vehicle-cleaning' || pathname === '/vehicle-wash') pathname = '/home-services/vehicle-cleaning';
+  else if (pathname === '/washing' || pathname === '/washing-service') pathname = '/home-services/washing';
+  else if (pathname === '/kitchen' || pathname === '/kitchen-repair') pathname = '/home-services/kitchen';
+  else if (pathname === '/bathroom' || pathname === '/bathroom-repair') pathname = '/home-services/bathroom';
   else if (pathname === '/vehicle-repair' || pathname === '/vehicle') pathname = '/home-services/vehicle-repair';
-  else if (pathname === '/plumbing') pathname = '/home-services/plumbing';
+  else if (pathname === '/plumbing') pathname = '/home-services/bathroom';
   else if (pathname === '/electrician' || pathname === '/electrical') pathname = '/home-services/electrical';
-  else if (pathname === '/ac-repair' || pathname === '/ac-service') pathname = '/home-services/ac-service';
-  else if (pathname === '/appliance-repair' || pathname === '/appliance') pathname = '/home-services/appliance-repair';
+  else if (pathname === '/ac-repair' || pathname === '/ac-service') pathname = '/home-services/electrical';
+  else if (pathname === '/appliance-repair' || pathname === '/appliance') pathname = '/home-services/kitchen';
   else if (pathname === '/repairing' || pathname === '/repair') pathname = '/home-services/repairing';
   else if (pathname === '/cooking' || pathname === '/cook') pathname = '/home-services/cooking';
   else if (pathname === '/painting' || pathname === '/paint') pathname = '/home-services/painting';
@@ -143,26 +147,28 @@ function AppRoutes() {
     );
   } else if (pathname === '/home-services') {
     content = <HomeServicesLandingPage />;
+  } else if (pathname === '/home-services/kitchen' || pathname === '/home-services/appliance-repair') {
+    content = <RepairingPage initialDomain="Kitchen" />;
+  } else if (pathname === '/home-services/bathroom' || pathname === '/home-services/plumbing') {
+    content = <RepairingPage initialDomain="Bathroom" />;
+  } else if (pathname === '/home-services/electrical' || pathname === '/home-services/ac-service') {
+    content = <RepairingPage initialDomain="Electrical" />;
   } else if (pathname === '/home-services/vehicle-repair') {
     content = <RepairingPage initialDomain="Vehicle" />;
-  } else if (pathname === '/home-services/electrical') {
-    content = <RepairingPage initialDomain="Electrical" />;
-  } else if (pathname === '/home-services/plumbing') {
-    content = <RepairingPage initialDomain="Plumbing" />;
-  } else if (pathname === '/home-services/ac-service') {
-    content = <RepairingPage initialDomain="AC" />;
-  } else if (pathname === '/home-services/appliance-repair') {
-    content = <RepairingPage initialDomain="Appliance" />;
   } else if (pathname === '/home-services/repairing') {
     content = <RepairingPage />;
   } else if (pathname === '/home-services/cleaning' || pathname === '/home-services/home-cleaning') {
     content = <CleaningPage initialMode="home" />;
   } else if (
-    pathname === '/home-services/vehicle-wash' ||
     pathname === '/home-services/vehicle-cleaning' ||
-    pathname === '/home-services/washing-service'
+    pathname === '/home-services/vehicle-wash'
   ) {
     content = <CleaningPage initialMode="vehicle" />;
+  } else if (
+    pathname === '/home-services/washing' ||
+    pathname === '/home-services/washing-service'
+  ) {
+    content = <CleaningPage initialMode="washing" />;
   } else if (pathname === '/home-services/cooking') {
     content = <CookingPage />;
   } else if (pathname === '/home-services/painting') {
