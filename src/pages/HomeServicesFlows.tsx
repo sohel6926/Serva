@@ -529,11 +529,11 @@ export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain 
           )}
 
           <div className="flex items-center justify-between pt-2">
-            <span className="text-sm font-semibold text-[#0A1F5C]">Units / Appliances / Tasks</span>
+            <span className="text-sm font-semibold text-[#0A1F5C]">Number of Items</span>
             <div className="inline-flex items-center gap-3 border border-[#DCE7F9] rounded-xl p-1">
               <button
                 type="button"
-                aria-label="Decrease units"
+                aria-label="Decrease number of items"
                 onClick={() => setUnits((u) => Math.max(1, u - 1))}
                 className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer"
               >
@@ -542,7 +542,7 @@ export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain 
               <span className="w-8 text-center font-mono-num font-bold text-[#0A1F5C]">{units}</span>
               <button
                 type="button"
-                aria-label="Increase units"
+                aria-label="Increase number of items"
                 onClick={() => setUnits((u) => Math.min(20, u + 1))}
                 className="w-10 h-10 rounded-lg bg-[#F1F6FF] font-bold text-[#0A1F5C] cursor-pointer"
               >
@@ -592,7 +592,7 @@ export function RepairingPage({ initialDomain }: { initialDomain?: RepairDomain 
             </span>
           </div>
           <p className="text-xs text-[#5B6B8C]">
-            Selected tasks: <strong className="text-[#0A1F5C]">{selectedIds.length}</strong> · Units:{' '}
+            Selected tasks: <strong className="text-[#0A1F5C]">{selectedIds.length}</strong> · Items:{' '}
             <strong className="text-[#0A1F5C]">{units}</strong>
           </p>
           <div className="pt-3 border-t border-[#EAF2FF] flex justify-between items-baseline">
