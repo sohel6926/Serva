@@ -265,7 +265,7 @@ const HOME_SERVICE_GROUPS: HomeCategoryGroup[] = [
         startingPrice: 'From ₹261',
       },
       {
-        label: 'Electrical Repair',
+        label: 'Electrical & Electronics Repair',
         tag: 'Bulb/Switch Board, Fan, MCB, Fuse, Phone, Laptop, PC, Cooler, TV, Microwave, AC',
         to: '/home-services/electrical',
         icon: Zap,

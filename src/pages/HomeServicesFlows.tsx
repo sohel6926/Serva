@@ -59,7 +59,7 @@ export const SERVICE_METAS: Record<string, ServiceMeta> = {
   Electrical: {
     domain: 'Electrical',
     slug: 'electrical',
-    label: 'Electrical Repair',
+    label: 'Electrical & Electronics Repair',
     telugu: 'ఎలక్ట్రికల్ & ఎలక్ట్రానిక్స్',
     tagline: '1. REPAIRING · ELECTRICAL',
     title: 'Electrical & Electronics Repair',
@@ -103,7 +103,7 @@ export const SERVICE_METAS: Record<string, ServiceMeta> = {
   AC: {
     domain: 'Electrical',
     slug: 'electrical',
-    label: 'Electrical Repair',
+    label: 'Electrical & Electronics Repair',
     telugu: 'ఎలక్ట్రికల్ & ఎలక్ట్రానిక్స్',
     tagline: '1. REPAIRING · ELECTRICAL',
     title: 'Electrical & Electronics Repair',
