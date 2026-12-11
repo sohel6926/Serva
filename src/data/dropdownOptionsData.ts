@@ -114,6 +114,29 @@ export const DEFAULT_DROPDOWN_FIELDS: DropdownFieldConfig[] = [
     label: 'Item Category',
     options: ['Furniture', 'Appliances', 'Electronics', 'Kitchen & Fragile', 'Boxes & Bags'],
   },
+
+  // Partner Panel
+  {
+    id: 'partner_experience_levels',
+    categoryId: 'partner-panel',
+    subCategoryLabel: 'Partner Registration & Profile',
+    label: 'Experience Level',
+    options: ['0–1 Years (Beginner)', '1–3 Years', '3–5 Years', '5–10 Years', '10+ Years (Master)'],
+  },
+  {
+    id: 'partner_payout_methods',
+    categoryId: 'partner-panel',
+    subCategoryLabel: 'Wallet & Withdrawals',
+    label: 'Payout / Withdrawal Method',
+    options: ['UPI Instant Transfer', 'IMPS Bank Transfer', 'NEFT Settlement', 'Weekly Auto-Payout'],
+  },
+  {
+    id: 'partner_vehicle_types',
+    categoryId: 'partner-panel',
+    subCategoryLabel: 'Partner Fleet & Tools',
+    label: 'Vehicle / Tool Ownership',
+    options: ['Own Two-Wheeler', 'Own Tool Kit Only', 'Own Goods Auto / Mini Truck', 'Team / Crew Leader'],
+  },
 ];
 
 const STORAGE_KEY = 'serva_admin_dropdown_fields_v1';

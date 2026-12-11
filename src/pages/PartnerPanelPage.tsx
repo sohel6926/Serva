@@ -81,6 +81,11 @@ import {
   type EventInquiry,
   type EventPortfolioMedia,
 } from '../data/eventPlannersData.ts';
+import {
+  getStoredPartnerPanelConfig,
+  PARTNER_PANEL_CONFIG_EVENT,
+  type PartnerSectionConfig,
+} from '../data/partnerPanelConfigData.ts';
 
 /* Types for Partner Panel */
 type PanelTab = 'overview' | 'jobs' | 'wallet' | 'kyc' | 'profile' | 'reviews' | 'support' | 'portfolio';
@@ -1403,6 +1408,19 @@ export function PartnerPanelPage() {
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<PanelTab>('overview');
+  const [partnerSections, setPartnerSections] = useState<PartnerSectionConfig[]>(() =>
+    getStoredPartnerPanelConfig()
+  );
+
+  useEffect(() => {
+    const syncPartnerCfg = () => setPartnerSections(getStoredPartnerPanelConfig());
+    window.addEventListener(PARTNER_PANEL_CONFIG_EVENT, syncPartnerCfg);
+    window.addEventListener('storage', syncPartnerCfg);
+    return () => {
+      window.removeEventListener(PARTNER_PANEL_CONFIG_EVENT, syncPartnerCfg);
+      window.removeEventListener('storage', syncPartnerCfg);
+    };
+  }, []);
 
   // Online / Duty status
   const [isOnline, setIsOnline] = useState<boolean>(() => {
@@ -2168,14 +2186,24 @@ Verification Portal: https://serva.in/verify/PTR-8821
         <div className="hidden md:block border-t border-[#EAF2FF] bg-[#FAFCFF] px-4 sm:px-6">
           <div className="max-w-7xl mx-auto flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-2">
             {[
-              { id: 'overview' as const, label: 'Overview', icon: TrendingUp },
-              { id: 'jobs' as const, label: `Service Jobs (${activeJobs.length})`, icon: Clock, badge: pendingRequests.length > 0 ? pendingRequests.length : undefined },
-              { id: 'portfolio' as const, label: `Portfolios & Leads (${designerInquiries.length + eventInquiries.length})`, icon: Sparkles, badge: (designerInquiries.filter(i => i.status === 'NEW').length + eventInquiries.filter(i => i.status === 'NEW').length) > 0 ? (designerInquiries.filter(i => i.status === 'NEW').length + eventInquiries.filter(i => i.status === 'NEW').length) : undefined },
-              { id: 'wallet' as const, label: 'Wallet & Withdrawals', icon: Wallet },
-              { id: 'profile' as const, label: 'Partner Profile & KYC', icon: UserCheck },
-              { id: 'reviews' as const, label: `Reviews (${reviews.length})`, icon: Star },
-              { id: 'support' as const, label: 'Support & Helpdesk', icon: HelpCircle },
-            ].map((tab) => {
+              { id: 'overview' as const, defaultLabel: 'Overview', icon: TrendingUp },
+              { id: 'jobs' as const, defaultLabel: `Service Jobs (${activeJobs.length})`, icon: Clock, badge: pendingRequests.length > 0 ? pendingRequests.length : undefined },
+              { id: 'portfolio' as const, defaultLabel: `Portfolios & Leads (${designerInquiries.length + eventInquiries.length})`, icon: Sparkles, badge: (designerInquiries.filter(i => i.status === 'NEW').length + eventInquiries.filter(i => i.status === 'NEW').length) > 0 ? (designerInquiries.filter(i => i.status === 'NEW').length + eventInquiries.filter(i => i.status === 'NEW').length) : undefined },
+              { id: 'wallet' as const, defaultLabel: 'Wallet & Withdrawals', icon: Wallet },
+              { id: 'profile' as const, defaultLabel: 'Partner Profile & KYC', icon: UserCheck },
+              { id: 'reviews' as const, defaultLabel: `Reviews (${reviews.length})`, icon: Star },
+              { id: 'support' as const, defaultLabel: 'Support & Helpdesk', icon: HelpCircle },
+            ]
+              .filter((tab) => {
+                const sec = partnerSections.find((s) => s.key === tab.id);
+                return sec ? sec.enabled : true;
+              })
+              .map((tab) => {
+              const sec = partnerSections.find((s) => s.key === tab.id);
+              const labelText =
+                sec?.tabLabel?.trim() && sec.tabLabel !== tab.defaultLabel
+                  ? sec.tabLabel
+                  : tab.defaultLabel;
               const Icon = tab.icon;
               const active = activeTab === tab.id || (tab.id === 'profile' && activeTab === 'kyc');
               return (
@@ -2189,7 +2217,7 @@ Verification Portal: https://serva.in/verify/PTR-8821
                     }`}
                 >
                   <Icon className={`w-3.5 h-3.5 ${active ? 'text-white' : 'text-[#0B5FD9]'}`} />
-                  <span>{tab.label}</span>
+                  <span>{labelText}</span>
                   {tab.badge && (
                     <span className="w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">
                       {tab.badge}
@@ -2204,6 +2232,18 @@ Verification Portal: https://serva.in/verify/PTR-8821
 
       {/* ── Main Content Area ── */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-3.5 sm:py-6 pb-24 md:pb-12 space-y-3.5 sm:space-y-5">
+        {(() => {
+          const activeSec = partnerSections.find(
+            (s) => s.key === (activeTab === 'kyc' ? 'profile' : activeTab)
+          );
+          if (!activeSec?.noticeText?.trim()) return null;
+          return (
+            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>{activeSec.noticeText}</span>
+            </div>
+          );
+        })()}
         {/* Partner Identity Card */}
         <div className="bg-white rounded-2xl border border-[#DCE7F9] shadow-[0_2px_12px_rgba(11,95,217,0.04)] p-3 sm:p-4.5">
           <div className="flex items-center justify-between gap-3">

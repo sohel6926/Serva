@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   AlertCircle,
   ArrowDownRight,
@@ -110,6 +110,13 @@ import {
   resetSitePagesConfigToDefault,
 } from '../data/sitePagesConfigData.ts';
 import {
+  type PartnerSectionConfig,
+  type PartnerSectionKey,
+  getStoredPartnerPanelConfig,
+  updatePartnerSectionConfig,
+  resetPartnerPanelConfigToDefault,
+} from '../data/partnerPanelConfigData.ts';
+import {
   type DropdownFieldConfig,
   DROPDOWN_OPTIONS_EVENT,
   getStoredDropdownFields,
@@ -146,6 +153,7 @@ type AdminTab =
   | 'kyc'
   | 'categories'
   | 'pages'
+  | 'partner-control'
   | 'banners'
   | 'roles'
   | 'commission'
@@ -308,7 +316,7 @@ const INITIAL_KYC_REQUESTS: PartnerKYCRequest[] = [
     shopPhotoUrl: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=80',
     payoutMode: 'BANK',
     bankAccount: {
-      accountNumber: '•••• •••• 4892',
+      accountNumber: 'â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ 4892',
       ifsc: 'HDFC0001234',
       bankName: 'HDFC Bank, Banjara Hills',
       holderName: 'Telangana Electricals',
@@ -351,7 +359,7 @@ const INITIAL_KYC_REQUESTS: PartnerKYCRequest[] = [
     tradeLicenseUrl: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80',
     payoutMode: 'BANK',
     bankAccount: {
-      accountNumber: '•••• •••• 9921',
+      accountNumber: 'â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ 9921',
       ifsc: 'SBIN0005678',
       bankName: 'State Bank of India',
       holderName: 'Royal Grand Events',
@@ -374,7 +382,7 @@ const INITIAL_KYC_REQUESTS: PartnerKYCRequest[] = [
     panImageUrl: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80',
     payoutMode: 'BANK',
     bankAccount: {
-      accountNumber: '•••• •••• 3412',
+      accountNumber: 'â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ 3412',
       ifsc: 'ICIC0000123',
       bankName: 'ICICI Bank, Hyderabad',
       holderName: 'Ramesh Reddy',
@@ -459,7 +467,7 @@ const INITIAL_USERS: PlatformUser[] = [
     mobile: '9876543210',
     city: 'Hyderabad, TG',
     totalBookings: 8,
-    totalSpendPaise: 1845000, // ₹18,450
+    totalSpendPaise: 1845000, // â‚¹18,450
     joinedDate: '15 Aug 2026',
     status: 'ACTIVE',
   },
@@ -470,7 +478,7 @@ const INITIAL_USERS: PlatformUser[] = [
     mobile: '9848011223',
     city: 'Warangal, TG',
     totalBookings: 3,
-    totalSpendPaise: 620000, // ₹6,200
+    totalSpendPaise: 620000, // â‚¹6,200
     joinedDate: '02 Sep 2026',
     status: 'ACTIVE',
   },
@@ -481,7 +489,7 @@ const INITIAL_USERS: PlatformUser[] = [
     mobile: '9966332211',
     city: 'Hyderabad, TG',
     totalBookings: 12,
-    totalSpendPaise: 3450000, // ₹34,500
+    totalSpendPaise: 3450000, // â‚¹34,500
     joinedDate: '10 Jun 2026',
     status: 'ACTIVE',
   },
@@ -492,7 +500,7 @@ const INITIAL_USERS: PlatformUser[] = [
     mobile: '9700112233',
     city: 'Nalgonda, TG',
     totalBookings: 5,
-    totalSpendPaise: 2450000, // ₹24,500
+    totalSpendPaise: 2450000, // â‚¹24,500
     joinedDate: '20 Jul 2026',
     status: 'ACTIVE',
   },
@@ -518,8 +526,8 @@ const INITIAL_PARTNERS: PlatformPartner[] = [
     category: 'Home Services',
     serviceArea: 'Hyderabad (All Zones)',
     completedJobs: 94,
-    totalSalesPaise: 28400000, // ₹2,84,000
-    commissionPaidPaise: 2840000, // ₹28,400
+    totalSalesPaise: 28400000, // â‚¹2,84,000
+    commissionPaidPaise: 2840000, // â‚¹28,400
     rating: 4.9,
     status: 'ACTIVE',
     joinedDate: '12 Nov 2026',
@@ -535,8 +543,8 @@ const INITIAL_PARTNERS: PlatformPartner[] = [
     category: 'Agriculture & Construction',
     serviceArea: 'Warangal, Nalgonda, Hyderabad',
     completedJobs: 62,
-    totalSalesPaise: 38900000, // ₹3,89,000
-    commissionPaidPaise: 2334000, // ₹23,340
+    totalSalesPaise: 38900000, // â‚¹3,89,000
+    commissionPaidPaise: 2334000, // â‚¹23,340
     rating: 4.8,
     status: 'ACTIVE',
     joinedDate: '28 Aug 2026',
@@ -562,7 +570,7 @@ const INITIAL_PARTNERS: PlatformPartner[] = [
     teamSize: 12,
     joinedDate: '10 Sep 2026',
     wageBasis: 'DAILY',
-    dailyWagePaise: 60000, // ₹600/day
+    dailyWagePaise: 60000, // â‚¹600/day
     skillTrade: 'Paddy Harvesting, Weeding & Sowing Field Labour',
   },
   {
@@ -582,8 +590,8 @@ const INITIAL_PARTNERS: PlatformPartner[] = [
     teamSize: 1,
     joinedDate: '04 Oct 2026',
     wageBasis: 'HOURLY',
-    hourlyWagePaise: 180000, // ₹1,800/hr
-    operatorHourlyWagePaise: 40000, // ₹400/hr
+    hourlyWagePaise: 180000, // â‚¹1,800/hr
+    operatorHourlyWagePaise: 40000, // â‚¹400/hr
     skillTrade: 'Multi-Crop Combine Harvester & Spraying Drone',
   },
   {
@@ -594,8 +602,8 @@ const INITIAL_PARTNERS: PlatformPartner[] = [
     category: 'Event Services',
     serviceArea: 'Hyderabad & Secunderabad',
     completedJobs: 45,
-    totalSalesPaise: 22500000, // ₹2,25,000
-    commissionPaidPaise: 2700000, // ₹27,000
+    totalSalesPaise: 22500000, // â‚¹2,25,000
+    commissionPaidPaise: 2700000, // â‚¹27,000
     rating: 4.7,
     status: 'ACTIVE',
     joinedDate: '15 Sep 2026',
@@ -611,8 +619,8 @@ const INITIAL_PARTNERS: PlatformPartner[] = [
     category: 'Moving & Shifting',
     serviceArea: 'Telangana & Andhra Pradesh',
     completedJobs: 38,
-    totalSalesPaise: 19400000, // ₹1,94,000
-    commissionPaidPaise: 1746000, // ₹17,460
+    totalSalesPaise: 19400000, // â‚¹1,94,000
+    commissionPaidPaise: 1746000, // â‚¹17,460
     rating: 4.6,
     status: 'ACTIVE',
     joinedDate: '01 Oct 2026',
@@ -628,9 +636,9 @@ const INITIAL_WITHDRAWALS: WithdrawalRequest[] = [
     partnerId: 'PTR-501',
     partnerName: 'Sri Balaji Deep Cleaning (Ramesh Reddy)',
     partnerMobile: '9876543210',
-    amountPaise: 650000, // ₹6,500
+    amountPaise: 650000, // â‚¹6,500
     payoutMode: 'BANK',
-    destination: 'HDFC Bank A/C •••• 3412',
+    destination: 'HDFC Bank A/C â€¢â€¢â€¢â€¢ 3412',
     requestedAt: 'Today, 10:15 AM',
     status: 'PENDING',
   },
@@ -639,7 +647,7 @@ const INITIAL_WITHDRAWALS: WithdrawalRequest[] = [
     partnerId: 'PTR-502',
     partnerName: 'Deccan Heavy Machinery (Venkatesh Rao)',
     partnerMobile: '9849112233',
-    amountPaise: 1200000, // ₹12,000
+    amountPaise: 1200000, // â‚¹12,000
     payoutMode: 'UPI',
     destination: 'deccan.fleet@okaxis',
     requestedAt: 'Today, 08:30 AM',
@@ -650,9 +658,9 @@ const INITIAL_WITHDRAWALS: WithdrawalRequest[] = [
     partnerId: 'PTR-503',
     partnerName: 'Classic Event Sound (Mirza Baig)',
     partnerMobile: '9900112244',
-    amountPaise: 840000, // ₹8,400
+    amountPaise: 840000, // â‚¹8,400
     payoutMode: 'BANK',
-    destination: 'ICICI Bank A/C •••• 9921',
+    destination: 'ICICI Bank A/C â€¢â€¢â€¢â€¢ 9921',
     requestedAt: '15 Nov 2026',
     status: 'PAID',
     transactionRef: 'UPI/2611158912384',
@@ -905,7 +913,7 @@ const INITIAL_TICKETS: AdminSupportTicket[] = [
     reporterMobile: '9876543210',
     category: 'PAYOUT',
     subject: 'Request for instant withdrawal verification',
-    message: 'Hello Admin team, I initiated a withdrawal for ₹6,500 this morning. Could you please approve it before banking cut-off?',
+    message: 'Hello Admin team, I initiated a withdrawal for â‚¹6,500 this morning. Could you please approve it before banking cut-off?',
     status: 'OPEN',
     createdAt: 'Today, 10:20 AM',
   },
@@ -935,10 +943,10 @@ const INITIAL_TICKETS: AdminSupportTicket[] = [
   },
 ];
 
-/* ────────────────────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    ADMIN AUTHENTICATION GATE
    Displayed when visiting /admin before authenticating as Admin
-   ──────────────────────────────────────────────────────────── */
+   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function AdminAuthGate() {
   const { loginAsDemo } = useAuth();
   const [email, setEmail] = useState('admin@serva.demo');
@@ -1062,7 +1070,7 @@ function AdminAuthGate() {
                   className="w-full py-2.5 rounded-xl bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border border-amber-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                  <span>⚡ 1-Click Sign In as Operations Super Admin</span>
+                  <span>âš¡ 1-Click Sign In as Operations Super Admin</span>
                 </button>
               </div>
             </form>
@@ -1134,7 +1142,7 @@ export function AdminDashboardPage() {
   const [selectedAdminCategory, setSelectedAdminCategory] = useState<string>('ALL');
   const [newCatModalOpen, setNewCatModalOpen] = useState(false);
   const [newCatName, setNewCatName] = useState('');
-  const [newCatIcon, setNewCatIcon] = useState('🏠');
+  const [newCatIcon, setNewCatIcon] = useState('ðŸ ');
   const [newCatIndividualInit, setNewCatIndividualInit] = useState('Standard Service & Inspection, Emergency Repair');
   const [newCatBusinessInit, setNewCatBusinessInit] = useState('Turnkey Contracting Agency, Commercial Fleet Services');
   const [catSearchQuery, setCatSearchQuery] = useState('');
@@ -1162,7 +1170,7 @@ export function AdminDashboardPage() {
     const newCat: PartnerCategoryConfig = {
       id: slug || `cat-${Date.now()}`,
       name: newCatName.trim(),
-      icon: newCatIcon || '📦',
+      icon: newCatIcon || 'ðŸ“¦',
       subCategories: {
         INDIVIDUAL: newCatIndividualInit
           .split(',')
@@ -1345,8 +1353,58 @@ export function AdminDashboardPage() {
 
   // Customer Site Pages & Features Control State (Home, Home Services, Contractors, Events, Agriculture, Moving)
   const [sitePagesConfig, setSitePagesConfig] = useState<SitePageConfig[]>(() => getStoredSitePagesConfig());
-  const [selectedPageControlKey, setSelectedPageControlKey] = useState<'ALL' | SitePageKey>('ALL');
+  const [selectedPageControlKey, setSelectedPageControlKey] = useState<SitePageKey>('home');
+  const [pageSubTab, setPageSubTab] = useState<'text' | 'features' | 'fields'>('text');
   const [pageControlFeedback, setPageControlFeedback] = useState<string | null>(null);
+
+  // Partner Panel Control State
+  const [partnerPanelConfig, setPartnerPanelConfig] = useState<PartnerSectionConfig[]>(() =>
+    getStoredPartnerPanelConfig()
+  );
+  const [selectedPartnerSecKey, setSelectedPartnerSecKey] = useState<PartnerSectionKey>('overview');
+  const [partnerBuilderSubTab, setPartnerBuilderSubTab] = useState<'text' | 'features' | 'fields'>('text');
+  const [partnerControlFeedback, setPartnerControlFeedback] = useState<string | null>(null);
+
+  const handleTogglePartnerSecEnabled = (secKey: PartnerSectionKey) => {
+    const updated = updatePartnerSectionConfig(secKey, (s) => ({ ...s, enabled: !s.enabled }));
+    setPartnerPanelConfig(updated);
+    const target = updated.find((s) => s.key === secKey);
+    setPartnerControlFeedback(
+      `${target?.tabLabel || secKey} is now ${target?.enabled ? 'Visible' : 'Hidden'} in Partner Panel.`
+    );
+    setTimeout(() => setPartnerControlFeedback(null), 3000);
+  };
+
+  const handleUpdatePartnerSecField = (
+    secKey: PartnerSectionKey,
+    field: 'tabLabel' | 'sectionTitle' | 'sectionSubtitle' | 'noticeText',
+    value: string
+  ) => {
+    const updated = updatePartnerSectionConfig(secKey, (s) => ({ ...s, [field]: value }));
+    setPartnerPanelConfig(updated);
+  };
+
+  const handleTogglePartnerFeature = (secKey: PartnerSectionKey, featureKey: string) => {
+    const updated = updatePartnerSectionConfig(secKey, (s) => ({
+      ...s,
+      features: s.features.map((f) => (f.key === featureKey ? { ...f, enabled: !f.enabled } : f)),
+    }));
+    setPartnerPanelConfig(updated);
+    const sec = updated.find((s) => s.key === secKey);
+    const feat = sec?.features.find((f) => f.key === featureKey);
+    setPartnerControlFeedback(
+      `${feat?.label || 'Feature'} is now ${feat?.enabled ? 'ON' : 'OFF'}.`
+    );
+    setTimeout(() => setPartnerControlFeedback(null), 2500);
+  };
+
+  const handleResetPartnerPanel = () => {
+    if (!window.confirm('Reset all Partner Panel sections, labels, and feature switches to defaults?')) return;
+    const defaults = resetPartnerPanelConfigToDefault();
+    setPartnerPanelConfig(defaults);
+    setPartnerControlFeedback('Partner Panel settings reset to defaults.');
+    setTimeout(() => setPartnerControlFeedback(null), 3000);
+  };
 
   const handleTogglePageEnabled = (pageKey: SitePageKey) => {
     const updated = updateSitePageConfig(pageKey, (p) => ({ ...p, enabled: !p.enabled }));
@@ -1481,7 +1539,7 @@ export function AdminDashboardPage() {
   const [newStaffLastName, setNewStaffLastName] = useState('Kumar');
   const [newStaffEmail, setNewStaffEmail] = useState('rajesh@serva.in');
   const [newStaffPhone, setNewStaffPhone] = useState('9985955533');
-  const [newStaffPassword, setNewStaffPassword] = useState('••••••••');
+  const [newStaffPassword, setNewStaffPassword] = useState('â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢');
   const [newStaffDivision, setNewStaffDivision] = useState(STAFF_DIVISIONS[0]);
   const [newStaffRole, setNewStaffRole] = useState(STAFF_ROLES[0]);
   const [newStaffPermissions, setNewStaffPermissions] = useState<string[]>(() => ADMIN_MODULES.map((m) => m.id));
@@ -1522,7 +1580,7 @@ export function AdminDashboardPage() {
       firstName: newStaffFirstName.trim(),
       lastName: newStaffLastName.trim(),
       email: newStaffEmail.trim(),
-      phone: newStaffPhone.trim() || '—',
+      phone: newStaffPhone.trim() || 'â€”',
       division: newStaffDivision,
       role: newStaffRole,
       permissions: newStaffPermissions,
@@ -1856,7 +1914,7 @@ export function AdminDashboardPage() {
 
   /* Helper Functions */
   const formatInr = (paise: number) => {
-    return '₹' + (paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    return 'â‚¹' + (paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 0 });
   };
 
   const handleApproveKyc = (id: string) => {
@@ -1993,23 +2051,321 @@ export function AdminDashboardPage() {
   const openTicketCount = tickets.filter((t) => t.status === 'OPEN').length;
   const pendingAssignmentOrdersCount = ordersList.filter((o) => o.status === 'PENDING_ASSIGNMENT').length;
 
-  const adminNavTabs = [
-    { id: 'dashboard' as const, label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'orders' as const, label: 'Orders & Dispatch', icon: ClipboardList, count: pendingAssignmentOrdersCount },
-    { id: 'kyc' as const, label: 'Partner KYC', icon: FileCheck, count: pendingKycCount },
-    { id: 'categories' as const, label: 'Categories & Sub-Categories', icon: Layers },
-    { id: 'pages' as const, label: 'Pages & Features', icon: FileText },
-    { id: 'banners' as const, label: 'Manage Banners', icon: ImageIcon },
-    { id: 'roles' as const, label: 'Staff & Roles', icon: ShieldCheck },
-    { id: 'commission' as const, label: 'Commission Setup', icon: Percent },
-    { id: 'coupons' as const, label: 'Coupons & Deals', icon: Tag },
-    { id: 'users' as const, label: 'Users', icon: Users },
-    { id: 'partners' as const, label: 'Partners', icon: Building2 },
-    { id: 'withdrawals' as const, label: 'Withdrawals', icon: Wallet, count: pendingPayoutCount },
-    { id: 'support' as const, label: 'Support Tickets', icon: HelpCircle, count: openTicketCount },
-    { id: 'announcements' as const, label: 'Broadcast', icon: Bell },
-    { id: 'reports' as const, label: 'Reports', icon: FileSpreadsheet },
+  const adminNavTabs: {
+    id: AdminTab;
+    label: string;
+    icon: typeof LayoutDashboard;
+    group: 'Operations' | 'Website & Partner Control' | 'Settings & Reports';
+    count?: number;
+  }[] = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, group: 'Operations' },
+    { id: 'orders', label: 'Orders & Dispatch', icon: ClipboardList, group: 'Operations', count: pendingAssignmentOrdersCount },
+    { id: 'kyc', label: 'Partner KYC', icon: FileCheck, group: 'Operations', count: pendingKycCount },
+    { id: 'users', label: 'Users', icon: Users, group: 'Operations' },
+    { id: 'partners', label: 'Partners', icon: Building2, group: 'Operations' },
+    { id: 'withdrawals', label: 'Withdrawals', icon: Wallet, group: 'Operations', count: pendingPayoutCount },
+    { id: 'support', label: 'Support Tickets', icon: HelpCircle, group: 'Operations', count: openTicketCount },
+    { id: 'pages', label: 'Customer Website', icon: FileText, group: 'Website & Partner Control' },
+    { id: 'partner-control', label: 'Partner Panel', icon: UserCheck, group: 'Website & Partner Control' },
+    { id: 'categories', label: 'Categories & Sub-Categories', icon: Layers, group: 'Website & Partner Control' },
+    { id: 'banners', label: 'Manage Banners', icon: ImageIcon, group: 'Website & Partner Control' },
+    { id: 'commission', label: 'Commission Setup', icon: Percent, group: 'Settings & Reports' },
+    { id: 'coupons', label: 'Coupons & Deals', icon: Tag, group: 'Settings & Reports' },
+    { id: 'roles', label: 'Staff & Roles', icon: ShieldCheck, group: 'Settings & Reports' },
+    { id: 'announcements', label: 'Broadcast', icon: Bell, group: 'Settings & Reports' },
+    { id: 'reports', label: 'Reports', icon: FileSpreadsheet, group: 'Settings & Reports' },
   ];
+
+  const renderDropdownFieldManager = (targetCategoryId: string, sectionTitle: string) => {
+    const matchingFields = dropdownFields.filter((f) => {
+      if (f.categoryId === targetCategoryId) return true;
+      const lower = targetCategoryId.toLowerCase();
+      if (f.categoryId === 'home-services' && lower.includes('home-service')) return true;
+      if (f.categoryId === 'contractors' && lower.includes('contractor')) return true;
+      if (f.categoryId === 'agriculture' && lower.includes('agri')) return true;
+      if (f.categoryId === 'events' && lower.includes('event')) return true;
+      if (f.categoryId === 'moving' && lower.includes('mov')) return true;
+      return false;
+    });
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h4 className="text-sm font-bold text-[#0A1F5C]">
+              Dropdowns &amp; Form Fields ({matchingFields.length})
+            </h4>
+            <p className="text-[11px] text-[#5B6B8C]">
+              Edit field names, add/edit/remove options, or add more options directly from any dropdown button.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setAddingFieldForCat(addingFieldForCat === targetCategoryId ? null : targetCategoryId);
+              setNewFieldLabel('');
+              setNewFieldSubCat('');
+              setNewFieldOptionsText('');
+            }}
+            className="px-3 py-1.5 rounded-xl bg-[#EBF2FE] hover:bg-[#DCE7F9] text-[#0B5FD9] text-xs font-bold flex items-center gap-1 self-start sm:self-auto cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add New Dropdown Field</span>
+          </button>
+        </div>
+
+        {addingFieldForCat === targetCategoryId && (
+          <form
+            onSubmit={(e) => handleCreateCustomField(e, targetCategoryId)}
+            className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#0B5FD9]/40 space-y-3"
+          >
+            <p className="text-xs font-bold text-[#0A1F5C]">New Dropdown Field for {sectionTitle}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                value={newFieldLabel}
+                onChange={(e) => setNewFieldLabel(e.target.value)}
+                placeholder="Field Label (e.g. Service Priority)"
+                className="px-3 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-white"
+                required
+              />
+              <input
+                type="text"
+                value={newFieldSubCat}
+                onChange={(e) => setNewFieldSubCat(e.target.value)}
+                placeholder="Sub-Category / Area (e.g. Kitchen Repair)"
+                className="px-3 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-white"
+              />
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={newFieldOptionsText}
+                onChange={(e) => setNewFieldOptionsText(e.target.value)}
+                placeholder="Initial options separated by comma (e.g. Standard, Express, Same-Day)"
+                className="flex-1 px-3 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-white"
+              />
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-[#0B5FD9] text-white text-xs font-bold cursor-pointer"
+                >
+                  Save Field
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAddingFieldForCat(null)}
+                  className="px-3 py-2 rounded-xl border border-[#DCE7F9] bg-white text-xs font-semibold text-[#5B6B8C] cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
+
+        {matchingFields.length === 0 ? (
+          <div className="p-5 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] text-center space-y-1">
+            <p className="text-xs font-bold text-[#0A1F5C]">No custom dropdowns yet on this page.</p>
+            <p className="text-[11px] text-[#5B6B8C]">
+              Click &ldquo;Add New Dropdown Field&rdquo; above to add one anytime.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {matchingFields.map((field) => {
+              const isEditingLabel = editingFieldLabelId === field.id;
+              const previewVal = dropdownPreviewValues[field.id] || field.options[0] || '';
+              return (
+                <div
+                  key={field.id}
+                  className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      {isEditingLabel ? (
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <input
+                            type="text"
+                            value={editingFieldLabelVal}
+                            onChange={(e) => setEditingFieldLabelVal(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleSaveFieldLabel(field.id);
+                              }
+                            }}
+                            className="px-2.5 py-1 text-xs font-bold rounded-lg border border-[#0B5FD9] bg-white"
+                            autoFocus
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleSaveFieldLabel(field.id)}
+                            className="px-2.5 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingFieldLabelId(null)}
+                            className="px-2 py-1 rounded-lg border border-[#DCE7F9] bg-white text-[11px] text-[#5B6B8C] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1.5">
+                          <h5 className="text-xs sm:text-sm font-bold text-[#0A1F5C] truncate">
+                            {field.label}
+                          </h5>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingFieldLabelId(field.id);
+                              setEditingFieldLabelVal(field.label);
+                            }}
+                            className="p-1 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-white cursor-pointer"
+                            title="Edit field label"
+                          >
+                            <Edit3 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      )}
+                      <p className="text-[11px] text-[#5B6B8C]">
+                        Area: {field.subCategoryLabel} &middot; {field.options.length} options
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setDropdownFields(resetDropdownField(field.id))}
+                      className="px-2 py-1 rounded-lg border border-[#DCE7F9] bg-white hover:bg-[#EBF2FE] text-[10px] font-bold text-[#0A1F5C] flex items-center gap-1 shrink-0 cursor-pointer"
+                      title="Reset field options to default"
+                    >
+                      <RefreshCw className="w-2.5 h-2.5 text-[#5B6B8C]" />
+                      <span>Reset</span>
+                    </button>
+                  </div>
+
+                  <div>
+                    <span className="block text-[10px] font-bold uppercase text-[#5B6B8C] mb-1">
+                      Dropdown Button (select &ldquo;+ Add more option...&rdquo; to add directly)
+                    </span>
+                    <EditableDropdown
+                      fieldId={field.id}
+                      value={previewVal}
+                      onChange={(val) =>
+                        setDropdownPreviewValues((prev) => ({ ...prev, [field.id]: val }))
+                      }
+                      className="w-full min-h-[38px] px-3 rounded-xl border border-[#DCE7F9] text-xs bg-white font-semibold text-[#0A1F5C]"
+                    />
+                  </div>
+
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={dropdownOptionDrafts[field.id] || ''}
+                      onChange={(e) =>
+                        setDropdownOptionDrafts((prev) => ({
+                          ...prev,
+                          [field.id]: e.target.value,
+                        }))
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddFieldOption(field.id);
+                        }
+                      }}
+                      placeholder={`Add option to ${field.label}...`}
+                      className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-[#DCE7F9] bg-white focus:outline-none focus:border-[#0B5FD9]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleAddFieldOption(field.id)}
+                      className="px-3 py-1.5 rounded-xl bg-[#0B5FD9] hover:bg-[#094FB6] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
+                    {field.options.map((opt) => {
+                      const optKey = `${field.id}:${opt}`;
+                      const isEditingOpt = editingOptionKey === optKey;
+                      return (
+                        <div
+                          key={opt}
+                          className="px-3 py-1.5 rounded-xl bg-white border border-[#EAF2FF] flex items-center justify-between gap-2 text-xs"
+                        >
+                          {isEditingOpt ? (
+                            <div className="flex items-center gap-1.5 flex-1">
+                              <input
+                                type="text"
+                                value={editingOptionVal}
+                                onChange={(e) => setEditingOptionVal(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    handleSaveDropdownOption(field.id, opt);
+                                  }
+                                }}
+                                className="flex-1 px-2 py-1 text-xs rounded-lg border border-[#0B5FD9]"
+                                autoFocus
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleSaveDropdownOption(field.id, opt)}
+                                className="px-2 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
+                              >
+                                Save
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingOptionKey(null)}
+                                className="px-2 py-1 rounded-lg border border-[#DCE7F9] text-[11px] text-[#5B6B8C] cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              <span className="font-medium text-[#0A1F5C] truncate">{opt}</span>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingOptionKey(optKey);
+                                    setEditingOptionVal(opt);
+                                  }}
+                                  className="p-1 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-[#EBF2FE] cursor-pointer"
+                                  title={`Edit ${opt}`}
+                                >
+                                  <Edit3 className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveDropdownOption(field.id, opt)}
+                                  className="p-1 rounded-lg text-[#5B6B8C] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                  title={`Remove ${opt}`}
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-[#F6F9FD] text-[#0A1F5C] admin-portal pb-16">
@@ -2058,7 +2414,7 @@ export function AdminDashboardPage() {
 
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-6">
         <div className="flex flex-col lg:flex-row items-start gap-6">
-          {/* ── Left Sidebar Navigation (Desktop) ── */}
+          {/* â”€â”€ Left Sidebar Navigation (Desktop) â”€â”€ */}
           <aside className="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-4 z-20">
             <div className="bg-white rounded-2xl p-3 shadow-sm border border-[#DCE7F9] space-y-1">
               <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#5B6B8C] border-b border-[#EAF2FF] mb-1 flex items-center justify-between">
@@ -2067,41 +2423,52 @@ export function AdminDashboardPage() {
                   {adminRole === 'SUPER_ADMIN' ? 'Super Admin' : 'Sub-Admin'}
                 </span>
               </div>
-              {adminNavTabs.map((tab) => {
-                const Icon = tab.icon;
-                const active = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveTab(tab.id);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${active
-                      ? 'bg-[#0B5FD9] text-white shadow-sm font-bold'
-                      : 'text-[#5B6B8C] hover:bg-[#F1F6FF] hover:text-[#0A1F5C]'
-                      }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span className="truncate">{tab.label}</span>
-                    </div>
-                    {typeof tab.count === 'number' && tab.count > 0 && (
-                      <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${active ? 'bg-white text-[#0B5FD9]' : 'bg-[#EF4444] text-white'
+              {(['Operations', 'Website & Partner Control', 'Settings & Reports'] as const).map((groupName) => (
+                <div key={groupName} className="pt-2 first:pt-0 space-y-1">
+                  <p className="px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#8FA0C0]">
+                    {groupName}
+                  </p>
+                  {adminNavTabs
+                    .filter((tab) => tab.group === groupName)
+                    .map((tab) => {
+                      const Icon = tab.icon;
+                      const active = activeTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveTab(tab.id);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                            active
+                              ? 'bg-[#0B5FD9] text-white shadow-sm font-bold'
+                              : 'text-[#5B6B8C] hover:bg-[#F1F6FF] hover:text-[#0A1F5C]'
                           }`}
-                      >
-                        {tab.count}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <Icon className="w-4 h-4 shrink-0" />
+                            <span className="truncate">{tab.label}</span>
+                          </div>
+                          {typeof tab.count === 'number' && tab.count > 0 && (
+                            <span
+                              className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
+                                active ? 'bg-white text-[#0B5FD9]' : 'bg-[#EF4444] text-white'
+                              }`}
+                            >
+                              {tab.count}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                </div>
+              ))}
             </div>
           </aside>
 
-          {/* ── Mobile / Tablet Navigation via Hamburger Accordion (lg:hidden) ── */}
+          {/* â”€â”€ Mobile / Tablet Navigation via Hamburger Accordion (lg:hidden) â”€â”€ */}
           <div className="lg:hidden w-full bg-white rounded-2xl p-3 shadow-sm border border-[#DCE7F9] mb-4">
             <div className="flex items-center justify-between gap-3">
               <button
@@ -2218,7 +2585,7 @@ export function AdminDashboardPage() {
             )}
           </div>
 
-          {/* ── Main Content Area (Right Column) ── */}
+          {/* â”€â”€ Main Content Area (Right Column) â”€â”€ */}
           <main className="flex-1 min-w-0 w-full space-y-6">
 
             {/* ===================== TAB 1: DASHBOARD ===================== */}
@@ -2257,7 +2624,7 @@ export function AdminDashboardPage() {
                   <div className="bg-white rounded-2xl p-5 border border-[#DCE7F9] shadow-sm flex items-center justify-between">
                     <div>
                       <p className="text-xs font-semibold text-[#5B6B8C] uppercase tracking-wider">Total Platform GMV</p>
-                      <p className="text-2xl sm:text-3xl font-extrabold text-[#0A1F5C] mt-1">₹48,24,600</p>
+                      <p className="text-2xl sm:text-3xl font-extrabold text-[#0A1F5C] mt-1">â‚¹48,24,600</p>
                       <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 mt-1">
                         <TrendingUp className="w-3.5 h-3.5" />
                         <span>+18.9% QoQ</span>
@@ -2271,7 +2638,7 @@ export function AdminDashboardPage() {
                   <div className="bg-white rounded-2xl p-5 border border-[#DCE7F9] shadow-sm flex items-center justify-between">
                     <div>
                       <p className="text-xs font-semibold text-[#5B6B8C] uppercase tracking-wider">Admin Commission</p>
-                      <p className="text-2xl sm:text-3xl font-extrabold text-[#0B5FD9] mt-1">₹4,82,460</p>
+                      <p className="text-2xl sm:text-3xl font-extrabold text-[#0B5FD9] mt-1">â‚¹4,82,460</p>
                       <div className="flex items-center gap-1 text-[11px] font-semibold text-blue-600 mt-1">
                         <Percent className="w-3.5 h-3.5" />
                         <span>Avg 10.0% take rate</span>
@@ -3082,11 +3449,11 @@ export function AdminDashboardPage() {
                             </span>
                           </div>
                           <p className="text-xs text-[#5B6B8C] mt-0.5 flex items-center flex-wrap gap-1.5">
-                            <span>Owner: <strong>{partner.ownerName}</strong> &bull; {partner.partnerType === 'SHOP_BUSINESS' ? '🏪 Shop/Business' : '👤 Individual Professional'}</span>
+                            <span>Owner: <strong>{partner.ownerName}</strong> &bull; {partner.partnerType === 'SHOP_BUSINESS' ? 'ðŸª Shop/Business' : 'ðŸ‘¤ Individual Professional'}</span>
                             {(partner.categories.some((c) => c.toLowerCase().includes('agri')) || partner.agriWorkforceType) && (
                               <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 <Sprout className="w-3 h-3 text-emerald-600" />
-                                <span>{partner.agriWorkforceType === 'TEAM' ? `🌾 Farm Team (${partner.teamSize || 5} Workers)` : '🌾 Solo Individual'}</span>
+                                <span>{partner.agriWorkforceType === 'TEAM' ? `ðŸŒ¾ Farm Team (${partner.teamSize || 5} Workers)` : 'ðŸŒ¾ Solo Individual'}</span>
                               </span>
                             )}
                           </p>
@@ -3124,7 +3491,7 @@ export function AdminDashboardPage() {
                                 key={svc}
                                 className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#F1F6FF] text-[#0A1F5C] border border-[#DCE7F9]"
                               >
-                                ✓ {svc}
+                                âœ“ {svc}
                               </span>
                             ))}
                           </div>
@@ -3304,7 +3671,7 @@ export function AdminDashboardPage() {
                                 : 'bg-[#F8FAFD] text-[#0A1F5C] border border-[#DCE7F9] hover:bg-[#EBF2FE]'
                             }`}
                           >
-                            <span>{cat.icon || '📦'}</span>
+                            <span>{cat.icon || 'ðŸ“¦'}</span>
                             <span>{cat.name}</span>
                           </button>
                         ))}
@@ -3355,7 +3722,7 @@ export function AdminDashboardPage() {
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EAF2FF]">
                               <div className="flex items-center gap-3 min-w-0">
                                 <span className="text-3xl p-2 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] shrink-0">
-                                  {cat.icon || '📦'}
+                                  {cat.icon || 'ðŸ“¦'}
                                 </span>
                                 <div className="min-w-0">
                                   {editingCatId === cat.id ? (
@@ -3561,571 +3928,6 @@ export function AdminDashboardPage() {
                               })}
                             </div>
 
-                            {/* Editable Fields & Dropdown Options for this Category & Sub-Categories */}
-                            {(() => {
-                              const catFields = dropdownFields.filter((f) => {
-                                if (f.categoryId === cat.id) return true;
-                                const catLower = cat.name.toLowerCase();
-                                if (f.categoryId === 'home-services' && catLower.includes('home')) return true;
-                                if (f.categoryId === 'contractors' && catLower.includes('contractor')) return true;
-                                if (f.categoryId === 'agriculture' && catLower.includes('agri')) return true;
-                                if (f.categoryId === 'events' && catLower.includes('event')) return true;
-                                if (f.categoryId === 'moving' && catLower.includes('mov')) return true;
-                                return false;
-                              });
-
-                              return (
-                                <div className="pt-4 border-t border-[#EAF2FF] space-y-4">
-                                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                    <div>
-                                      <h4 className="text-sm font-bold text-[#0A1F5C]">
-                                        Editable Fields &amp; Dropdown Options ({catFields.length})
-                                      </h4>
-                                      <p className="text-[11px] text-[#5B6B8C]">
-                                        Edit field labels, add/edit/remove dropdown options, or add more options directly from the dropdown button.
-                                      </p>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setAddingFieldForCat(addingFieldForCat === cat.id ? null : cat.id);
-                                        setNewFieldLabel('');
-                                        setNewFieldSubCat('');
-                                        setNewFieldOptionsText('');
-                                      }}
-                                      className="px-3 py-1.5 rounded-xl bg-[#EBF2FE] hover:bg-[#DCE7F9] text-[#0B5FD9] text-xs font-bold flex items-center gap-1 self-start sm:self-auto cursor-pointer"
-                                    >
-                                      <Plus className="w-3.5 h-3.5" />
-                                      <span>Add New Field / Dropdown</span>
-                                    </button>
-                                  </div>
-
-                                  {addingFieldForCat === cat.id && (
-                                    <form
-                                      onSubmit={(e) => handleCreateCustomField(e, cat.id)}
-                                      className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#0B5FD9]/40 space-y-3"
-                                    >
-                                      <p className="text-xs font-bold text-[#0A1F5C]">
-                                        New Dropdown Field for {cat.name}
-                                      </p>
-                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                        <input
-                                          type="text"
-                                          value={newFieldLabel}
-                                          onChange={(e) => setNewFieldLabel(e.target.value)}
-                                          placeholder="Field Label (e.g. Service Priority)"
-                                          className="px-3 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-white"
-                                          required
-                                        />
-                                        <input
-                                          type="text"
-                                          value={newFieldSubCat}
-                                          onChange={(e) => setNewFieldSubCat(e.target.value)}
-                                          placeholder="Sub-Category (e.g. Kitchen Repair)"
-                                          className="px-3 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-white"
-                                        />
-                                      </div>
-                                      <div className="flex flex-col sm:flex-row gap-2">
-                                        <input
-                                          type="text"
-                                          value={newFieldOptionsText}
-                                          onChange={(e) => setNewFieldOptionsText(e.target.value)}
-                                          placeholder="Initial options separated by comma (e.g. Standard, Express, Same-Day)"
-                                          className="flex-1 px-3 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-white"
-                                        />
-                                        <div className="flex gap-2">
-                                          <button
-                                            type="submit"
-                                            className="px-4 py-2 rounded-xl bg-[#0B5FD9] text-white text-xs font-bold cursor-pointer"
-                                          >
-                                            Save Field
-                                          </button>
-                                          <button
-                                            type="button"
-                                            onClick={() => setAddingFieldForCat(null)}
-                                            className="px-3 py-2 rounded-xl border border-[#DCE7F9] bg-white text-xs font-semibold text-[#5B6B8C] cursor-pointer"
-                                          >
-                                            Cancel
-                                          </button>
-                                        </div>
-                                      </div>
-                                    </form>
-                                  )}
-
-                                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                    {catFields.map((field) => {
-                                      const isEditingLabel = editingFieldLabelId === field.id;
-                                      const previewVal =
-                                        dropdownPreviewValues[field.id] || field.options[0] || '';
-                                      return (
-                                        <div
-                                          key={field.id}
-                                          className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] space-y-3"
-                                        >
-                                          <div className="flex items-start justify-between gap-2">
-                                            <div className="min-w-0 flex-1">
-                                              {isEditingLabel ? (
-                                                <div className="flex items-center gap-1.5 flex-wrap">
-                                                  <input
-                                                    type="text"
-                                                    value={editingFieldLabelVal}
-                                                    onChange={(e) => setEditingFieldLabelVal(e.target.value)}
-                                                    onKeyDown={(e) => {
-                                                      if (e.key === 'Enter') {
-                                                        e.preventDefault();
-                                                        handleSaveFieldLabel(field.id);
-                                                      }
-                                                    }}
-                                                    className="px-2.5 py-1 text-xs font-bold rounded-lg border border-[#0B5FD9] bg-white"
-                                                    autoFocus
-                                                  />
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => handleSaveFieldLabel(field.id)}
-                                                    className="px-2.5 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
-                                                  >
-                                                    Save
-                                                  </button>
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => setEditingFieldLabelId(null)}
-                                                    className="px-2 py-1 rounded-lg border border-[#DCE7F9] bg-white text-[11px] text-[#5B6B8C] cursor-pointer"
-                                                  >
-                                                    Cancel
-                                                  </button>
-                                                </div>
-                                              ) : (
-                                                <div className="flex items-center gap-1.5">
-                                                  <h5 className="text-xs sm:text-sm font-bold text-[#0A1F5C] truncate">
-                                                    {field.label}
-                                                  </h5>
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                      setEditingFieldLabelId(field.id);
-                                                      setEditingFieldLabelVal(field.label);
-                                                    }}
-                                                    className="p-1 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-white cursor-pointer"
-                                                    title="Edit field label"
-                                                  >
-                                                    <Edit3 className="w-3 h-3" />
-                                                  </button>
-                                                </div>
-                                              )}
-                                              <p className="text-[11px] text-[#5B6B8C]">
-                                                Sub-Category: {field.subCategoryLabel} &middot; {field.options.length} options
-                                              </p>
-                                            </div>
-                                            <button
-                                              type="button"
-                                              onClick={() => setDropdownFields(resetDropdownField(field.id))}
-                                              className="px-2 py-1 rounded-lg border border-[#DCE7F9] bg-white hover:bg-[#EBF2FE] text-[10px] font-bold text-[#0A1F5C] flex items-center gap-1 shrink-0 cursor-pointer"
-                                              title="Reset field options to default"
-                                            >
-                                              <RefreshCw className="w-2.5 h-2.5 text-[#5B6B8C]" />
-                                              <span>Reset</span>
-                                            </button>
-                                          </div>
-
-                                          {/* Live Dropdown Preview with "+ Add more option..." inside dropdown */}
-                                          <div>
-                                            <span className="block text-[10px] font-bold uppercase text-[#5B6B8C] mb-1">
-                                              Live Dropdown (try &ldquo;+ Add more option...&rdquo;)
-                                            </span>
-                                            <EditableDropdown
-                                              fieldId={field.id}
-                                              value={previewVal}
-                                              onChange={(val) =>
-                                                setDropdownPreviewValues((prev) => ({ ...prev, [field.id]: val }))
-                                              }
-                                              className="w-full min-h-[38px] px-3 rounded-xl border border-[#DCE7F9] text-xs bg-white font-semibold text-[#0A1F5C]"
-                                            />
-                                          </div>
-
-                                          {/* Quick Add Option Input */}
-                                          <div className="flex gap-2">
-                                            <input
-                                              type="text"
-                                              value={dropdownOptionDrafts[field.id] || ''}
-                                              onChange={(e) =>
-                                                setDropdownOptionDrafts((prev) => ({
-                                                  ...prev,
-                                                  [field.id]: e.target.value,
-                                                }))
-                                              }
-                                              onKeyDown={(e) => {
-                                                if (e.key === 'Enter') {
-                                                  e.preventDefault();
-                                                  handleAddFieldOption(field.id);
-                                                }
-                                              }}
-                                              placeholder={`Add option to ${field.label}...`}
-                                              className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-[#DCE7F9] bg-white focus:outline-none focus:border-[#0B5FD9]"
-                                            />
-                                            <button
-                                              type="button"
-                                              onClick={() => handleAddFieldOption(field.id)}
-                                              className="px-3 py-1.5 rounded-xl bg-[#0B5FD9] hover:bg-[#094FB6] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
-                                            >
-                                              <Plus className="w-3.5 h-3.5" />
-                                              <span>Add</span>
-                                            </button>
-                                          </div>
-
-                                          {/* Editable Options List */}
-                                          <div className="space-y-1 max-h-44 overflow-y-auto pr-1">
-                                            {field.options.map((opt) => {
-                                              const optKey = `${field.id}:${opt}`;
-                                              const isEditingOpt = editingOptionKey === optKey;
-                                              return (
-                                                <div
-                                                  key={opt}
-                                                  className="px-3 py-2 rounded-xl bg-white border border-[#EAF2FF] flex items-center justify-between gap-2 text-xs"
-                                                >
-                                                  {isEditingOpt ? (
-                                                    <div className="flex items-center gap-1.5 flex-1">
-                                                      <input
-                                                        type="text"
-                                                        value={editingOptionVal}
-                                                        onChange={(e) => setEditingOptionVal(e.target.value)}
-                                                        onKeyDown={(e) => {
-                                                          if (e.key === 'Enter') {
-                                                            e.preventDefault();
-                                                            handleSaveDropdownOption(field.id, opt);
-                                                          }
-                                                        }}
-                                                        className="flex-1 px-2 py-1 text-xs rounded-lg border border-[#0B5FD9]"
-                                                        autoFocus
-                                                      />
-                                                      <button
-                                                        type="button"
-                                                        onClick={() => handleSaveDropdownOption(field.id, opt)}
-                                                        className="px-2 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
-                                                      >
-                                                        Save
-                                                      </button>
-                                                      <button
-                                                        type="button"
-                                                        onClick={() => setEditingOptionKey(null)}
-                                                        className="px-2 py-1 rounded-lg border border-[#DCE7F9] text-[11px] text-[#5B6B8C] cursor-pointer"
-                                                      >
-                                                        Cancel
-                                                      </button>
-                                                    </div>
-                                                  ) : (
-                                                    <>
-                                                      <span className="font-medium text-[#0A1F5C] truncate">{opt}</span>
-                                                      <div className="flex items-center gap-1 shrink-0">
-                                                        <button
-                                                          type="button"
-                                                          onClick={() => {
-                                                            setEditingOptionKey(optKey);
-                                                            setEditingOptionVal(opt);
-                                                          }}
-                                                          className="p-1 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-[#EBF2FE] cursor-pointer"
-                                                          title={`Edit ${opt}`}
-                                                        >
-                                                          <Edit3 className="w-3 h-3" />
-                                                        </button>
-                                                        <button
-                                                          type="button"
-                                                          onClick={() => handleRemoveDropdownOption(field.id, opt)}
-                                                          className="p-1 rounded-lg text-[#5B6B8C] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
-                                                          title={`Remove ${opt}`}
-                                                        >
-                                                          <Trash2 className="w-3 h-3" />
-                                                        </button>
-                                                      </div>
-                                                    </>
-                                                  )}
-                                                </div>
-                                              );
-                                            })}
-                                          </div>
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-                              );
-                            })()}
-
-                            {/* Dedicated Skilled Construction Workers Options inside Contractors Section */}
-                            {isContractorsCat && (
-                              <div className="pt-4 border-t border-[#EAF2FF] space-y-4">
-                                <div className="flex items-center gap-2">
-                                  <Hammer className="w-4 h-4 text-[#0B5FD9]" />
-                                  <div>
-                                    <h4 className="text-sm font-bold text-[#0A1F5C]">
-                                      Skilled Construction Workers Page Options
-                                    </h4>
-                                    <p className="text-[11px] text-[#5B6B8C]">
-                                      Manage options shown on the customer booking page (/contractors/workers).
-                                    </p>
-                                  </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                                  {/* 1. What type of workers are needed? */}
-                                  <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] space-y-3">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <div>
-                                        <h5 className="text-sm font-bold text-[#0A1F5C]">
-                                          What type of workers are needed?
-                                        </h5>
-                                        <p className="text-[11px] text-[#5B6B8C]">
-                                          {contractorWorkerTrades.length} worker types
-                                        </p>
-                                      </div>
-                                      <button
-                                        type="button"
-                                        onClick={handleResetWorkerTrades}
-                                        className="px-2.5 py-1 rounded-lg border border-[#DCE7F9] bg-white hover:bg-[#EBF2FE] text-[#0A1F5C] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-                                      >
-                                        <RefreshCw className="w-3 h-3 text-[#5B6B8C]" />
-                                        <span>Reset</span>
-                                      </button>
-                                    </div>
-
-                                    <form onSubmit={handleAddWorkerTrade} className="space-y-2 bg-white p-3 rounded-xl border border-[#EAF2FF]">
-                                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                        <input
-                                          type="text"
-                                          value={newWorkerTradeName}
-                                          onChange={(e) => setNewWorkerTradeName(e.target.value)}
-                                          placeholder="Worker type (e.g. Tile Mason)"
-                                          className="sm:col-span-2 min-h-[36px] px-3 rounded-lg border border-[#DCE7F9] text-xs"
-                                          required
-                                        />
-                                        <input
-                                          type="number"
-                                          min={100}
-                                          step={50}
-                                          value={newWorkerTradeRate}
-                                          onChange={(e) => setNewWorkerTradeRate(e.target.value)}
-                                          placeholder="₹ / day"
-                                          aria-label="Daily rate in rupees"
-                                          className="min-h-[36px] px-3 rounded-lg border border-[#DCE7F9] text-xs font-mono-num"
-                                        />
-                                      </div>
-                                      <div className="flex gap-2">
-                                        <input
-                                          type="text"
-                                          value={newWorkerTradeSpecialty}
-                                          onChange={(e) => setNewWorkerTradeSpecialty(e.target.value)}
-                                          placeholder="Work description (e.g. Floor & wall tiling)"
-                                          className="flex-1 min-h-[36px] px-3 rounded-lg border border-[#DCE7F9] text-xs"
-                                        />
-                                        <button
-                                          type="submit"
-                                          className="px-3.5 py-1.5 rounded-lg bg-[#0B5FD9] hover:bg-[#094FB6] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
-                                        >
-                                          <Plus className="w-3.5 h-3.5" />
-                                          <span>Add</span>
-                                        </button>
-                                      </div>
-                                    </form>
-
-                                    <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                                      {contractorWorkerTrades.map((trade) => {
-                                        const isEditing = editingWorkerId === trade.id;
-                                        return (
-                                          <div
-                                            key={trade.id}
-                                            className="p-3 rounded-xl bg-white border border-[#EAF2FF]"
-                                          >
-                                            {isEditing ? (
-                                              <div className="space-y-2">
-                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                                  <input
-                                                    type="text"
-                                                    value={editingWorkerName}
-                                                    onChange={(e) => setEditingWorkerName(e.target.value)}
-                                                    className="sm:col-span-2 px-2.5 py-1.5 text-xs rounded-lg border border-[#0B5FD9]"
-                                                  />
-                                                  <input
-                                                    type="number"
-                                                    min={100}
-                                                    step={50}
-                                                    value={editingWorkerRate}
-                                                    onChange={(e) => setEditingWorkerRate(e.target.value)}
-                                                    className="px-2.5 py-1.5 text-xs rounded-lg border border-[#0B5FD9] font-mono-num"
-                                                  />
-                                                </div>
-                                                <input
-                                                  type="text"
-                                                  value={editingWorkerSpecialty}
-                                                  onChange={(e) => setEditingWorkerSpecialty(e.target.value)}
-                                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#DCE7F9]"
-                                                />
-                                                <div className="flex justify-end gap-1.5">
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => setEditingWorkerId(null)}
-                                                    className="px-2.5 py-1 rounded-lg border border-[#DCE7F9] text-[11px] font-semibold text-[#5B6B8C] cursor-pointer"
-                                                  >
-                                                    Cancel
-                                                  </button>
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => handleSaveWorkerTrade(trade.id)}
-                                                    className="px-3 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
-                                                  >
-                                                    Save
-                                                  </button>
-                                                </div>
-                                              </div>
-                                            ) : (
-                                              <div className="flex items-start justify-between gap-3">
-                                                <div className="min-w-0">
-                                                  <p className="text-xs font-bold text-[#0A1F5C] truncate">{trade.name}</p>
-                                                  <p className="text-[11px] text-[#5B6B8C] line-clamp-1">{trade.specialty}</p>
-                                                  <p className="text-[11px] font-mono-num font-bold text-[#0B5FD9] mt-0.5">
-                                                    ₹{Math.round(trade.dailyRatePaise / 100)} / worker / day
-                                                  </p>
-                                                </div>
-                                                <div className="flex items-center gap-1 shrink-0">
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                      setEditingWorkerId(trade.id);
-                                                      setEditingWorkerName(trade.name);
-                                                      setEditingWorkerRate(String(Math.round(trade.dailyRatePaise / 100)));
-                                                      setEditingWorkerSpecialty(trade.specialty);
-                                                    }}
-                                                    className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-[#EBF2FE] cursor-pointer"
-                                                    title={`Edit ${trade.name}`}
-                                                  >
-                                                    <Edit3 className="w-3.5 h-3.5" />
-                                                  </button>
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => handleRemoveWorkerTrade(trade.id, trade.name)}
-                                                    className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
-                                                    title={`Remove ${trade.name}`}
-                                                  >
-                                                    <Trash2 className="w-3.5 h-3.5" />
-                                                  </button>
-                                                </div>
-                                              </div>
-                                            )}
-                                          </div>
-                                        );
-                                      })}
-                                    </div>
-                                  </div>
-
-                                  {/* 2. What type of work is needed? */}
-                                  <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] space-y-3">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <div>
-                                        <h5 className="text-sm font-bold text-[#0A1F5C]">
-                                          What type of work is needed?
-                                        </h5>
-                                        <p className="text-[11px] text-[#5B6B8C]">
-                                          {contractorWorkTypes.length} work types
-                                        </p>
-                                      </div>
-                                      <button
-                                        type="button"
-                                        onClick={handleResetWorkTypes}
-                                        className="px-2.5 py-1 rounded-lg border border-[#DCE7F9] bg-white hover:bg-[#EBF2FE] text-[#0A1F5C] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-                                      >
-                                        <RefreshCw className="w-3 h-3 text-[#5B6B8C]" />
-                                        <span>Reset</span>
-                                      </button>
-                                    </div>
-
-                                    <form onSubmit={handleAddWorkType} className="flex gap-2 bg-white p-3 rounded-xl border border-[#EAF2FF]">
-                                      <input
-                                        type="text"
-                                        value={newWorkTypeName}
-                                        onChange={(e) => setNewWorkTypeName(e.target.value)}
-                                        placeholder="Work type (e.g. Terrace Waterproofing)"
-                                        className="flex-1 min-h-[36px] px-3 rounded-lg border border-[#DCE7F9] text-xs"
-                                        required
-                                      />
-                                      <button
-                                        type="submit"
-                                        className="px-3.5 py-1.5 rounded-lg bg-[#0B5FD9] hover:bg-[#094FB6] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
-                                      >
-                                        <Plus className="w-3.5 h-3.5" />
-                                        <span>Add</span>
-                                      </button>
-                                    </form>
-
-                                    <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
-                                      {contractorWorkTypes.map((wt) => {
-                                        const isEditing = editingWorkTypeOld === wt;
-                                        return (
-                                          <div
-                                            key={wt}
-                                            className="px-3.5 py-2.5 rounded-xl bg-white border border-[#EAF2FF] flex items-center justify-between gap-2"
-                                          >
-                                            {isEditing ? (
-                                              <div className="flex items-center gap-1.5 flex-1">
-                                                <input
-                                                  type="text"
-                                                  value={editingWorkTypeValue}
-                                                  onChange={(e) => setEditingWorkTypeValue(e.target.value)}
-                                                  onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') {
-                                                      e.preventDefault();
-                                                      handleSaveWorkType(wt);
-                                                    }
-                                                  }}
-                                                  className="flex-1 px-2.5 py-1 text-xs rounded-lg border border-[#0B5FD9]"
-                                                  autoFocus
-                                                />
-                                                <button
-                                                  type="button"
-                                                  onClick={() => handleSaveWorkType(wt)}
-                                                  className="px-2.5 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
-                                                >
-                                                  Save
-                                                </button>
-                                                <button
-                                                  type="button"
-                                                  onClick={() => setEditingWorkTypeOld(null)}
-                                                  className="px-2 py-1 rounded-lg border border-[#DCE7F9] text-[11px] text-[#5B6B8C] cursor-pointer"
-                                                >
-                                                  Cancel
-                                                </button>
-                                              </div>
-                                            ) : (
-                                              <>
-                                                <span className="text-xs font-bold text-[#0A1F5C]">{wt}</span>
-                                                <div className="flex items-center gap-1 shrink-0">
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                      setEditingWorkTypeOld(wt);
-                                                      setEditingWorkTypeValue(wt);
-                                                    }}
-                                                    className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-[#EBF2FE] cursor-pointer"
-                                                    title={`Edit ${wt}`}
-                                                  >
-                                                    <Edit3 className="w-3.5 h-3.5" />
-                                                  </button>
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => handleRemoveWorkType(wt)}
-                                                    className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
-                                                    title={`Remove ${wt}`}
-                                                  >
-                                                    <Trash2 className="w-3.5 h-3.5" />
-                                                  </button>
-                                                </div>
-                                              </>
-                                            )}
-                                          </div>
-                                        );
-                                      })}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
                           </section>
                         );
                       })}
@@ -4135,24 +3937,23 @@ export function AdminDashboardPage() {
               );
             })()}
 
-            {/* ===================== TAB: PAGES & FEATURES CONTROL ===================== */}
+            {/* ===================== TAB: CUSTOMER WEBSITE (PAGES, FEATURES & DROPDOWNS) ===================== */}
             {activeTab === 'pages' && (() => {
-              const visiblePages =
-                selectedPageControlKey === 'ALL'
-                  ? sitePagesConfig
-                  : sitePagesConfig.filter((p) => p.key === selectedPageControlKey);
+              const page =
+                sitePagesConfig.find((p) => p.key === selectedPageControlKey) || sitePagesConfig[0];
+              const activeFeaturesCount = page.features.filter((f) => f.enabled).length;
 
               return (
                 <div className="space-y-6">
-                  {/* Header + Filter Pills */}
+                  {/* Header + Page Picker */}
                   <div className="bg-white rounded-3xl p-6 border border-[#DCE7F9] shadow-sm space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div>
                         <h2 className="text-xl sm:text-2xl font-black text-[#0A1F5C] tracking-tight">
-                          Customer Pages &amp; Features Control
+                          Customer Website Builder
                         </h2>
                         <p className="text-xs sm:text-sm text-[#5B6B8C] mt-1">
-                          Edit headings, menu names, notices, and turn features ON/OFF for Home, Home Services, Contractors, Events, Agriculture &amp; Moving.
+                          Select any page below to edit its text, turn features ON/OFF, or manage its dropdowns and form fields.
                         </p>
                       </div>
                       <button
@@ -4181,26 +3982,16 @@ export function AdminDashboardPage() {
                       </div>
                     )}
 
+                    {/* Clean 1-Page-at-a-time Selector */}
                     <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EAF2FF]">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedPageControlKey('ALL')}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
-                          selectedPageControlKey === 'ALL'
-                            ? 'bg-[#0B5FD9] text-white'
-                            : 'bg-[#F8FAFD] text-[#0A1F5C] border border-[#DCE7F9] hover:bg-[#EBF2FE]'
-                        }`}
-                      >
-                        All Pages ({sitePagesConfig.length})
-                      </button>
                       {sitePagesConfig.map((p) => (
                         <button
                           key={p.key}
                           type="button"
                           onClick={() => setSelectedPageControlKey(p.key)}
                           className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors flex items-center gap-1.5 ${
-                            selectedPageControlKey === p.key
-                              ? 'bg-[#0B5FD9] text-white'
+                            page.key === p.key
+                              ? 'bg-[#0B5FD9] text-white shadow-sm'
                               : 'bg-[#F8FAFD] text-[#0A1F5C] border border-[#DCE7F9] hover:bg-[#EBF2FE]'
                           }`}
                         >
@@ -4211,155 +4002,660 @@ export function AdminDashboardPage() {
                     </div>
                   </div>
 
-                  {/* Separate Editable Section Card for Each Page */}
-                  <div className="space-y-6">
-                    {visiblePages.map((page) => {
-                      const activeFeaturesCount = page.features.filter((f) => f.enabled).length;
-                      return (
-                        <section
-                          key={page.key}
-                          className="bg-white rounded-3xl p-6 border border-[#DCE7F9] shadow-sm space-y-5"
+                  {/* Single Focused Page Editor Card */}
+                  <section className="bg-white rounded-3xl p-6 border border-[#DCE7F9] shadow-sm space-y-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EAF2FF]">
+                      <div className="flex items-center gap-3">
+                        <span className="text-3xl p-2 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9]">
+                          {page.icon}
+                        </span>
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="text-lg font-black text-[#0A1F5C]">{page.navLabel}</h3>
+                            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#F1F6FF] text-[#0B5FD9] font-semibold">
+                              {page.route}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[#5B6B8C] mt-0.5">
+                            {activeFeaturesCount} of {page.features.length} features enabled
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePageEnabled(page.key)}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer border ${
+                            page.enabled
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-gray-100 text-gray-600 border-gray-200'
+                          }`}
                         >
-                          {/* Page Section Header */}
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EAF2FF]">
-                            <div className="flex items-center gap-3">
-                              <span className="text-3xl p-2 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9]">
-                                {page.icon}
-                              </span>
+                          <Power className="w-3.5 h-3.5" />
+                          <span>{page.enabled ? 'Visible in Menu' : 'Hidden from Menu'}</span>
+                        </button>
+                        <Link
+                          to={page.route}
+                          className="px-3.5 py-2 rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] hover:bg-[#EBF2FE] text-[#0B5FD9] text-xs font-bold flex items-center gap-1"
+                        >
+                          <span>Open Page</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+
+                    {/* 3 Simple Sub-Tabs inside the Selected Page */}
+                    <div className="flex flex-wrap gap-2">
+                      {(
+                        [
+                          { id: 'text' as const, label: '1. Page Text & Menu' },
+                          { id: 'features' as const, label: `2. Features (${activeFeaturesCount}/${page.features.length})` },
+                          { id: 'fields' as const, label: '3. Dropdowns & Fields' },
+                        ] as const
+                      ).map((st) => (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() => setPageSubTab(st.id)}
+                          className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                            pageSubTab === st.id
+                              ? 'bg-[#0A1F5C] text-white'
+                              : 'bg-[#F8FAFD] text-[#5B6B8C] border border-[#DCE7F9] hover:text-[#0A1F5C]'
+                          }`}
+                        >
+                          {st.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Sub-Tab 1: Page Text & Menu */}
+                    {pageSubTab === 'text' && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div>
+                          <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                            Sidebar Menu Name
+                          </label>
+                          <input
+                            type="text"
+                            value={page.navLabel}
+                            onChange={(e) => handleUpdatePageField(page.key, 'navLabel', e.target.value)}
+                            className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                            Main Button Text
+                          </label>
+                          <input
+                            type="text"
+                            value={page.ctaLabel}
+                            onChange={(e) => handleUpdatePageField(page.key, 'ctaLabel', e.target.value)}
+                            className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                            Page Heading
+                          </label>
+                          <input
+                            type="text"
+                            value={page.pageTitle}
+                            onChange={(e) => handleUpdatePageField(page.key, 'pageTitle', e.target.value)}
+                            className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                            Page Subtitle / Description
+                          </label>
+                          <input
+                            type="text"
+                            value={page.pageSubtitle}
+                            onChange={(e) => handleUpdatePageField(page.key, 'pageSubtitle', e.target.value)}
+                            className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                          />
+                        </div>
+                        <div className="md:col-span-2">
+                          <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                            Top Notice / Announcement Banner (optional â€” leave blank for none)
+                          </label>
+                          <input
+                            type="text"
+                            value={page.noticeText}
+                            onChange={(e) => handleUpdatePageField(page.key, 'noticeText', e.target.value)}
+                            placeholder="e.g. Same-day bookings open until 8:00 PM today!"
+                            className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Sub-Tab 2: Working Features ON/OFF */}
+                    {pageSubTab === 'features' && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                        {page.features.map((feat) => (
+                          <div
+                            key={feat.key}
+                            className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition-colors ${
+                              feat.enabled
+                                ? 'bg-[#F8FAFD] border-[#DCE7F9]'
+                                : 'bg-gray-50 border-gray-200 opacity-75'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-[#0A1F5C]">{feat.label}</p>
+                              <p className="text-[11px] text-[#5B6B8C] mt-0.5">{feat.description}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePageFeature(page.key, feat.key)}
+                              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer transition-colors ${
+                                feat.enabled
+                                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                              }`}
+                            >
+                              {feat.enabled ? 'ON' : 'OFF'}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Sub-Tab 3: Dropdowns & Form Fields */}
+                    {pageSubTab === 'fields' && (
+                      <div className="space-y-6 pt-2">
+                        {renderDropdownFieldManager(page.key, page.navLabel)}
+
+                        {page.key === 'contractors' && (
+                          <div className="pt-5 border-t border-[#EAF2FF] space-y-4">
+                            <div className="flex items-center gap-2">
+                              <Hammer className="w-4 h-4 text-[#0B5FD9]" />
                               <div>
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <h3 className="text-lg font-black text-[#0A1F5C]">{page.navLabel}</h3>
-                                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#F1F6FF] text-[#0B5FD9] font-semibold">
-                                    {page.route}
-                                  </span>
-                                </div>
-                                <p className="text-xs text-[#5B6B8C] mt-0.5">
-                                  {activeFeaturesCount} of {page.features.length} features enabled
+                                <h4 className="text-sm font-bold text-[#0A1F5C]">
+                                  Skilled Construction Workers Page (/contractors/workers)
+                                </h4>
+                                <p className="text-[11px] text-[#5B6B8C]">
+                                  Edit options for &ldquo;What type of workers are needed?&rdquo; and &ldquo;What type of work is needed?&rdquo;.
                                 </p>
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-2.5 flex-wrap">
-                              <button
-                                type="button"
-                                onClick={() => handleTogglePageEnabled(page.key)}
-                                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer border ${
-                                  page.enabled
-                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                    : 'bg-gray-100 text-gray-600 border-gray-200'
-                                }`}
-                              >
-                                <Power className="w-3.5 h-3.5" />
-                                <span>{page.enabled ? 'Visible in Menu' : 'Hidden from Menu'}</span>
-                              </button>
-                              <Link
-                                to={page.route}
-                                className="px-3.5 py-2 rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] hover:bg-[#EBF2FE] text-[#0B5FD9] text-xs font-bold flex items-center gap-1"
-                              >
-                                <span>Open Page</span>
-                                <ArrowUpRight className="w-3.5 h-3.5" />
-                              </Link>
-                            </div>
-                          </div>
-
-                          {/* Editable Text & Content Fields */}
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                              <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
-                                Sidebar Menu Name
-                              </label>
-                              <input
-                                type="text"
-                                value={page.navLabel}
-                                onChange={(e) => handleUpdatePageField(page.key, 'navLabel', e.target.value)}
-                                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
-                                Main Button Text
-                              </label>
-                              <input
-                                type="text"
-                                value={page.ctaLabel}
-                                onChange={(e) => handleUpdatePageField(page.key, 'ctaLabel', e.target.value)}
-                                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
-                                Page Heading
-                              </label>
-                              <input
-                                type="text"
-                                value={page.pageTitle}
-                                onChange={(e) => handleUpdatePageField(page.key, 'pageTitle', e.target.value)}
-                                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
-                                Page Subtitle / Description
-                              </label>
-                              <input
-                                type="text"
-                                value={page.pageSubtitle}
-                                onChange={(e) => handleUpdatePageField(page.key, 'pageSubtitle', e.target.value)}
-                                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
-                              />
-                            </div>
-                            <div className="md:col-span-2">
-                              <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
-                                Top Notice / Announcement Banner (optional — leave blank for none)
-                              </label>
-                              <input
-                                type="text"
-                                value={page.noticeText}
-                                onChange={(e) => handleUpdatePageField(page.key, 'noticeText', e.target.value)}
-                                placeholder="e.g. Same-day bookings open until 8:00 PM today!"
-                                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
-                              />
-                            </div>
-                          </div>
-
-                          {/* Page Features & Functionalities ON/OFF Toggles */}
-                          <div className="space-y-2.5 pt-2 border-t border-[#EAF2FF]">
-                            <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6B8C]">
-                              Working Features &amp; Functionalities
-                            </h4>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                              {page.features.map((feat) => (
-                                <div
-                                  key={feat.key}
-                                  className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition-colors ${
-                                    feat.enabled
-                                      ? 'bg-[#F8FAFD] border-[#DCE7F9]'
-                                      : 'bg-gray-50 border-gray-200 opacity-75'
-                                  }`}
-                                >
-                                  <div className="min-w-0">
-                                    <p className="text-xs font-bold text-[#0A1F5C]">{feat.label}</p>
-                                    <p className="text-[11px] text-[#5B6B8C] mt-0.5">{feat.description}</p>
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                              {/* What type of workers are needed? */}
+                              <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] space-y-3">
+                                <div className="flex items-center justify-between gap-2">
+                                  <div>
+                                    <h5 className="text-sm font-bold text-[#0A1F5C]">
+                                      What type of workers are needed?
+                                    </h5>
+                                    <p className="text-[11px] text-[#5B6B8C]">
+                                      {contractorWorkerTrades.length} worker types
+                                    </p>
                                   </div>
                                   <button
                                     type="button"
-                                    onClick={() => handleTogglePageFeature(page.key, feat.key)}
-                                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer transition-colors ${
-                                      feat.enabled
-                                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                                    }`}
+                                    onClick={handleResetWorkerTrades}
+                                    className="px-2.5 py-1 rounded-lg border border-[#DCE7F9] bg-white hover:bg-[#EBF2FE] text-[#0A1F5C] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                                   >
-                                    {feat.enabled ? 'ON' : 'OFF'}
+                                    <RefreshCw className="w-3 h-3 text-[#5B6B8C]" />
+                                    <span>Reset</span>
                                   </button>
                                 </div>
-                              ))}
+
+                                <form onSubmit={handleAddWorkerTrade} className="space-y-2 bg-white p-3 rounded-xl border border-[#EAF2FF]">
+                                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <input
+                                      type="text"
+                                      value={newWorkerTradeName}
+                                      onChange={(e) => setNewWorkerTradeName(e.target.value)}
+                                      placeholder="Worker type (e.g. Tile Mason)"
+                                      className="sm:col-span-2 min-h-[36px] px-3 rounded-lg border border-[#DCE7F9] text-xs"
+                                      required
+                                    />
+                                    <input
+                                      type="number"
+                                      min={100}
+                                      step={50}
+                                      value={newWorkerTradeRate}
+                                      onChange={(e) => setNewWorkerTradeRate(e.target.value)}
+                                      placeholder="â‚¹ / day"
+                                      aria-label="Daily rate in rupees"
+                                      className="min-h-[36px] px-3 rounded-lg border border-[#DCE7F9] text-xs font-mono-num"
+                                    />
+                                  </div>
+                                  <div className="flex gap-2">
+                                    <input
+                                      type="text"
+                                      value={newWorkerTradeSpecialty}
+                                      onChange={(e) => setNewWorkerTradeSpecialty(e.target.value)}
+                                      placeholder="Work description (e.g. Floor & wall tiling)"
+                                      className="flex-1 min-h-[36px] px-3 rounded-lg border border-[#DCE7F9] text-xs"
+                                    />
+                                    <button
+                                      type="submit"
+                                      className="px-3.5 py-1.5 rounded-lg bg-[#0B5FD9] hover:bg-[#094FB6] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                                    >
+                                      <Plus className="w-3.5 h-3.5" />
+                                      <span>Add</span>
+                                    </button>
+                                  </div>
+                                </form>
+
+                                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                                  {contractorWorkerTrades.map((trade) => {
+                                    const isEditing = editingWorkerId === trade.id;
+                                    return (
+                                      <div key={trade.id} className="p-3 rounded-xl bg-white border border-[#EAF2FF]">
+                                        {isEditing ? (
+                                          <div className="space-y-2">
+                                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                              <input
+                                                type="text"
+                                                value={editingWorkerName}
+                                                onChange={(e) => setEditingWorkerName(e.target.value)}
+                                                className="sm:col-span-2 px-2.5 py-1.5 text-xs rounded-lg border border-[#0B5FD9]"
+                                              />
+                                              <input
+                                                type="number"
+                                                min={100}
+                                                step={50}
+                                                value={editingWorkerRate}
+                                                onChange={(e) => setEditingWorkerRate(e.target.value)}
+                                                className="px-2.5 py-1.5 text-xs rounded-lg border border-[#0B5FD9] font-mono-num"
+                                              />
+                                            </div>
+                                            <input
+                                              type="text"
+                                              value={editingWorkerSpecialty}
+                                              onChange={(e) => setEditingWorkerSpecialty(e.target.value)}
+                                              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#DCE7F9]"
+                                            />
+                                            <div className="flex justify-end gap-1.5">
+                                              <button
+                                                type="button"
+                                                onClick={() => setEditingWorkerId(null)}
+                                                className="px-2.5 py-1 rounded-lg border border-[#DCE7F9] text-[11px] font-semibold text-[#5B6B8C] cursor-pointer"
+                                              >
+                                                Cancel
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => handleSaveWorkerTrade(trade.id)}
+                                                className="px-3 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
+                                              >
+                                                Save
+                                              </button>
+                                            </div>
+                                          </div>
+                                        ) : (
+                                          <div className="flex items-start justify-between gap-3">
+                                            <div className="min-w-0">
+                                              <p className="text-xs font-bold text-[#0A1F5C] truncate">{trade.name}</p>
+                                              <p className="text-[11px] text-[#5B6B8C] line-clamp-1">{trade.specialty}</p>
+                                              <p className="text-[11px] font-mono-num font-bold text-[#0B5FD9] mt-0.5">
+                                                â‚¹{Math.round(trade.dailyRatePaise / 100)} / worker / day
+                                              </p>
+                                            </div>
+                                            <div className="flex items-center gap-1 shrink-0">
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  setEditingWorkerId(trade.id);
+                                                  setEditingWorkerName(trade.name);
+                                                  setEditingWorkerRate(String(Math.round(trade.dailyRatePaise / 100)));
+                                                  setEditingWorkerSpecialty(trade.specialty);
+                                                }}
+                                                className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-[#EBF2FE] cursor-pointer"
+                                              >
+                                                <Edit3 className="w-3.5 h-3.5" />
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => handleRemoveWorkerTrade(trade.id, trade.name)}
+                                                className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                              >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                              </button>
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+
+                              {/* What type of work is needed? */}
+                              <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] space-y-3">
+                                <div className="flex items-center justify-between gap-2">
+                                  <div>
+                                    <h5 className="text-sm font-bold text-[#0A1F5C]">
+                                      What type of work is needed?
+                                    </h5>
+                                    <p className="text-[11px] text-[#5B6B8C]">
+                                      {contractorWorkTypes.length} work types
+                                    </p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={handleResetWorkTypes}
+                                    className="px-2.5 py-1 rounded-lg border border-[#DCE7F9] bg-white hover:bg-[#EBF2FE] text-[#0A1F5C] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                                  >
+                                    <RefreshCw className="w-3 h-3 text-[#5B6B8C]" />
+                                    <span>Reset</span>
+                                  </button>
+                                </div>
+
+                                <form onSubmit={handleAddWorkType} className="flex gap-2 bg-white p-3 rounded-xl border border-[#EAF2FF]">
+                                  <input
+                                    type="text"
+                                    value={newWorkTypeName}
+                                    onChange={(e) => setNewWorkTypeName(e.target.value)}
+                                    placeholder="Work type (e.g. Terrace Waterproofing)"
+                                    className="flex-1 min-h-[36px] px-3 rounded-lg border border-[#DCE7F9] text-xs"
+                                    required
+                                  />
+                                  <button
+                                    type="submit"
+                                    className="px-3.5 py-1.5 rounded-lg bg-[#0B5FD9] hover:bg-[#094FB6] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                                  >
+                                    <Plus className="w-3.5 h-3.5" />
+                                    <span>Add</span>
+                                  </button>
+                                </form>
+
+                                <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                                  {contractorWorkTypes.map((wt) => {
+                                    const isEditing = editingWorkTypeOld === wt;
+                                    return (
+                                      <div
+                                        key={wt}
+                                        className="px-3.5 py-2.5 rounded-xl bg-white border border-[#EAF2FF] flex items-center justify-between gap-2"
+                                      >
+                                        {isEditing ? (
+                                          <div className="flex items-center gap-1.5 flex-1">
+                                            <input
+                                              type="text"
+                                              value={editingWorkTypeValue}
+                                              onChange={(e) => setEditingWorkTypeValue(e.target.value)}
+                                              onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                  e.preventDefault();
+                                                  handleSaveWorkType(wt);
+                                                }
+                                              }}
+                                              className="flex-1 px-2.5 py-1 text-xs rounded-lg border border-[#0B5FD9]"
+                                              autoFocus
+                                            />
+                                            <button
+                                              type="button"
+                                              onClick={() => handleSaveWorkType(wt)}
+                                              className="px-2.5 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
+                                            >
+                                              Save
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => setEditingWorkTypeOld(null)}
+                                              className="px-2 py-1 rounded-lg border border-[#DCE7F9] text-[11px] text-[#5B6B8C] cursor-pointer"
+                                            >
+                                              Cancel
+                                            </button>
+                                          </div>
+                                        ) : (
+                                          <>
+                                            <span className="text-xs font-bold text-[#0A1F5C]">{wt}</span>
+                                            <div className="flex items-center gap-1 shrink-0">
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  setEditingWorkTypeOld(wt);
+                                                  setEditingWorkTypeValue(wt);
+                                                }}
+                                                className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-[#EBF2FE] cursor-pointer"
+                                              >
+                                                <Edit3 className="w-3.5 h-3.5" />
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => handleRemoveWorkType(wt)}
+                                                className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                              >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                              </button>
+                                            </div>
+                                          </>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
                             </div>
                           </div>
-                        </section>
-                      );
-                    })}
+                        )}
+                      </div>
+                    )}
+                  </section>
+                </div>
+              );
+            })()}
+
+            {/* ===================== TAB: PARTNER PANEL BUILDER ===================== */}
+            {activeTab === 'partner-control' && (() => {
+              const sec =
+                partnerPanelConfig.find((s) => s.key === selectedPartnerSecKey) || partnerPanelConfig[0];
+              const activeFeatCount = sec.features.filter((f) => f.enabled).length;
+
+              return (
+                <div className="space-y-6">
+                  {/* Header + Partner Section Picker */}
+                  <div className="bg-white rounded-3xl p-6 border border-[#DCE7F9] shadow-sm space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <h2 className="text-xl sm:text-2xl font-black text-[#0A1F5C] tracking-tight">
+                          Partner Panel Builder
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#5B6B8C] mt-1">
+                          Control every tab, working feature, notice banner, and dropdown inside the SERVA Partner Panel.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleResetPartnerPanel}
+                        className="px-3.5 py-2.5 rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] hover:bg-[#EBF2FE] text-[#0A1F5C] text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5 text-[#5B6B8C]" />
+                        <span>Reset Partner Panel</span>
+                      </button>
+                    </div>
+
+                    {partnerControlFeedback && (
+                      <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                          <span>{partnerControlFeedback}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setPartnerControlFeedback(null)}
+                          className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EAF2FF]">
+                      {partnerPanelConfig.map((s) => (
+                        <button
+                          key={s.key}
+                          type="button"
+                          onClick={() => setSelectedPartnerSecKey(s.key)}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors flex items-center gap-1.5 ${
+                            sec.key === s.key
+                              ? 'bg-[#0B5FD9] text-white shadow-sm'
+                              : 'bg-[#F8FAFD] text-[#0A1F5C] border border-[#DCE7F9] hover:bg-[#EBF2FE]'
+                          }`}
+                        >
+                          <span>{s.icon}</span>
+                          <span>{s.tabLabel}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
+
+                  {/* Single Focused Partner Section Card */}
+                  <section className="bg-white rounded-3xl p-6 border border-[#DCE7F9] shadow-sm space-y-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EAF2FF]">
+                      <div className="flex items-center gap-3">
+                        <span className="text-3xl p-2 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9]">
+                          {sec.icon}
+                        </span>
+                        <div>
+                          <h3 className="text-lg font-black text-[#0A1F5C]">{sec.tabLabel}</h3>
+                          <p className="text-xs text-[#5B6B8C] mt-0.5">
+                            {activeFeatCount} of {sec.features.length} features enabled
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePartnerSecEnabled(sec.key)}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer border ${
+                            sec.enabled
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-gray-100 text-gray-600 border-gray-200'
+                          }`}
+                        >
+                          <Power className="w-3.5 h-3.5" />
+                          <span>{sec.enabled ? 'Visible in Partner Panel' : 'Hidden from Partner Panel'}</span>
+                        </button>
+                        <Link
+                          to="/partner"
+                          className="px-3.5 py-2 rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] hover:bg-[#EBF2FE] text-[#0B5FD9] text-xs font-bold flex items-center gap-1"
+                        >
+                          <span>Open Partner Panel</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+
+                    {/* 3 Simple Sub-Tabs */}
+                    <div className="flex flex-wrap gap-2">
+                      {(
+                        [
+                          { id: 'text' as const, label: '1. Tab Text & Notice' },
+                          { id: 'features' as const, label: `2. Features (${activeFeatCount}/${sec.features.length})` },
+                          { id: 'fields' as const, label: '3. Partner Dropdowns & Fields' },
+                        ] as const
+                      ).map((st) => (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() => setPartnerBuilderSubTab(st.id)}
+                          className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                            partnerBuilderSubTab === st.id
+                              ? 'bg-[#0A1F5C] text-white'
+                              : 'bg-[#F8FAFD] text-[#5B6B8C] border border-[#DCE7F9] hover:text-[#0A1F5C]'
+                          }`}
+                        >
+                          {st.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {partnerBuilderSubTab === 'text' && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div>
+                          <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                            Partner Tab Name
+                          </label>
+                          <input
+                            type="text"
+                            value={sec.tabLabel}
+                            onChange={(e) => handleUpdatePartnerSecField(sec.key, 'tabLabel', e.target.value)}
+                            className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                            Section Heading
+                          </label>
+                          <input
+                            type="text"
+                            value={sec.sectionTitle}
+                            onChange={(e) => handleUpdatePartnerSecField(sec.key, 'sectionTitle', e.target.value)}
+                            className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                          />
+                        </div>
+                        <div className="md:col-span-2">
+                          <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                            Section Subtitle
+                          </label>
+                          <input
+                            type="text"
+                            value={sec.sectionSubtitle}
+                            onChange={(e) => handleUpdatePartnerSecField(sec.key, 'sectionSubtitle', e.target.value)}
+                            className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                          />
+                        </div>
+                        <div className="md:col-span-2">
+                          <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                            Partner Notice Banner (optional â€” shown at top of Partner Panel when on this tab)
+                          </label>
+                          <input
+                            type="text"
+                            value={sec.noticeText}
+                            onChange={(e) => handleUpdatePartnerSecField(sec.key, 'noticeText', e.target.value)}
+                            placeholder="e.g. Weekend bonus â‚¹200 extra on 3+ completed bookings!"
+                            className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {partnerBuilderSubTab === 'features' && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                        {sec.features.map((feat) => (
+                          <div
+                            key={feat.key}
+                            className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition-colors ${
+                              feat.enabled
+                                ? 'bg-[#F8FAFD] border-[#DCE7F9]'
+                                : 'bg-gray-50 border-gray-200 opacity-75'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-[#0A1F5C]">{feat.label}</p>
+                              <p className="text-[11px] text-[#5B6B8C] mt-0.5">{feat.description}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePartnerFeature(sec.key, feat.key)}
+                              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer transition-colors ${
+                                feat.enabled
+                                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                              }`}
+                            >
+                              {feat.enabled ? 'ON' : 'OFF'}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {partnerBuilderSubTab === 'fields' && (
+                      <div className="pt-2">
+                        {renderDropdownFieldManager('partner-panel', 'Partner Panel')}
+                      </div>
+                    )}
+                  </section>
                 </div>
               );
             })()}
@@ -4482,7 +4778,7 @@ export function AdminDashboardPage() {
                               className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${banner.active ? 'bg-emerald-500 text-white shadow-xs' : 'bg-gray-700 text-gray-200'
                                 }`}
                             >
-                              {banner.active ? '● LIVE ACTIVE' : 'PAUSED'}
+                              {banner.active ? 'â— LIVE ACTIVE' : 'PAUSED'}
                             </span>
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/40 backdrop-blur-md text-white border border-white/20">
                               {banner.placement}
@@ -4541,7 +4837,7 @@ export function AdminDashboardPage() {
             {/* ===================== TAB: STAFF & ROLES (RBAC) ===================== */}
             {activeTab === 'roles' && (
               <div className="space-y-6">
-                {/* ── SUB-VIEW 1: ADD STAFF MEMBER (Exact match with user screenshots) ── */}
+                {/* â”€â”€ SUB-VIEW 1: ADD STAFF MEMBER (Exact match with user screenshots) â”€â”€ */}
                 {staffViewMode === 'add' ? (
                   <div className="space-y-6">
                     {/* Top Breadcrumb Bar (as in screenshot 1) */}
@@ -4814,25 +5110,25 @@ export function AdminDashboardPage() {
                             <div className="flex justify-between py-1 border-b border-[#F8FAFD]">
                               <span className="text-[#5B6B8C]">Name:</span>
                               <strong className="text-[#0A1F5C]">
-                                {newStaffFirstName || newStaffLastName ? `${newStaffFirstName} ${newStaffLastName}` : '—'}
+                                {newStaffFirstName || newStaffLastName ? `${newStaffFirstName} ${newStaffLastName}` : 'â€”'}
                               </strong>
                             </div>
 
                             <div className="flex justify-between py-1 border-b border-[#F8FAFD]">
                               <span className="text-[#5B6B8C]">Email:</span>
                               <strong className="text-[#0A1F5C] truncate max-w-[170px]">
-                                {newStaffEmail || '—'}
+                                {newStaffEmail || 'â€”'}
                               </strong>
                             </div>
 
                             <div className="flex justify-between py-1 border-b border-[#F8FAFD]">
                               <span className="text-[#5B6B8C]">Role:</span>
-                              <strong className="text-[#0B5FD9]">{newStaffRole || '—'}</strong>
+                              <strong className="text-[#0B5FD9]">{newStaffRole || 'â€”'}</strong>
                             </div>
 
                             <div className="flex justify-between py-1 border-b border-[#F8FAFD]">
                               <span className="text-[#5B6B8C]">Division:</span>
-                              <strong className="text-[#0A1F5C]">{newStaffDivision || '—'}</strong>
+                              <strong className="text-[#0A1F5C]">{newStaffDivision || 'â€”'}</strong>
                             </div>
 
                             <div className="flex justify-between py-1 pt-2">
@@ -4866,7 +5162,7 @@ export function AdminDashboardPage() {
                     </form>
                   </div>
                 ) : (
-                  /* ── SUB-VIEW 2: STAFF DIRECTORY & RBAC ROSTER ── */
+                  /* â”€â”€ SUB-VIEW 2: STAFF DIRECTORY & RBAC ROSTER â”€â”€ */
                   <div className="space-y-6">
                     {/* Header Banner */}
                     <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#DCE7F9] shadow-sm space-y-5">
@@ -5215,9 +5511,9 @@ export function AdminDashboardPage() {
                               </span>
                             </td>
                             <td className="py-3.5 px-4 font-bold text-[#0A1F5C]">
-                              {cpn.discountType === 'FLAT' ? `₹${cpn.discountValue} Flat` : `${cpn.discountValue}% Off`}
+                              {cpn.discountType === 'FLAT' ? `â‚¹${cpn.discountValue} Flat` : `${cpn.discountValue}% Off`}
                             </td>
-                            <td className="py-3.5 px-4 text-[#5B6B8C]">₹{cpn.minOrderValue}</td>
+                            <td className="py-3.5 px-4 text-[#5B6B8C]">â‚¹{cpn.minOrderValue}</td>
                             <td className="py-3.5 px-4">
                               <span className="font-semibold text-[#0A1F5C]">{cpn.usageCount}</span>
                               <span className="text-[#5B6B8C]"> / {cpn.usageLimit}</span>
@@ -5465,12 +5761,12 @@ export function AdminDashboardPage() {
                                     {p.agriWorkforceType === 'TEAM' || (p.teamSize && p.teamSize > 1) ? (
                                       <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                                         <Users className="w-3 h-3 text-emerald-600" />
-                                        <span>🌾 Farm Team ({p.teamSize || 8} Workers)</span>
+                                        <span>ðŸŒ¾ Farm Team ({p.teamSize || 8} Workers)</span>
                                       </span>
                                     ) : (
                                       <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
                                         <User className="w-3 h-3 text-slate-500" />
-                                        <span>🌾 Solo Individual</span>
+                                        <span>ðŸŒ¾ Solo Individual</span>
                                       </span>
                                     )}
                                   </div>
@@ -5480,11 +5776,11 @@ export function AdminDashboardPage() {
                               <td className="py-3.5 px-4">
                                 {p.wageBasis === 'DAILY' ? (
                                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                                    ₹{(p.dailyWagePaise ? p.dailyWagePaise / 100 : 600)} / day (Daily)
+                                    â‚¹{(p.dailyWagePaise ? p.dailyWagePaise / 100 : 600)} / day (Daily)
                                   </span>
                                 ) : p.wageBasis === 'HOURLY' ? (
                                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
-                                    ₹{(p.hourlyWagePaise ? p.hourlyWagePaise / 100 : 900)} / hr (Hourly)
+                                    â‚¹{(p.hourlyWagePaise ? p.hourlyWagePaise / 100 : 900)} / hr (Hourly)
                                   </span>
                                 ) : (
                                   <span className="text-[11px] text-[#5B6B8C]">Per Service</span>
@@ -5548,7 +5844,7 @@ export function AdminDashboardPage() {
                       <div className="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm bg-gradient-to-br from-emerald-50/40 to-white">
                         <span className="text-[10px] font-bold uppercase text-emerald-800">Agricultural Labour Wage</span>
                         <p className="text-2xl font-extrabold text-emerald-700 mt-1 font-mono-num">
-                          ₹600 <span className="text-xs font-medium text-slate-500">/ worker / day</span>
+                          â‚¹600 <span className="text-xs font-medium text-slate-500">/ worker / day</span>
                         </p>
                         <span className="text-[11px] font-semibold text-emerald-600 mt-1 block">
                           Daily Basis Standard Shift (8 hrs)
@@ -5558,20 +5854,20 @@ export function AdminDashboardPage() {
                       <div className="bg-white rounded-2xl border border-blue-200 p-4 shadow-sm bg-gradient-to-br from-blue-50/40 to-white">
                         <span className="text-[10px] font-bold uppercase text-[#0B5FD9]">Tractor Machinery Wage</span>
                         <p className="text-2xl font-extrabold text-[#0B5FD9] mt-1 font-mono-num">
-                          ₹900 <span className="text-xs font-medium text-slate-500">/ hour</span>
+                          â‚¹900 <span className="text-xs font-medium text-slate-500">/ hour</span>
                         </p>
                         <span className="text-[11px] font-semibold text-[#5B6B8C] mt-1 block">
-                          Hourly Basis + ₹300/hr Operator
+                          Hourly Basis + â‚¹300/hr Operator
                         </span>
                       </div>
 
                       <div className="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm bg-gradient-to-br from-amber-50/40 to-white">
                         <span className="text-[10px] font-bold uppercase text-amber-800">Combine Harvester & Drone</span>
                         <p className="text-2xl font-extrabold text-amber-700 mt-1 font-mono-num">
-                          ₹1,800 <span className="text-xs font-medium text-slate-500">/ hour</span>
+                          â‚¹1,800 <span className="text-xs font-medium text-slate-500">/ hour</span>
                         </p>
                         <span className="text-[11px] font-semibold text-[#5B6B8C] mt-1 block">
-                          Hourly Basis + ₹400/hr Operator
+                          Hourly Basis + â‚¹400/hr Operator
                         </span>
                       </div>
 
@@ -5644,7 +5940,7 @@ export function AdminDashboardPage() {
                                 <td className="py-3.5 px-4 font-mono font-bold">
                                   {p.dailyWagePaise ? (
                                     <span className="text-emerald-700">
-                                      ₹{(p.dailyWagePaise / 100).toLocaleString('en-IN')}{' '}
+                                      â‚¹{(p.dailyWagePaise / 100).toLocaleString('en-IN')}{' '}
                                       <span className="text-[10px] font-normal text-slate-500">/ day</span>
                                     </span>
                                   ) : (
@@ -5654,7 +5950,7 @@ export function AdminDashboardPage() {
                                 <td className="py-3.5 px-4 font-mono font-bold">
                                   {p.hourlyWagePaise ? (
                                     <span className="text-[#0B5FD9]">
-                                      ₹{(p.hourlyWagePaise / 100).toLocaleString('en-IN')}{' '}
+                                      â‚¹{(p.hourlyWagePaise / 100).toLocaleString('en-IN')}{' '}
                                       <span className="text-[10px] font-normal text-slate-500">/ hr</span>
                                     </span>
                                   ) : (
@@ -5664,7 +5960,7 @@ export function AdminDashboardPage() {
                                 <td className="py-3.5 px-4 font-mono font-bold">
                                   {p.operatorHourlyWagePaise ? (
                                     <span className="text-amber-700">
-                                      ₹{(p.operatorHourlyWagePaise / 100).toLocaleString('en-IN')}{' '}
+                                      â‚¹{(p.operatorHourlyWagePaise / 100).toLocaleString('en-IN')}{' '}
                                       <span className="text-[10px] font-normal text-slate-500">/ hr</span>
                                     </span>
                                   ) : (
@@ -6055,10 +6351,10 @@ export function AdminDashboardPage() {
                                   {planner.completedEvents} Events
                                 </td>
                                 <td className="py-3.5 px-4 font-mono font-bold text-[#0B5FD9]">
-                                  {planner.packages['Marriage / Wedding']?.priceDisplay || '₹1,60,000'}
+                                  {planner.packages['Marriage / Wedding']?.priceDisplay || 'â‚¹1,60,000'}
                                 </td>
                                 <td className="py-3.5 px-4 font-mono font-bold text-emerald-700">
-                                  {planner.packages['Birthday Parties']?.priceDisplay || '₹25,000'}
+                                  {planner.packages['Birthday Parties']?.priceDisplay || 'â‚¹25,000'}
                                 </td>
                                 <td className="py-3.5 px-4 text-right">
                                   <button
@@ -6417,7 +6713,7 @@ export function AdminDashboardPage() {
                           <div className="flex flex-wrap gap-1">
                             {pkg.highlights.slice(0, 2).map((h, i) => (
                               <span key={i} className="text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded">
-                                ✓ {h}
+                                âœ“ {h}
                               </span>
                             ))}
                           </div>
@@ -6570,10 +6866,10 @@ export function AdminDashboardPage() {
                     {/* Daily Basis Input */}
                     <div>
                       <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
-                        Worker Daily Wage (₹ / Day per 8-Hour Shift)
+                        Worker Daily Wage (â‚¹ / Day per 8-Hour Shift)
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-2.5 text-slate-400 font-bold text-sm">₹</span>
+                        <span className="absolute left-3 top-2.5 text-slate-400 font-bold text-sm">â‚¹</span>
                         <input
                           type="number"
                           min="200"
@@ -6592,10 +6888,10 @@ export function AdminDashboardPage() {
                     {/* Hourly Basis Machinery Input */}
                     <div>
                       <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
-                        Machinery Hourly Rental Rate (₹ / Hour)
+                        Machinery Hourly Rental Rate (â‚¹ / Hour)
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-2.5 text-slate-400 font-bold text-sm">₹</span>
+                        <span className="absolute left-3 top-2.5 text-slate-400 font-bold text-sm">â‚¹</span>
                         <input
                           type="number"
                           min="300"
@@ -6607,17 +6903,17 @@ export function AdminDashboardPage() {
                         />
                       </div>
                       <p className="text-[11px] text-slate-500 mt-1">
-                        Standard hourly rate for tractors (₹900/hr), harvesters (₹1,800/hr) & spray drones (₹800/hr).
+                        Standard hourly rate for tractors (â‚¹900/hr), harvesters (â‚¹1,800/hr) & spray drones (â‚¹800/hr).
                       </p>
                     </div>
 
                     {/* Operator Hourly Wage Input */}
                     <div>
                       <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
-                        Certified Operator Hourly Wage (₹ / Hour)
+                        Certified Operator Hourly Wage (â‚¹ / Hour)
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-2.5 text-slate-400 font-bold text-sm">₹</span>
+                        <span className="absolute left-3 top-2.5 text-slate-400 font-bold text-sm">â‚¹</span>
                         <input
                           type="number"
                           min="100"
@@ -6654,7 +6950,7 @@ export function AdminDashboardPage() {
                                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                           >
-                            👤 Individual Person
+                            ðŸ‘¤ Individual Person
                           </button>
                           <button
                             type="button"
@@ -6668,7 +6964,7 @@ export function AdminDashboardPage() {
                                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                           >
-                            👥 Farm Team / Crew
+                            ðŸ‘¥ Farm Team / Crew
                           </button>
                         </div>
 
@@ -7172,7 +7468,7 @@ export function AdminDashboardPage() {
                     <span>Applied Category & Sub-Categories ({selectedKyc.services?.length || 0})</span>
                   </span>
                   <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-[#0B5FD9] border border-blue-200">
-                    {selectedKyc.categories?.join(', ')} &bull; {selectedKyc.partnerType === 'SHOP_BUSINESS' ? '🏪 Shop/Business' : '👤 Individual'}
+                    {selectedKyc.categories?.join(', ')} &bull; {selectedKyc.partnerType === 'SHOP_BUSINESS' ? 'ðŸª Shop/Business' : 'ðŸ‘¤ Individual'}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 pt-1 max-h-32 overflow-y-auto">
@@ -7181,7 +7477,7 @@ export function AdminDashboardPage() {
                       key={svc}
                       className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#0A1F5C] border border-[#DCE7F9] shadow-2xs"
                     >
-                      ✓ {svc}
+                      âœ“ {svc}
                     </span>
                   ))}
                 </div>
@@ -7349,7 +7645,7 @@ export function AdminDashboardPage() {
                     onChange={(e) => setNewCouponType(e.target.value as any)}
                     className="w-full p-2.5 rounded-xl border border-[#DCE7F9] text-xs bg-white"
                   >
-                    <option value="FLAT">Flat ₹ Amount</option>
+                    <option value="FLAT">Flat â‚¹ Amount</option>
                     <option value="PERCENT">Percentage %</option>
                   </select>
                 </div>
@@ -7367,7 +7663,7 @@ export function AdminDashboardPage() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block font-bold text-[#0A1F5C] mb-1">Min Order (₹)</label>
+                  <label className="block font-bold text-[#0A1F5C] mb-1">Min Order (â‚¹)</label>
                   <input
                     type="number"
                     value={newCouponMinOrder}
@@ -7782,7 +8078,7 @@ export function AdminDashboardPage() {
                   {selectedOrderForDetail.otpCode}
                 </span>
                 <p className="text-[10px] font-bold text-emerald-700 mt-1">
-                  {selectedOrderForDetail.isOtpVerified ? 'Verified ✓' : 'Pending Verification'}
+                  {selectedOrderForDetail.isOtpVerified ? 'Verified âœ“' : 'Pending Verification'}
                 </p>
               </div>
             </div>
@@ -7835,7 +8131,7 @@ export function AdminDashboardPage() {
               <div>
                 <label className="block text-xs font-bold text-[#0A1F5C] mb-1.5">Choose Icon / Emoji</label>
                 <div className="flex flex-wrap gap-1.5 mb-2">
-                  {['🏠', '🏗️', '🌾', '🎉', '🚚', '🚗', '🛵', '🧰', '💡', '🧼', '💻', '📱', '🩺', '🎨', '📦', '🚲', '⚡', '🛠️'].map((emoji) => (
+                  {['ðŸ ', 'ðŸ—ï¸', 'ðŸŒ¾', 'ðŸŽ‰', 'ðŸšš', 'ðŸš—', 'ðŸ›µ', 'ðŸ§°', 'ðŸ’¡', 'ðŸ§¼', 'ðŸ’»', 'ðŸ“±', 'ðŸ©º', 'ðŸŽ¨', 'ðŸ“¦', 'ðŸš²', 'âš¡', 'ðŸ› ï¸'].map((emoji) => (
                     <button
                       key={emoji}
                       type="button"
