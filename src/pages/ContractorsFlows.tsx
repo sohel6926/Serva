@@ -14,15 +14,16 @@ import {
 import { PortfolioGallery } from '../components/gallery/PortfolioGallery.tsx';
 import { InteriorDesignersDirectory } from '../components/contractors/InteriorDesignersDirectory.tsx';
 import type { InteriorDesigner } from '../data/interiorDesignersData.ts';
+import {
+  CONTRACTOR_WORKERS_EVENT,
+  getStoredWorkerTrades,
+  getStoredWorkTypes,
+  type WorkerTradeOption,
+} from '../data/contractorWorkersData.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
 
-interface WorkerTrade {
-  id: string;
-  name: string;
-  dailyRatePaise: number;
-  specialty: string;
-}
+type WorkerTrade = WorkerTradeOption;
 
 interface MachineryItem {
   id: string;
@@ -35,68 +36,12 @@ interface MachineryItem {
 
 const FURNITURE_CATEGORIES = ['Chair', 'Sofa', 'Bed', 'Table', 'Wardrobe', 'TV Unit', 'Modular Kitchen'];
 
-const WORK_TYPES = [
-  'New Construction',
-  'Renovation & Remodelling',
-  'Repair & Maintenance',
-  'Plastering & Painting',
-  'Flooring & Tiling',
-  'Plumbing & Electrical Work',
-  'Centering & Slab Work',
-  'Site Cleanup & Material Shifting',
-  'Other',
-];
-
-const FALLBACK_WORKER_TRADES: WorkerTrade[] = [
-  {
-    id: 'cw-mason',
-    name: 'Master Mason (Brick & Plaster)',
-    dailyRatePaise: 110000,
-    specialty: 'Bricklaying, stone cladding, tile installation & fine plastering',
-  },
-  {
-    id: 'cw-helper',
-    name: 'Site Labour / Construction Helper',
-    dailyRatePaise: 65000,
-    specialty: 'Mortar mixing, bricks & sand carrying, site clearance & cleanup',
-  },
-  {
-    id: 'cw-barbender',
-    name: 'Steel Bender & Centering Specialist',
-    dailyRatePaise: 115000,
-    specialty: 'Slab reinforcement, column tying, rebar fabrication & formwork',
-  },
-  {
-    id: 'cw-carpenter',
-    name: 'Civil & Shuttering Carpenter',
-    dailyRatePaise: 120000,
-    specialty: 'Centering, plywood shuttering, beam framing & safety scaffolding',
-  },
-  {
-    id: 'cw-painter',
-    name: 'Commercial Site Painter',
-    dailyRatePaise: 95000,
-    specialty: 'Exterior weatherproof coating, primer & spray painting',
-  },
-  {
-    id: 'cw-plumber',
-    name: 'Sanitary & Concealed Pipe Plumber',
-    dailyRatePaise: 105000,
-    specialty: 'Underground drainage, CPVC conduit lines & overhead tank plumbing',
-  },
-  {
-    id: 'cw-electrician',
-    name: 'Site Electrician & Wiring Technician',
-    dailyRatePaise: 110000,
-    specialty: 'Concealed conduit wiring, DB box setup, earthing & site power supply',
-  },
-];
-
 export function ContractorsSectionPage({ section }: { section: string }) {
   const { user, city } = useAuth();
   const { navigate } = useRouter();
 
-  const [workerTrades, setWorkerTrades] = useState<WorkerTrade[]>(FALLBACK_WORKER_TRADES);
+  const [workerTrades, setWorkerTrades] = useState<WorkerTrade[]>(() => getStoredWorkerTrades());
+  const [workTypes, setWorkTypes] = useState<string[]>(() => getStoredWorkTypes());
   const [machinery, setMachinery] = useState<MachineryItem[]>([]);
 
   // Shared booking state
@@ -136,10 +81,26 @@ export function ContractorsSectionPage({ section }: { section: string }) {
   const [enquirySent, setEnquirySent] = useState<{ id: string } | null>(null);
 
   useEffect(() => {
+    const syncWorkerOptions = () => {
+      setWorkerTrades(getStoredWorkerTrades());
+      setWorkTypes(getStoredWorkTypes());
+    };
+    window.addEventListener(CONTRACTOR_WORKERS_EVENT, syncWorkerOptions);
+    window.addEventListener('storage', syncWorkerOptions);
+    return () => {
+      window.removeEventListener(CONTRACTOR_WORKERS_EVENT, syncWorkerOptions);
+      window.removeEventListener('storage', syncWorkerOptions);
+    };
+  }, []);
+
+  useEffect(() => {
     fetch('/api/contractors/catalog')
       .then((r) => r.json())
       .then((d) => {
-        if (Array.isArray(d.workerTrades) && d.workerTrades.length > 0) {
+        const hasAdminOverride =
+          typeof window !== 'undefined' &&
+          Boolean(window.localStorage.getItem('serva_admin_contractor_worker_trades_v1'));
+        if (!hasAdminOverride && Array.isArray(d.workerTrades) && d.workerTrades.length > 0) {
           setWorkerTrades(d.workerTrades);
         }
         setMachinery(d.machinery ?? []);
@@ -498,7 +459,7 @@ export function ContractorsSectionPage({ section }: { section: string }) {
                     onChange={(e) => setWorkType(e.target.value)}
                     className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white"
                   >
-                    {WORK_TYPES.map((wt) => (
+                    {workTypes.map((wt) => (
                       <option key={wt} value={wt}>
                         {wt}
                       </option>

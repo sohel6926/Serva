@@ -272,6 +272,47 @@ export function removeSubCategory(
 }
 
 /**
+ * Rename an existing category.
+ */
+export function renameCategory(categoryId: string, newName: string): PartnerCategoryConfig[] {
+  const trimmed = newName.trim();
+  if (!trimmed) return getStoredCategories();
+  const current = getStoredCategories();
+  const updated = current.map((c) => (c.id === categoryId ? { ...c, name: trimmed } : c));
+  saveStoredCategories(updated);
+  return updated;
+}
+
+/**
+ * Rename an existing sub-category inside INDIVIDUAL or SHOP_BUSINESS.
+ */
+export function renameSubCategory(
+  categoryId: string,
+  partnerType: 'INDIVIDUAL' | 'SHOP_BUSINESS',
+  oldName: string,
+  newName: string
+): PartnerCategoryConfig[] {
+  const trimmed = newName.trim();
+  if (!trimmed) return getStoredCategories();
+  const current = getStoredCategories();
+  const updated = current.map((c) => {
+    if (c.id === categoryId || c.name.toLowerCase() === categoryId.toLowerCase()) {
+      const list = c.subCategories[partnerType] || [];
+      return {
+        ...c,
+        subCategories: {
+          ...c.subCategories,
+          [partnerType]: list.map((s) => (s === oldName ? trimmed : s)),
+        },
+      };
+    }
+    return c;
+  });
+  saveStoredCategories(updated);
+  return updated;
+}
+
+/**
  * Reset all categories and sub-categories to platform defaults.
  */
 export function resetCategoriesToDefault(): PartnerCategoryConfig[] {

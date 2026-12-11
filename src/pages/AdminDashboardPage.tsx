@@ -21,6 +21,7 @@ import {
   FileSpreadsheet,
   FileText,
   Filter,
+  Hammer,
   HelpCircle,
   Layers,
   LayoutDashboard,
@@ -82,10 +83,25 @@ import {
   getStoredCategories,
   addCategory as addPlatformCategory,
   removeCategory as removePlatformCategory,
+  renameCategory as renamePlatformCategory,
   addSubCategory as addPlatformSubCategory,
   removeSubCategory as removePlatformSubCategory,
+  renameSubCategory as renamePlatformSubCategory,
   resetCategoriesToDefault,
 } from '../data/partnerCategoriesData.ts';
+import {
+  type WorkerTradeOption,
+  getStoredWorkerTrades,
+  addWorkerTrade as addPlatformWorkerTrade,
+  updateWorkerTrade as updatePlatformWorkerTrade,
+  removeWorkerTrade as removePlatformWorkerTrade,
+  resetWorkerTradesToDefault,
+  getStoredWorkTypes,
+  addWorkType as addPlatformWorkType,
+  renameWorkType as renamePlatformWorkType,
+  removeWorkType as removePlatformWorkType,
+  resetWorkTypesToDefault,
+} from '../data/contractorWorkersData.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
 import { BrandLogo } from '../components/common/BrandLogo.tsx';
@@ -1095,15 +1111,18 @@ export function AdminDashboardPage() {
 
   // Categories & Sub-Categories Management State
   const [managedCategories, setManagedCategories] = useState<PartnerCategoryConfig[]>(() => getStoredCategories());
-  const [selectedAdminCategory, setSelectedAdminCategory] = useState<string>('home-services');
+  const [selectedAdminCategory, setSelectedAdminCategory] = useState<string>('ALL');
   const [newCatModalOpen, setNewCatModalOpen] = useState(false);
   const [newCatName, setNewCatName] = useState('');
   const [newCatIcon, setNewCatIcon] = useState('🏠');
   const [newCatIndividualInit, setNewCatIndividualInit] = useState('Standard Service & Inspection, Emergency Repair');
   const [newCatBusinessInit, setNewCatBusinessInit] = useState('Turnkey Contracting Agency, Commercial Fleet Services');
   const [catSearchQuery, setCatSearchQuery] = useState('');
-  const [individualSubCatInput, setIndividualSubCatInput] = useState('');
-  const [businessSubCatInput, setBusinessSubCatInput] = useState('');
+  const [subCatDrafts, setSubCatDrafts] = useState<Record<string, string>>({});
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [editingCatName, setEditingCatName] = useState('');
+  const [editingSubKey, setEditingSubKey] = useState<string | null>(null);
+  const [editingSubValue, setEditingSubValue] = useState('');
   const [categoryFeedback, setCategoryFeedback] = useState<string | null>(null);
 
   useEffect(() => {
@@ -1161,24 +1180,43 @@ export function AdminDashboardPage() {
     setTimeout(() => setCategoryFeedback(null), 3000);
   };
 
-  const handleAddSubCategory = (targetType: 'INDIVIDUAL' | 'SHOP_BUSINESS') => {
-    const text = targetType === 'INDIVIDUAL' ? individualSubCatInput : businessSubCatInput;
+  const handleAddSubCategoryFor = (catId: string, targetType: 'INDIVIDUAL' | 'SHOP_BUSINESS') => {
+    const draftKey = `${catId}:${targetType}`;
+    const text = subCatDrafts[draftKey] || '';
     if (!text.trim()) return;
-    const updated = addPlatformSubCategory(selectedAdminCategory, targetType, text.trim());
+    const updated = addPlatformSubCategory(catId, targetType, text.trim());
     setManagedCategories(updated);
-    if (targetType === 'INDIVIDUAL') {
-      setIndividualSubCatInput('');
-    } else {
-      setBusinessSubCatInput('');
-    }
-    setCategoryFeedback(`Added "${text.trim()}" to ${targetType === 'INDIVIDUAL' ? 'Individual Professional' : 'Shop / Business'}.`);
+    setSubCatDrafts((prev) => ({ ...prev, [draftKey]: '' }));
+    setCategoryFeedback(`Added "${text.trim()}" to ${targetType === 'INDIVIDUAL' ? 'Individual Workers' : 'Shops & Agencies'}.`);
     setTimeout(() => setCategoryFeedback(null), 3000);
   };
 
-  const handleRemoveSubCategory = (targetType: 'INDIVIDUAL' | 'SHOP_BUSINESS', subName: string) => {
-    const updated = removePlatformSubCategory(selectedAdminCategory, targetType, subName);
+  const handleRemoveSubCategoryFor = (catId: string, targetType: 'INDIVIDUAL' | 'SHOP_BUSINESS', subName: string) => {
+    const updated = removePlatformSubCategory(catId, targetType, subName);
     setManagedCategories(updated);
-    setCategoryFeedback(`Removed "${subName}" from ${targetType === 'INDIVIDUAL' ? 'Individual Professional' : 'Shop / Business'}.`);
+    setCategoryFeedback(`Removed "${subName}".`);
+    setTimeout(() => setCategoryFeedback(null), 3000);
+  };
+
+  const handleSaveCategoryRename = (catId: string) => {
+    if (!editingCatName.trim()) return;
+    const updated = renamePlatformCategory(catId, editingCatName);
+    setManagedCategories(updated);
+    setEditingCatId(null);
+    setCategoryFeedback(`Renamed category to "${editingCatName.trim()}".`);
+    setTimeout(() => setCategoryFeedback(null), 3000);
+  };
+
+  const handleSaveSubCategoryRename = (
+    catId: string,
+    targetType: 'INDIVIDUAL' | 'SHOP_BUSINESS',
+    oldName: string
+  ) => {
+    if (!editingSubValue.trim()) return;
+    const updated = renamePlatformSubCategory(catId, targetType, oldName, editingSubValue);
+    setManagedCategories(updated);
+    setEditingSubKey(null);
+    setCategoryFeedback(`Updated "${oldName}" to "${editingSubValue.trim()}".`);
     setTimeout(() => setCategoryFeedback(null), 3000);
   };
 
@@ -1188,8 +1226,100 @@ export function AdminDashboardPage() {
     }
     const defaults = resetCategoriesToDefault();
     setManagedCategories(defaults);
-    setSelectedAdminCategory(defaults[0].id);
+    setSelectedAdminCategory('ALL');
     setCategoryFeedback('Reset all categories and sub-categories to platform defaults.');
+    setTimeout(() => setCategoryFeedback(null), 3000);
+  };
+
+  // Skilled Construction Workers (/contractors/workers) Options State
+  const [contractorWorkerTrades, setContractorWorkerTrades] = useState<WorkerTradeOption[]>(() =>
+    getStoredWorkerTrades()
+  );
+  const [newWorkerTradeName, setNewWorkerTradeName] = useState('');
+  const [newWorkerTradeRate, setNewWorkerTradeRate] = useState('1000');
+  const [newWorkerTradeSpecialty, setNewWorkerTradeSpecialty] = useState('');
+  const [editingWorkerId, setEditingWorkerId] = useState<string | null>(null);
+  const [editingWorkerName, setEditingWorkerName] = useState('');
+  const [editingWorkerRate, setEditingWorkerRate] = useState('1000');
+  const [editingWorkerSpecialty, setEditingWorkerSpecialty] = useState('');
+
+  const [contractorWorkTypes, setContractorWorkTypes] = useState<string[]>(() => getStoredWorkTypes());
+  const [newWorkTypeName, setNewWorkTypeName] = useState('');
+  const [editingWorkTypeOld, setEditingWorkTypeOld] = useState<string | null>(null);
+  const [editingWorkTypeValue, setEditingWorkTypeValue] = useState('');
+
+  const handleAddWorkerTrade = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newWorkerTradeName.trim()) return;
+    const updated = addPlatformWorkerTrade({
+      name: newWorkerTradeName,
+      dailyRateRupees: Number(newWorkerTradeRate) || 800,
+      specialty: newWorkerTradeSpecialty,
+    });
+    setContractorWorkerTrades(updated);
+    setCategoryFeedback(`Added worker type "${newWorkerTradeName.trim()}" to Skilled Construction Workers.`);
+    setNewWorkerTradeName('');
+    setNewWorkerTradeSpecialty('');
+    setTimeout(() => setCategoryFeedback(null), 3000);
+  };
+
+  const handleRemoveWorkerTrade = (id: string, name: string) => {
+    const updated = removePlatformWorkerTrade(id);
+    setContractorWorkerTrades(updated);
+    setCategoryFeedback(`Removed worker type "${name}" from Skilled Construction Workers.`);
+    setTimeout(() => setCategoryFeedback(null), 3000);
+  };
+
+  const handleSaveWorkerTrade = (id: string) => {
+    if (!editingWorkerName.trim()) return;
+    const updated = updatePlatformWorkerTrade(id, {
+      name: editingWorkerName,
+      dailyRateRupees: Number(editingWorkerRate) || 800,
+      specialty: editingWorkerSpecialty,
+    });
+    setContractorWorkerTrades(updated);
+    setEditingWorkerId(null);
+    setCategoryFeedback(`Updated worker type "${editingWorkerName.trim()}".`);
+    setTimeout(() => setCategoryFeedback(null), 3000);
+  };
+
+  const handleResetWorkerTrades = () => {
+    const defaults = resetWorkerTradesToDefault();
+    setContractorWorkerTrades(defaults);
+    setCategoryFeedback('Reset worker types to platform defaults.');
+    setTimeout(() => setCategoryFeedback(null), 3000);
+  };
+
+  const handleAddWorkType = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newWorkTypeName.trim()) return;
+    const updated = addPlatformWorkType(newWorkTypeName);
+    setContractorWorkTypes(updated);
+    setCategoryFeedback(`Added work type "${newWorkTypeName.trim()}" to Skilled Construction Workers.`);
+    setNewWorkTypeName('');
+    setTimeout(() => setCategoryFeedback(null), 3000);
+  };
+
+  const handleRemoveWorkType = (name: string) => {
+    const updated = removePlatformWorkType(name);
+    setContractorWorkTypes(updated);
+    setCategoryFeedback(`Removed work type "${name}" from Skilled Construction Workers.`);
+    setTimeout(() => setCategoryFeedback(null), 3000);
+  };
+
+  const handleSaveWorkType = (oldName: string) => {
+    if (!editingWorkTypeValue.trim()) return;
+    const updated = renamePlatformWorkType(oldName, editingWorkTypeValue);
+    setContractorWorkTypes(updated);
+    setEditingWorkTypeOld(null);
+    setCategoryFeedback(`Updated work type "${editingWorkTypeValue.trim()}".`);
+    setTimeout(() => setCategoryFeedback(null), 3000);
+  };
+
+  const handleResetWorkTypes = () => {
+    const defaults = resetWorkTypesToDefault();
+    setContractorWorkTypes(defaults);
+    setCategoryFeedback('Reset work types to platform defaults.');
     setTimeout(() => setCategoryFeedback(null), 3000);
   };
 
@@ -2939,25 +3069,29 @@ export function AdminDashboardPage() {
 
             {/* ===================== TAB: CATEGORIES & SUB-CATEGORIES MANAGER ===================== */}
             {activeTab === 'categories' && (() => {
-              const currentCat = managedCategories.find((c) => c.id === selectedAdminCategory) || managedCategories[0];
-              const totalIndividualSubCats = managedCategories.reduce((acc, c) => acc + (c.subCategories?.INDIVIDUAL?.length || 0), 0);
-              const totalBusinessSubCats = managedCategories.reduce((acc, c) => acc + (c.subCategories?.SHOP_BUSINESS?.length || 0), 0);
+              const query = catSearchQuery.trim().toLowerCase();
+              const visibleCategories = managedCategories.filter((cat) => {
+                if (selectedAdminCategory !== 'ALL' && cat.id !== selectedAdminCategory) {
+                  return false;
+                }
+                if (!query) return true;
+                const inName = cat.name.toLowerCase().includes(query);
+                const inInd = (cat.subCategories?.INDIVIDUAL || []).some((s) => s.toLowerCase().includes(query));
+                const inBiz = (cat.subCategories?.SHOP_BUSINESS || []).some((s) => s.toLowerCase().includes(query));
+                return inName || inInd || inBiz;
+              });
 
               return (
                 <div className="space-y-6">
-                  {/* Header & Stats Banner */}
-                  <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#DCE7F9] shadow-sm space-y-5">
+                  {/* Simple Header + Controls */}
+                  <div className="bg-white rounded-3xl p-6 border border-[#DCE7F9] shadow-sm space-y-4">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                       <div>
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EBF2FE] text-[#0B5FD9] text-xs font-bold mb-2">
-                          <Layers className="w-4 h-4" />
-                          <span>Platform Category & Service Management</span>
-                        </div>
                         <h2 className="text-xl sm:text-2xl font-black text-[#0A1F5C] tracking-tight">
-                          Categories & Sub-Categories Access
+                          Categories &amp; Sub-Categories
                         </h2>
-                        <p className="text-xs sm:text-sm text-[#5B6B8C] mt-1 max-w-2xl">
-                          Full admin authority to add and remove service categories and customize specific sub-categories offered by Individual Professionals and Shop/Businesses.
+                        <p className="text-xs sm:text-sm text-[#5B6B8C] mt-1">
+                          Each category has its own separate section below. You can add, edit, or remove any option easily.
                         </p>
                       </div>
 
@@ -2965,27 +3099,25 @@ export function AdminDashboardPage() {
                         <button
                           type="button"
                           onClick={() => setNewCatModalOpen(true)}
-                          className="px-4 py-2.5 rounded-xl bg-[#0B5FD9] text-white hover:bg-[#094FB6] text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+                          className="px-4 py-2.5 rounded-xl bg-[#0B5FD9] text-white hover:bg-[#094FB6] text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer"
                         >
                           <Plus className="w-4 h-4" />
-                          <span>Add New Category</span>
+                          <span>Add Category</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={handleResetCategories}
-                          className="px-3.5 py-2.5 rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] hover:bg-[#EBF2FE] text-[#0A1F5C] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
-                          title="Reset to default categories"
+                          className="px-3.5 py-2.5 rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] hover:bg-[#EBF2FE] text-[#0A1F5C] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                         >
                           <RefreshCw className="w-3.5 h-3.5 text-[#5B6B8C]" />
-                          <span className="hidden sm:inline">Reset Defaults</span>
+                          <span>Reset Defaults</span>
                         </button>
                       </div>
                     </div>
 
-                    {/* Feedback Toast Notification */}
                     {categoryFeedback && (
-                      <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between animate-fadeIn">
+                      <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                           <span>{categoryFeedback}</span>
@@ -3000,301 +3132,569 @@ export function AdminDashboardPage() {
                       </div>
                     )}
 
-                    {/* Stats Row */}
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
-                      <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#EAF2FF]">
-                        <span className="text-[10px] uppercase font-bold text-[#8FA0C0] block">Active Categories</span>
-                        <span className="text-2xl font-black text-[#0A1F5C] mt-1 block">{managedCategories.length}</span>
-                        <span className="text-[11px] text-[#5B6B8C]">Platform industries</span>
+                    {/* Easy Category Filter Pills + Search */}
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-[#EAF2FF]">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedAdminCategory('ALL')}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                            selectedAdminCategory === 'ALL'
+                              ? 'bg-[#0B5FD9] text-white'
+                              : 'bg-[#F8FAFD] text-[#0A1F5C] border border-[#DCE7F9] hover:bg-[#EBF2FE]'
+                          }`}
+                        >
+                          All Categories ({managedCategories.length})
+                        </button>
+                        {managedCategories.map((cat) => (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => setSelectedAdminCategory(cat.id)}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors flex items-center gap-1.5 ${
+                              selectedAdminCategory === cat.id
+                                ? 'bg-[#0B5FD9] text-white'
+                                : 'bg-[#F8FAFD] text-[#0A1F5C] border border-[#DCE7F9] hover:bg-[#EBF2FE]'
+                            }`}
+                          >
+                            <span>{cat.icon || '📦'}</span>
+                            <span>{cat.name}</span>
+                          </button>
+                        ))}
                       </div>
 
-                      <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#EAF2FF]">
-                        <span className="text-[10px] uppercase font-bold text-[#8FA0C0] block">Individual Sub-Categories</span>
-                        <span className="text-2xl font-black text-[#0B5FD9] mt-1 block">{totalIndividualSubCats}</span>
-                        <span className="text-[11px] text-[#5B6B8C]">Solo technician skills</span>
-                      </div>
-
-                      <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#EAF2FF]">
-                        <span className="text-[10px] uppercase font-bold text-[#8FA0C0] block">Business Sub-Categories</span>
-                        <span className="text-2xl font-black text-purple-600 mt-1 block">{totalBusinessSubCats}</span>
-                        <span className="text-[11px] text-[#5B6B8C]">Shop & fleet services</span>
-                      </div>
-
-                      <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 flex flex-col justify-center">
-                        <span className="text-[10px] uppercase font-bold text-emerald-700 flex items-center gap-1">
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                          Instant Synchronization
-                        </span>
-                        <p className="text-[11px] text-emerald-900 font-semibold mt-1">
-                          All modifications update live in Partner Registration and Customer flows.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Main Work Area: Category Selector Tabs + Sub-Category Workspace */}
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    {/* Category List (Left Column, 4 cols) */}
-                    <div className="lg:col-span-4 bg-white rounded-3xl p-5 border border-[#DCE7F9] shadow-sm space-y-4">
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-bold text-[#0A1F5C]">Categories ({managedCategories.length})</h3>
-                        <span className="text-[10px] font-semibold text-[#5B6B8C]">Click to manage</span>
-                      </div>
-
-                      <div className="relative">
+                      <div className="relative w-full lg:w-64 shrink-0">
                         <Search className="w-3.5 h-3.5 text-[#5B6B8C] absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
-                          placeholder="Search categories..."
+                          placeholder="Search category or option..."
                           value={catSearchQuery}
                           onChange={(e) => setCatSearchQuery(e.target.value)}
                           className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
                         />
                       </div>
+                    </div>
+                  </div>
 
-                      <div className="space-y-2 max-h-[550px] overflow-y-auto pr-1">
-                        {managedCategories
-                          .filter((c) => c.name.toLowerCase().includes(catSearchQuery.toLowerCase()))
-                          .map((cat) => {
-                            const isSelected = (currentCat?.id === cat.id);
-                            const indCount = cat.subCategories?.INDIVIDUAL?.length || 0;
-                            const bizCount = cat.subCategories?.SHOP_BUSINESS?.length || 0;
-                            return (
-                              <div
-                                key={cat.id}
-                                onClick={() => setSelectedAdminCategory(cat.id)}
-                                className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${isSelected
-                                  ? 'bg-[#F1F6FF] border-[#0B5FD9] shadow-xs'
-                                  : 'bg-white border-[#EAF2FF] hover:border-[#BED5FA] hover:bg-[#F8FAFD]'
-                                  }`}
+                  {/* Separate Section Card for Each Category */}
+                  {visibleCategories.length === 0 ? (
+                    <div className="bg-white rounded-3xl p-10 border border-[#DCE7F9] text-center space-y-2">
+                      <p className="text-sm font-bold text-[#0A1F5C]">No matching categories or options found.</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedAdminCategory('ALL');
+                          setCatSearchQuery('');
+                        }}
+                        className="text-xs font-bold text-[#0B5FD9] hover:underline cursor-pointer"
+                      >
+                        Show all categories
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-6">
+                      {visibleCategories.map((cat) => {
+                        const indList = cat.subCategories?.INDIVIDUAL || [];
+                        const bizList = cat.subCategories?.SHOP_BUSINESS || [];
+                        const isContractorsCat =
+                          cat.id === 'contractors' || cat.name.toLowerCase().includes('contractor');
+
+                        return (
+                          <section
+                            key={cat.id}
+                            className="bg-white rounded-3xl p-6 border border-[#DCE7F9] shadow-sm space-y-5"
+                          >
+                            {/* Category Section Header */}
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EAF2FF]">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <span className="text-3xl p-2 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] shrink-0">
+                                  {cat.icon || '📦'}
+                                </span>
+                                <div className="min-w-0">
+                                  {editingCatId === cat.id ? (
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                      <input
+                                        type="text"
+                                        value={editingCatName}
+                                        onChange={(e) => setEditingCatName(e.target.value)}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            handleSaveCategoryRename(cat.id);
+                                          }
+                                        }}
+                                        className="px-3 py-1.5 text-sm font-bold rounded-xl border border-[#0B5FD9] text-[#0A1F5C] focus:outline-none"
+                                        autoFocus
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSaveCategoryRename(cat.id)}
+                                        className="px-3 py-1.5 rounded-lg bg-[#0B5FD9] text-white text-xs font-bold cursor-pointer"
+                                      >
+                                        Save
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setEditingCatId(null)}
+                                        className="px-2.5 py-1.5 rounded-lg border border-[#DCE7F9] text-xs font-semibold text-[#5B6B8C] cursor-pointer"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <div className="flex items-center gap-2">
+                                      <h3 className="text-lg font-black text-[#0A1F5C] truncate">{cat.name}</h3>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setEditingCatId(cat.id);
+                                          setEditingCatName(cat.name);
+                                        }}
+                                        className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-[#EBF2FE] cursor-pointer"
+                                        title={`Rename ${cat.name}`}
+                                      >
+                                        <Edit3 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  )}
+                                  <p className="text-xs text-[#5B6B8C] mt-0.5">
+                                    {indList.length} Individual Workers &middot; {bizList.length} Shops &amp; Agencies
+                                  </p>
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveCategory(cat.id, cat.name)}
+                                className="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
                               >
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <span className="text-2xl shrink-0 p-1 rounded-xl bg-white border border-[#DCE7F9] shadow-2xs">
-                                    {cat.icon || '📦'}
-                                  </span>
-                                  <div className="min-w-0">
-                                    <h4 className={`text-xs sm:text-sm font-bold truncate ${isSelected ? 'text-[#0B5FD9]' : 'text-[#0A1F5C]'}`}>
-                                      {cat.name}
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Remove Category</span>
+                              </button>
+                            </div>
+
+                            {/* Two Clean Columns: Individual Workers vs Shops & Agencies */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                              {(
+                                [
+                                  {
+                                    type: 'INDIVIDUAL' as const,
+                                    title: 'Individual Workers',
+                                    subtitle: 'Solo technicians & skilled workers',
+                                    items: indList,
+                                    placeholder: `Add worker option in ${cat.name}...`,
+                                    btnClass: 'bg-[#0B5FD9] hover:bg-[#094FB6]',
+                                  },
+                                  {
+                                    type: 'SHOP_BUSINESS' as const,
+                                    title: 'Shops & Agencies',
+                                    subtitle: 'Service centers, firms & fleet providers',
+                                    items: bizList,
+                                    placeholder: `Add shop/agency option in ${cat.name}...`,
+                                    btnClass: 'bg-[#0A1F5C] hover:bg-[#132E7B]',
+                                  },
+                                ] as const
+                              ).map((col) => {
+                                const draftKey = `${cat.id}:${col.type}`;
+                                const draftVal = subCatDrafts[draftKey] || '';
+                                return (
+                                  <div
+                                    key={col.type}
+                                    className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] space-y-3"
+                                  >
+                                    <div>
+                                      <h4 className="text-sm font-bold text-[#0A1F5C]">
+                                        {col.title} ({col.items.length})
+                                      </h4>
+                                      <p className="text-[11px] text-[#5B6B8C]">{col.subtitle}</p>
+                                    </div>
+
+                                    <div className="flex gap-2">
+                                      <input
+                                        type="text"
+                                        placeholder={col.placeholder}
+                                        value={draftVal}
+                                        onChange={(e) =>
+                                          setSubCatDrafts((prev) => ({ ...prev, [draftKey]: e.target.value }))
+                                        }
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            handleAddSubCategoryFor(cat.id, col.type);
+                                          }
+                                        }}
+                                        className="flex-1 px-3 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-white focus:outline-none focus:border-[#0B5FD9]"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => handleAddSubCategoryFor(cat.id, col.type)}
+                                        className={`px-3.5 py-2 rounded-xl text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer ${col.btnClass}`}
+                                      >
+                                        <Plus className="w-3.5 h-3.5" />
+                                        <span>Add</span>
+                                      </button>
+                                    </div>
+
+                                    <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+                                      {col.items.map((sub) => {
+                                        const subKey = `${cat.id}:${col.type}:${sub}`;
+                                        const isEditingThis = editingSubKey === subKey;
+                                        return (
+                                          <div
+                                            key={sub}
+                                            className="p-2.5 rounded-xl border border-[#EAF2FF] bg-white flex items-center justify-between gap-2 text-xs"
+                                          >
+                                            {isEditingThis ? (
+                                              <div className="flex items-center gap-1.5 flex-1">
+                                                <input
+                                                  type="text"
+                                                  value={editingSubValue}
+                                                  onChange={(e) => setEditingSubValue(e.target.value)}
+                                                  onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                      e.preventDefault();
+                                                      handleSaveSubCategoryRename(cat.id, col.type, sub);
+                                                    }
+                                                  }}
+                                                  className="flex-1 px-2.5 py-1 text-xs rounded-lg border border-[#0B5FD9] focus:outline-none"
+                                                  autoFocus
+                                                />
+                                                <button
+                                                  type="button"
+                                                  onClick={() => handleSaveSubCategoryRename(cat.id, col.type, sub)}
+                                                  className="px-2.5 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
+                                                >
+                                                  Save
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  onClick={() => setEditingSubKey(null)}
+                                                  className="px-2 py-1 rounded-lg border border-[#DCE7F9] text-[11px] text-[#5B6B8C] cursor-pointer"
+                                                >
+                                                  Cancel
+                                                </button>
+                                              </div>
+                                            ) : (
+                                              <>
+                                                <span className="font-semibold text-[#0A1F5C] truncate">{sub}</span>
+                                                <div className="flex items-center gap-1 shrink-0">
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                      setEditingSubKey(subKey);
+                                                      setEditingSubValue(sub);
+                                                    }}
+                                                    className="p-1 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-[#EBF2FE] cursor-pointer"
+                                                    title={`Edit "${sub}"`}
+                                                  >
+                                                    <Edit3 className="w-3.5 h-3.5" />
+                                                  </button>
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => handleRemoveSubCategoryFor(cat.id, col.type, sub)}
+                                                    className="p-1 rounded-lg text-[#5B6B8C] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                                    title={`Remove "${sub}"`}
+                                                  >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                  </button>
+                                                </div>
+                                              </>
+                                            )}
+                                          </div>
+                                        );
+                                      })}
+                                      {col.items.length === 0 && (
+                                        <p className="text-xs text-center py-5 text-[#5B6B8C]">
+                                          No options yet. Add one above.
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            {/* Dedicated Skilled Construction Workers Options inside Contractors Section */}
+                            {isContractorsCat && (
+                              <div className="pt-4 border-t border-[#EAF2FF] space-y-4">
+                                <div className="flex items-center gap-2">
+                                  <Hammer className="w-4 h-4 text-[#0B5FD9]" />
+                                  <div>
+                                    <h4 className="text-sm font-bold text-[#0A1F5C]">
+                                      Skilled Construction Workers Page Options
                                     </h4>
-                                    <div className="flex items-center gap-2 mt-0.5 text-[10px] text-[#5B6B8C]">
-                                      <span>👤 {indCount} ind</span>
-                                      <span>&bull;</span>
-                                      <span>🏪 {bizCount} biz</span>
+                                    <p className="text-[11px] text-[#5B6B8C]">
+                                      Manage options shown on the customer booking page (/contractors/workers).
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                                  {/* 1. What type of workers are needed? */}
+                                  <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] space-y-3">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <div>
+                                        <h5 className="text-sm font-bold text-[#0A1F5C]">
+                                          What type of workers are needed?
+                                        </h5>
+                                        <p className="text-[11px] text-[#5B6B8C]">
+                                          {contractorWorkerTrades.length} worker types
+                                        </p>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={handleResetWorkerTrades}
+                                        className="px-2.5 py-1 rounded-lg border border-[#DCE7F9] bg-white hover:bg-[#EBF2FE] text-[#0A1F5C] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                                      >
+                                        <RefreshCw className="w-3 h-3 text-[#5B6B8C]" />
+                                        <span>Reset</span>
+                                      </button>
+                                    </div>
+
+                                    <form onSubmit={handleAddWorkerTrade} className="space-y-2 bg-white p-3 rounded-xl border border-[#EAF2FF]">
+                                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <input
+                                          type="text"
+                                          value={newWorkerTradeName}
+                                          onChange={(e) => setNewWorkerTradeName(e.target.value)}
+                                          placeholder="Worker type (e.g. Tile Mason)"
+                                          className="sm:col-span-2 min-h-[36px] px-3 rounded-lg border border-[#DCE7F9] text-xs"
+                                          required
+                                        />
+                                        <input
+                                          type="number"
+                                          min={100}
+                                          step={50}
+                                          value={newWorkerTradeRate}
+                                          onChange={(e) => setNewWorkerTradeRate(e.target.value)}
+                                          placeholder="₹ / day"
+                                          aria-label="Daily rate in rupees"
+                                          className="min-h-[36px] px-3 rounded-lg border border-[#DCE7F9] text-xs font-mono-num"
+                                        />
+                                      </div>
+                                      <div className="flex gap-2">
+                                        <input
+                                          type="text"
+                                          value={newWorkerTradeSpecialty}
+                                          onChange={(e) => setNewWorkerTradeSpecialty(e.target.value)}
+                                          placeholder="Work description (e.g. Floor & wall tiling)"
+                                          className="flex-1 min-h-[36px] px-3 rounded-lg border border-[#DCE7F9] text-xs"
+                                        />
+                                        <button
+                                          type="submit"
+                                          className="px-3.5 py-1.5 rounded-lg bg-[#0B5FD9] hover:bg-[#094FB6] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                                        >
+                                          <Plus className="w-3.5 h-3.5" />
+                                          <span>Add</span>
+                                        </button>
+                                      </div>
+                                    </form>
+
+                                    <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                                      {contractorWorkerTrades.map((trade) => {
+                                        const isEditing = editingWorkerId === trade.id;
+                                        return (
+                                          <div
+                                            key={trade.id}
+                                            className="p-3 rounded-xl bg-white border border-[#EAF2FF]"
+                                          >
+                                            {isEditing ? (
+                                              <div className="space-y-2">
+                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                                  <input
+                                                    type="text"
+                                                    value={editingWorkerName}
+                                                    onChange={(e) => setEditingWorkerName(e.target.value)}
+                                                    className="sm:col-span-2 px-2.5 py-1.5 text-xs rounded-lg border border-[#0B5FD9]"
+                                                  />
+                                                  <input
+                                                    type="number"
+                                                    min={100}
+                                                    step={50}
+                                                    value={editingWorkerRate}
+                                                    onChange={(e) => setEditingWorkerRate(e.target.value)}
+                                                    className="px-2.5 py-1.5 text-xs rounded-lg border border-[#0B5FD9] font-mono-num"
+                                                  />
+                                                </div>
+                                                <input
+                                                  type="text"
+                                                  value={editingWorkerSpecialty}
+                                                  onChange={(e) => setEditingWorkerSpecialty(e.target.value)}
+                                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#DCE7F9]"
+                                                />
+                                                <div className="flex justify-end gap-1.5">
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => setEditingWorkerId(null)}
+                                                    className="px-2.5 py-1 rounded-lg border border-[#DCE7F9] text-[11px] font-semibold text-[#5B6B8C] cursor-pointer"
+                                                  >
+                                                    Cancel
+                                                  </button>
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => handleSaveWorkerTrade(trade.id)}
+                                                    className="px-3 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
+                                                  >
+                                                    Save
+                                                  </button>
+                                                </div>
+                                              </div>
+                                            ) : (
+                                              <div className="flex items-start justify-between gap-3">
+                                                <div className="min-w-0">
+                                                  <p className="text-xs font-bold text-[#0A1F5C] truncate">{trade.name}</p>
+                                                  <p className="text-[11px] text-[#5B6B8C] line-clamp-1">{trade.specialty}</p>
+                                                  <p className="text-[11px] font-mono-num font-bold text-[#0B5FD9] mt-0.5">
+                                                    ₹{Math.round(trade.dailyRatePaise / 100)} / worker / day
+                                                  </p>
+                                                </div>
+                                                <div className="flex items-center gap-1 shrink-0">
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                      setEditingWorkerId(trade.id);
+                                                      setEditingWorkerName(trade.name);
+                                                      setEditingWorkerRate(String(Math.round(trade.dailyRatePaise / 100)));
+                                                      setEditingWorkerSpecialty(trade.specialty);
+                                                    }}
+                                                    className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-[#EBF2FE] cursor-pointer"
+                                                    title={`Edit ${trade.name}`}
+                                                  >
+                                                    <Edit3 className="w-3.5 h-3.5" />
+                                                  </button>
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => handleRemoveWorkerTrade(trade.id, trade.name)}
+                                                    className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                                    title={`Remove ${trade.name}`}
+                                                  >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                  </button>
+                                                </div>
+                                              </div>
+                                            )}
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+
+                                  {/* 2. What type of work is needed? */}
+                                  <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] space-y-3">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <div>
+                                        <h5 className="text-sm font-bold text-[#0A1F5C]">
+                                          What type of work is needed?
+                                        </h5>
+                                        <p className="text-[11px] text-[#5B6B8C]">
+                                          {contractorWorkTypes.length} work types
+                                        </p>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={handleResetWorkTypes}
+                                        className="px-2.5 py-1 rounded-lg border border-[#DCE7F9] bg-white hover:bg-[#EBF2FE] text-[#0A1F5C] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                                      >
+                                        <RefreshCw className="w-3 h-3 text-[#5B6B8C]" />
+                                        <span>Reset</span>
+                                      </button>
+                                    </div>
+
+                                    <form onSubmit={handleAddWorkType} className="flex gap-2 bg-white p-3 rounded-xl border border-[#EAF2FF]">
+                                      <input
+                                        type="text"
+                                        value={newWorkTypeName}
+                                        onChange={(e) => setNewWorkTypeName(e.target.value)}
+                                        placeholder="Work type (e.g. Terrace Waterproofing)"
+                                        className="flex-1 min-h-[36px] px-3 rounded-lg border border-[#DCE7F9] text-xs"
+                                        required
+                                      />
+                                      <button
+                                        type="submit"
+                                        className="px-3.5 py-1.5 rounded-lg bg-[#0B5FD9] hover:bg-[#094FB6] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                                      >
+                                        <Plus className="w-3.5 h-3.5" />
+                                        <span>Add</span>
+                                      </button>
+                                    </form>
+
+                                    <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+                                      {contractorWorkTypes.map((wt) => {
+                                        const isEditing = editingWorkTypeOld === wt;
+                                        return (
+                                          <div
+                                            key={wt}
+                                            className="px-3.5 py-2.5 rounded-xl bg-white border border-[#EAF2FF] flex items-center justify-between gap-2"
+                                          >
+                                            {isEditing ? (
+                                              <div className="flex items-center gap-1.5 flex-1">
+                                                <input
+                                                  type="text"
+                                                  value={editingWorkTypeValue}
+                                                  onChange={(e) => setEditingWorkTypeValue(e.target.value)}
+                                                  onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                      e.preventDefault();
+                                                      handleSaveWorkType(wt);
+                                                    }
+                                                  }}
+                                                  className="flex-1 px-2.5 py-1 text-xs rounded-lg border border-[#0B5FD9]"
+                                                  autoFocus
+                                                />
+                                                <button
+                                                  type="button"
+                                                  onClick={() => handleSaveWorkType(wt)}
+                                                  className="px-2.5 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
+                                                >
+                                                  Save
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  onClick={() => setEditingWorkTypeOld(null)}
+                                                  className="px-2 py-1 rounded-lg border border-[#DCE7F9] text-[11px] text-[#5B6B8C] cursor-pointer"
+                                                >
+                                                  Cancel
+                                                </button>
+                                              </div>
+                                            ) : (
+                                              <>
+                                                <span className="text-xs font-bold text-[#0A1F5C]">{wt}</span>
+                                                <div className="flex items-center gap-1 shrink-0">
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                      setEditingWorkTypeOld(wt);
+                                                      setEditingWorkTypeValue(wt);
+                                                    }}
+                                                    className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-[#EBF2FE] cursor-pointer"
+                                                    title={`Edit ${wt}`}
+                                                  >
+                                                    <Edit3 className="w-3.5 h-3.5" />
+                                                  </button>
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => handleRemoveWorkType(wt)}
+                                                    className="p-1.5 rounded-lg text-[#5B6B8C] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                                    title={`Remove ${wt}`}
+                                                  >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                  </button>
+                                                </div>
+                                              </>
+                                            )}
+                                          </div>
+                                        );
+                                      })}
                                     </div>
                                   </div>
                                 </div>
-
-                                <div className="flex items-center gap-1.5 shrink-0">
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleRemoveCategory(cat.id, cat.name);
-                                    }}
-                                    className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                                    title={`Delete ${cat.name}`}
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
                               </div>
-                            );
-                          })}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setNewCatModalOpen(true)}
-                        className="w-full py-2.5 rounded-xl border border-dashed border-[#0B5FD9] text-[#0B5FD9] hover:bg-blue-50 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                      >
-                        <Plus className="w-4 h-4" />
-                        <span>Add Another Category</span>
-                      </button>
+                            )}
+                          </section>
+                        );
+                      })}
                     </div>
-
-                    {/* Sub-Categories Workspace (Right Column, 8 cols) */}
-                    {currentCat && (
-                      <div className="lg:col-span-8 space-y-5">
-                        {/* Selected Category Header Banner */}
-                        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#DCE7F9] shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                          <div className="flex items-center gap-3.5">
-                            <span className="text-3xl p-2 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9]">
-                              {currentCat.icon || '📦'}
-                            </span>
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <h3 className="text-lg font-black text-[#0A1F5C]">{currentCat.name}</h3>
-                                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gray-100 text-gray-700">
-                                  slug: {currentCat.id}
-                                </span>
-                              </div>
-                              <p className="text-xs text-[#5B6B8C] mt-0.5">
-                                Managing {(currentCat.subCategories?.INDIVIDUAL?.length || 0) + (currentCat.subCategories?.SHOP_BUSINESS?.length || 0)} total sub-categories.
-                              </p>
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveCategory(currentCat.id, currentCat.name)}
-                            className="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>Remove Category</span>
-                          </button>
-                        </div>
-
-                        {/* Two Columns for Sub-Categories: Individual vs Business */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                          {/* 1. INDIVIDUAL PROFESSIONAL SUB-CATEGORIES */}
-                          <div className="bg-white rounded-3xl p-5 border border-[#DCE7F9] shadow-sm space-y-4">
-                            <div className="flex items-center justify-between border-b border-[#EAF2FF] pb-3">
-                              <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#0B5FD9] flex items-center justify-center text-sm font-bold">
-                                  👤
-                                </div>
-                                <div>
-                                  <h4 className="text-xs sm:text-sm font-bold text-[#0A1F5C]">Individual Professional</h4>
-                                  <span className="text-[10px] text-[#5B6B8C]">
-                                    {currentCat.subCategories?.INDIVIDUAL?.length || 0} sub-categories
-                                  </span>
-                                </div>
-                              </div>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#0B5FD9] border border-blue-200">
-                                Solo Workers
-                              </span>
-                            </div>
-
-                            {/* Add Sub-Category Input */}
-                            <div className="flex gap-2">
-                              <input
-                                type="text"
-                                placeholder="Add individual skill / service..."
-                                value={individualSubCatInput}
-                                onChange={(e) => setIndividualSubCatInput(e.target.value)}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    handleAddSubCategory('INDIVIDUAL');
-                                  }
-                                }}
-                                className="flex-1 px-3 py-2 text-xs rounded-xl border border-[#DCE7F9] focus:outline-none focus:border-[#0B5FD9]"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => handleAddSubCategory('INDIVIDUAL')}
-                                className="px-3.5 py-2 rounded-xl bg-[#0B5FD9] hover:bg-[#094FB6] text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                                <span>Add</span>
-                              </button>
-                            </div>
-
-                            {/* Sub-Category Items List */}
-                            <div className="space-y-1.5 max-h-[420px] overflow-y-auto pr-1">
-                              {(currentCat.subCategories?.INDIVIDUAL || []).map((sub) => (
-                                <div
-                                  key={sub}
-                                  className="group p-2.5 rounded-xl border border-[#EDF3FC] hover:border-[#DCE7F9] bg-[#F8FAFD] hover:bg-white flex items-center justify-between text-xs transition-all"
-                                >
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                                    <span className="font-semibold text-[#0A1F5C] truncate">{sub}</span>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRemoveSubCategory('INDIVIDUAL', sub)}
-                                    className="opacity-70 group-hover:opacity-100 p-1 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer"
-                                    title={`Remove "${sub}"`}
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              ))}
-                              {(!currentCat.subCategories?.INDIVIDUAL || currentCat.subCategories.INDIVIDUAL.length === 0) && (
-                                <p className="text-xs text-center py-6 text-[#5B6B8C]">
-                                  No sub-categories yet. Type above to add one.
-                                </p>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* 2. SHOP / BUSINESS SUB-CATEGORIES */}
-                          <div className="bg-white rounded-3xl p-5 border border-[#DCE7F9] shadow-sm space-y-4">
-                            <div className="flex items-center justify-between border-b border-[#EAF2FF] pb-3">
-                              <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-sm font-bold">
-                                  🏪
-                                </div>
-                                <div>
-                                  <h4 className="text-xs sm:text-sm font-bold text-[#0A1F5C]">Shop / Business</h4>
-                                  <span className="text-[10px] text-[#5B6B8C]">
-                                    {currentCat.subCategories?.SHOP_BUSINESS?.length || 0} sub-categories
-                                  </span>
-                                </div>
-                              </div>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
-                                Agencies & Hubs
-                              </span>
-                            </div>
-
-                            {/* Add Sub-Category Input */}
-                            <div className="flex gap-2">
-                              <input
-                                type="text"
-                                placeholder="Add business / agency service..."
-                                value={businessSubCatInput}
-                                onChange={(e) => setBusinessSubCatInput(e.target.value)}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    handleAddSubCategory('SHOP_BUSINESS');
-                                  }
-                                }}
-                                className="flex-1 px-3 py-2 text-xs rounded-xl border border-[#DCE7F9] focus:outline-none focus:border-[#0B5FD9]"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => handleAddSubCategory('SHOP_BUSINESS')}
-                                className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                                <span>Add</span>
-                              </button>
-                            </div>
-
-                            {/* Sub-Category Items List */}
-                            <div className="space-y-1.5 max-h-[420px] overflow-y-auto pr-1">
-                              {(currentCat.subCategories?.SHOP_BUSINESS || []).map((sub) => (
-                                <div
-                                  key={sub}
-                                  className="group p-2.5 rounded-xl border border-[#EDF3FC] hover:border-[#DCE7F9] bg-[#F8FAFD] hover:bg-white flex items-center justify-between text-xs transition-all"
-                                >
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                                    <span className="font-semibold text-[#0A1F5C] truncate">{sub}</span>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRemoveSubCategory('SHOP_BUSINESS', sub)}
-                                    className="opacity-70 group-hover:opacity-100 p-1 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer"
-                                    title={`Remove "${sub}"`}
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              ))}
-                              {(!currentCat.subCategories?.SHOP_BUSINESS || currentCat.subCategories.SHOP_BUSINESS.length === 0) && (
-                                <p className="text-xs text-center py-6 text-[#5B6B8C]">
-                                  No sub-categories yet. Type above to add one.
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </div>
               );
             })()}
