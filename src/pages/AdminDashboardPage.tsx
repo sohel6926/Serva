@@ -102,6 +102,13 @@ import {
   removeWorkType as removePlatformWorkType,
   resetWorkTypesToDefault,
 } from '../data/contractorWorkersData.ts';
+import {
+  type SitePageConfig,
+  type SitePageKey,
+  getStoredSitePagesConfig,
+  updateSitePageConfig,
+  resetSitePagesConfigToDefault,
+} from '../data/sitePagesConfigData.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
 import { BrandLogo } from '../components/common/BrandLogo.tsx';
@@ -126,6 +133,7 @@ type AdminTab =
   | 'orders'
   | 'kyc'
   | 'categories'
+  | 'pages'
   | 'banners'
   | 'roles'
   | 'commission'
@@ -1323,6 +1331,52 @@ export function AdminDashboardPage() {
     setTimeout(() => setCategoryFeedback(null), 3000);
   };
 
+  // Customer Site Pages & Features Control State (Home, Home Services, Contractors, Events, Agriculture, Moving)
+  const [sitePagesConfig, setSitePagesConfig] = useState<SitePageConfig[]>(() => getStoredSitePagesConfig());
+  const [selectedPageControlKey, setSelectedPageControlKey] = useState<'ALL' | SitePageKey>('ALL');
+  const [pageControlFeedback, setPageControlFeedback] = useState<string | null>(null);
+
+  const handleTogglePageEnabled = (pageKey: SitePageKey) => {
+    const updated = updateSitePageConfig(pageKey, (p) => ({ ...p, enabled: !p.enabled }));
+    setSitePagesConfig(updated);
+    const target = updated.find((p) => p.key === pageKey);
+    setPageControlFeedback(
+      `${target?.navLabel || pageKey} page is now ${target?.enabled ? 'Visible' : 'Hidden'} in customer navigation.`
+    );
+    setTimeout(() => setPageControlFeedback(null), 3000);
+  };
+
+  const handleUpdatePageField = (
+    pageKey: SitePageKey,
+    field: 'navLabel' | 'pageTitle' | 'pageSubtitle' | 'ctaLabel' | 'noticeText',
+    value: string
+  ) => {
+    const updated = updateSitePageConfig(pageKey, (p) => ({ ...p, [field]: value }));
+    setSitePagesConfig(updated);
+  };
+
+  const handleTogglePageFeature = (pageKey: SitePageKey, featureKey: string) => {
+    const updated = updateSitePageConfig(pageKey, (p) => ({
+      ...p,
+      features: p.features.map((f) => (f.key === featureKey ? { ...f, enabled: !f.enabled } : f)),
+    }));
+    setSitePagesConfig(updated);
+    const page = updated.find((p) => p.key === pageKey);
+    const feat = page?.features.find((f) => f.key === featureKey);
+    setPageControlFeedback(
+      `${feat?.label || 'Feature'} on ${page?.navLabel || pageKey} is now ${feat?.enabled ? 'ON' : 'OFF'}.`
+    );
+    setTimeout(() => setPageControlFeedback(null), 2500);
+  };
+
+  const handleResetSitePages = () => {
+    if (!window.confirm('Reset all 6 page titles, labels, and feature switches to defaults?')) return;
+    const defaults = resetSitePagesConfigToDefault();
+    setSitePagesConfig(defaults);
+    setPageControlFeedback('All page settings and features reset to defaults.');
+    setTimeout(() => setPageControlFeedback(null), 3000);
+  };
+
   // Staff & Roles State
   const [staffList, setStaffList] = useState<StaffMember[]>(() => getStoredStaff());
   const [staffViewMode, setStaffViewMode] = useState<'list' | 'add'>('list');
@@ -1852,6 +1906,7 @@ export function AdminDashboardPage() {
     { id: 'orders' as const, label: 'Orders & Dispatch', icon: ClipboardList, count: pendingAssignmentOrdersCount },
     { id: 'kyc' as const, label: 'Partner KYC', icon: FileCheck, count: pendingKycCount },
     { id: 'categories' as const, label: 'Categories & Sub-Categories', icon: Layers },
+    { id: 'pages' as const, label: 'Pages & Features', icon: FileText },
     { id: 'banners' as const, label: 'Manage Banners', icon: ImageIcon },
     { id: 'roles' as const, label: 'Staff & Roles', icon: ShieldCheck },
     { id: 'commission' as const, label: 'Commission Setup', icon: Percent },
@@ -3695,6 +3750,235 @@ export function AdminDashboardPage() {
                       })}
                     </div>
                   )}
+                </div>
+              );
+            })()}
+
+            {/* ===================== TAB: PAGES & FEATURES CONTROL ===================== */}
+            {activeTab === 'pages' && (() => {
+              const visiblePages =
+                selectedPageControlKey === 'ALL'
+                  ? sitePagesConfig
+                  : sitePagesConfig.filter((p) => p.key === selectedPageControlKey);
+
+              return (
+                <div className="space-y-6">
+                  {/* Header + Filter Pills */}
+                  <div className="bg-white rounded-3xl p-6 border border-[#DCE7F9] shadow-sm space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <h2 className="text-xl sm:text-2xl font-black text-[#0A1F5C] tracking-tight">
+                          Customer Pages &amp; Features Control
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#5B6B8C] mt-1">
+                          Edit headings, menu names, notices, and turn features ON/OFF for Home, Home Services, Contractors, Events, Agriculture &amp; Moving.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleResetSitePages}
+                        className="px-3.5 py-2.5 rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] hover:bg-[#EBF2FE] text-[#0A1F5C] text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5 text-[#5B6B8C]" />
+                        <span>Reset All Pages</span>
+                      </button>
+                    </div>
+
+                    {pageControlFeedback && (
+                      <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                          <span>{pageControlFeedback}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setPageControlFeedback(null)}
+                          className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EAF2FF]">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPageControlKey('ALL')}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                          selectedPageControlKey === 'ALL'
+                            ? 'bg-[#0B5FD9] text-white'
+                            : 'bg-[#F8FAFD] text-[#0A1F5C] border border-[#DCE7F9] hover:bg-[#EBF2FE]'
+                        }`}
+                      >
+                        All Pages ({sitePagesConfig.length})
+                      </button>
+                      {sitePagesConfig.map((p) => (
+                        <button
+                          key={p.key}
+                          type="button"
+                          onClick={() => setSelectedPageControlKey(p.key)}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors flex items-center gap-1.5 ${
+                            selectedPageControlKey === p.key
+                              ? 'bg-[#0B5FD9] text-white'
+                              : 'bg-[#F8FAFD] text-[#0A1F5C] border border-[#DCE7F9] hover:bg-[#EBF2FE]'
+                          }`}
+                        >
+                          <span>{p.icon}</span>
+                          <span>{p.navLabel}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Separate Editable Section Card for Each Page */}
+                  <div className="space-y-6">
+                    {visiblePages.map((page) => {
+                      const activeFeaturesCount = page.features.filter((f) => f.enabled).length;
+                      return (
+                        <section
+                          key={page.key}
+                          className="bg-white rounded-3xl p-6 border border-[#DCE7F9] shadow-sm space-y-5"
+                        >
+                          {/* Page Section Header */}
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EAF2FF]">
+                            <div className="flex items-center gap-3">
+                              <span className="text-3xl p-2 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9]">
+                                {page.icon}
+                              </span>
+                              <div>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <h3 className="text-lg font-black text-[#0A1F5C]">{page.navLabel}</h3>
+                                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#F1F6FF] text-[#0B5FD9] font-semibold">
+                                    {page.route}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-[#5B6B8C] mt-0.5">
+                                  {activeFeaturesCount} of {page.features.length} features enabled
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2.5 flex-wrap">
+                              <button
+                                type="button"
+                                onClick={() => handleTogglePageEnabled(page.key)}
+                                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer border ${
+                                  page.enabled
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : 'bg-gray-100 text-gray-600 border-gray-200'
+                                }`}
+                              >
+                                <Power className="w-3.5 h-3.5" />
+                                <span>{page.enabled ? 'Visible in Menu' : 'Hidden from Menu'}</span>
+                              </button>
+                              <Link
+                                to={page.route}
+                                className="px-3.5 py-2 rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] hover:bg-[#EBF2FE] text-[#0B5FD9] text-xs font-bold flex items-center gap-1"
+                              >
+                                <span>Open Page</span>
+                                <ArrowUpRight className="w-3.5 h-3.5" />
+                              </Link>
+                            </div>
+                          </div>
+
+                          {/* Editable Text & Content Fields */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                                Sidebar Menu Name
+                              </label>
+                              <input
+                                type="text"
+                                value={page.navLabel}
+                                onChange={(e) => handleUpdatePageField(page.key, 'navLabel', e.target.value)}
+                                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                                Main Button Text
+                              </label>
+                              <input
+                                type="text"
+                                value={page.ctaLabel}
+                                onChange={(e) => handleUpdatePageField(page.key, 'ctaLabel', e.target.value)}
+                                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                                Page Heading
+                              </label>
+                              <input
+                                type="text"
+                                value={page.pageTitle}
+                                onChange={(e) => handleUpdatePageField(page.key, 'pageTitle', e.target.value)}
+                                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                                Page Subtitle / Description
+                              </label>
+                              <input
+                                type="text"
+                                value={page.pageSubtitle}
+                                onChange={(e) => handleUpdatePageField(page.key, 'pageSubtitle', e.target.value)}
+                                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                              />
+                            </div>
+                            <div className="md:col-span-2">
+                              <label className="block text-xs font-bold text-[#0A1F5C] mb-1">
+                                Top Notice / Announcement Banner (optional — leave blank for none)
+                              </label>
+                              <input
+                                type="text"
+                                value={page.noticeText}
+                                onChange={(e) => handleUpdatePageField(page.key, 'noticeText', e.target.value)}
+                                placeholder="e.g. Same-day bookings open until 8:00 PM today!"
+                                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#0B5FD9]"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Page Features & Functionalities ON/OFF Toggles */}
+                          <div className="space-y-2.5 pt-2 border-t border-[#EAF2FF]">
+                            <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6B8C]">
+                              Working Features &amp; Functionalities
+                            </h4>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                              {page.features.map((feat) => (
+                                <div
+                                  key={feat.key}
+                                  className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition-colors ${
+                                    feat.enabled
+                                      ? 'bg-[#F8FAFD] border-[#DCE7F9]'
+                                      : 'bg-gray-50 border-gray-200 opacity-75'
+                                  }`}
+                                >
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-bold text-[#0A1F5C]">{feat.label}</p>
+                                    <p className="text-[11px] text-[#5B6B8C] mt-0.5">{feat.description}</p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleTogglePageFeature(page.key, feat.key)}
+                                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer transition-colors ${
+                                      feat.enabled
+                                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                                    }`}
+                                  >
+                                    {feat.enabled ? 'ON' : 'OFF'}
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </section>
+                      );
+                    })}
+                  </div>
                 </div>
               );
             })()}

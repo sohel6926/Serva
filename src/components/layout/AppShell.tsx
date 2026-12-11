@@ -27,6 +27,13 @@ import { Link, useRouter } from '../../lib/router.tsx';
 import { BrandLogo } from '../common/BrandLogo.tsx';
 import { ScrollRevealObserver } from '../common/ScrollRevealObserver.tsx';
 import { ScrollToTopButton } from '../common/ScrollToTopButton.tsx';
+import {
+  getStoredSitePagesConfig,
+  isPageFeatureEnabled,
+  SITE_PAGES_EVENT,
+  type SitePageConfig,
+  type SitePageKey,
+} from '../../data/sitePagesConfigData.ts';
 
 interface NotificationItem {
   id: string;
@@ -130,6 +137,18 @@ export function AppShell({ children, showServiceSidebar = false }: AppShellProps
     setNotifications((prev) => prev.map((n) => ({ ...n, is_read: 1 })));
   };
 
+  const [sitePages, setSitePages] = useState<SitePageConfig[]>(() => getStoredSitePagesConfig());
+
+  useEffect(() => {
+    const syncPages = () => setSitePages(getStoredSitePagesConfig());
+    window.addEventListener(SITE_PAGES_EVENT, syncPages);
+    window.addEventListener('storage', syncPages);
+    return () => {
+      window.removeEventListener(SITE_PAGES_EVENT, syncPages);
+      window.removeEventListener('storage', syncPages);
+    };
+  }, []);
+
   const navLinks = [
     { to: '/', label: t('navHome') },
     { to: '/services', label: t('navServices') },
@@ -138,14 +157,30 @@ export function AppShell({ children, showServiceSidebar = false }: AppShellProps
     { to: '/support', label: t('navSupport') },
   ];
 
-  const sidebarItems = [
-    { to: '/', label: t('navHome'), icon: Home },
-    { to: '/home-services', label: t('homeServices'), icon: Wrench },
-    { to: '/contractors', label: t('contractors'), icon: HardHat },
-    { to: '/events', label: t('events'), icon: Calendar },
-    { to: '/agriculture', label: t('agriculture'), icon: Sprout },
-    { to: '/moving', label: t('moving'), icon: Truck },
+  const baseSidebarItems: { key: SitePageKey; to: string; defaultLabel: string; icon: typeof Home }[] = [
+    { key: 'home', to: '/', defaultLabel: t('navHome'), icon: Home },
+    { key: 'home-services', to: '/home-services', defaultLabel: t('homeServices'), icon: Wrench },
+    { key: 'contractors', to: '/contractors', defaultLabel: t('contractors'), icon: HardHat },
+    { key: 'events', to: '/events', defaultLabel: t('events'), icon: Calendar },
+    { key: 'agriculture', to: '/agriculture', defaultLabel: t('agriculture'), icon: Sprout },
+    { key: 'moving', to: '/moving', defaultLabel: t('moving'), icon: Truck },
   ];
+
+  const sidebarItems = baseSidebarItems
+    .filter((item) => {
+      const cfg = sitePages.find((p) => p.key === item.key);
+      return cfg ? cfg.enabled : true;
+    })
+    .map((item) => {
+      const cfg = sitePages.find((p) => p.key === item.key);
+      return {
+        to: item.to,
+        label: cfg?.navLabel?.trim() ? cfg.navLabel : item.defaultLabel,
+        icon: item.icon,
+      };
+    });
+
+  const showPartnerCta = isPageFeatureEnabled('home', 'showPartnerCta');
 
   return (
     <div className="min-h-screen flex flex-col relative">
@@ -454,17 +489,19 @@ export function AppShell({ children, showServiceSidebar = false }: AppShellProps
               </div>
 
               {/* Blue Partner CTA Card from Spec Section 3 & Home Services PDF */}
-              <div className="rounded-2xl bg-gradient-to-br from-[#0B5FD9] to-[#1E88FF] text-white p-5 shadow-md">
-                <p className="text-xs font-medium text-blue-100">{t('becomePartnerTitle')}</p>
-                <p className="text-base font-bold mt-1 leading-snug">{t('becomePartnerSub')}</p>
-                <Link
-                  to="/partner/register"
-                  className="mt-4 inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] px-4 py-2 rounded-full bg-white text-[#0B5FD9] font-semibold text-sm hover:bg-blue-50 transition-colors"
-                >
-                  <span>{t('registerNow')}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
+              {showPartnerCta && (
+                <div className="rounded-2xl bg-gradient-to-br from-[#0B5FD9] to-[#1E88FF] text-white p-5 shadow-md">
+                  <p className="text-xs font-medium text-blue-100">{t('becomePartnerTitle')}</p>
+                  <p className="text-base font-bold mt-1 leading-snug">{t('becomePartnerSub')}</p>
+                  <Link
+                    to="/partner/register"
+                    className="mt-4 inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] px-4 py-2 rounded-full bg-white text-[#0B5FD9] font-semibold text-sm hover:bg-blue-50 transition-colors"
+                  >
+                    <span>{t('registerNow')}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              )}
             </aside>
 
             <main

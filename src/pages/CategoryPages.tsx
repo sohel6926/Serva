@@ -25,6 +25,41 @@ import { Link } from '../lib/router.tsx';
 import { EnquiryModal } from '../components/common/EnquiryModal.tsx';
 import { EventPlannersDirectory } from '../components/events/EventPlannersDirectory.tsx';
 import { PorterMovingPage } from './PorterMovingPage.tsx';
+import {
+  getSitePageConfig,
+  SITE_PAGES_EVENT,
+  type SitePageConfig,
+  type SitePageKey,
+} from '../data/sitePagesConfigData.ts';
+
+function useLiveSitePageConfig(pageKey: SitePageKey): SitePageConfig {
+  const [config, setConfig] = useState<SitePageConfig>(() => getSitePageConfig(pageKey));
+  useEffect(() => {
+    const sync = () => setConfig(getSitePageConfig(pageKey));
+    window.addEventListener(SITE_PAGES_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(SITE_PAGES_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, [pageKey]);
+  return config;
+}
+
+function isFeatureOn(cfg: SitePageConfig, featureKey: string): boolean {
+  const found = cfg.features.find((f) => f.key === featureKey);
+  return found ? found.enabled : true;
+}
+
+function PageNoticeBanner({ notice }: { notice?: string }) {
+  if (!notice || !notice.trim()) return null;
+  return (
+    <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+      <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+      <span>{notice}</span>
+    </div>
+  );
+}
 
 interface ServiceRecord {
   id: string;
@@ -382,17 +417,31 @@ const HOME_SERVICE_GROUPS: HomeCategoryGroup[] = [
 export function HomeServicesLandingPage() {
   const { services, loading } = useCategoryServices('home-services');
   const [activeTab, setActiveTab] = useState<string>('all');
+  const pageCfg = useLiveSitePageConfig('home-services');
 
-  const totalServices = HOME_SERVICE_GROUPS.reduce((acc, g) => acc + g.items.length, 0);
-  const activeGroup = HOME_SERVICE_GROUPS.find((g) => g.id === activeTab);
+  const groupFeatureMap: Record<string, string> = {
+    repairing: 'enableRepairing',
+    cleaning: 'enableCleaning',
+    washing: 'enableWashing',
+    cooking: 'enableCooking',
+    painting: 'enablePainting',
+  };
+
+  const enabledGroups = HOME_SERVICE_GROUPS.filter((g) =>
+    isFeatureOn(pageCfg, groupFeatureMap[g.id] || '')
+  );
+
+  const totalServices = enabledGroups.reduce((acc, g) => acc + g.items.length, 0);
+  const activeGroup = enabledGroups.find((g) => g.id === activeTab);
 
   return (
     <div className="space-y-8 pb-16">
+      <PageNoticeBanner notice={pageCfg.noticeText} />
       <CategoryHero
-        title="Home Services"
+        title={pageCfg.navLabel || 'Home Services'}
         subtitle="All essential home services at your doorstep"
         image="/src/assets/images/hero_home_services_1794821794674.jpg"
-        ctaLabel="Book a Service"
+        ctaLabel={pageCfg.ctaLabel || 'Book a Service'}
         ctaTo="/home-services/repairing"
       />
 
@@ -409,10 +458,10 @@ export function HomeServicesLandingPage() {
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-[#0A1F5C] mt-1.5 tracking-tight">
-              Choose a Home Service
+              {pageCfg.pageTitle || 'Choose a Home Service'}
             </h2>
             <p className="text-xs sm:text-sm text-[#5B6B8C] mt-0.5 font-medium">
-              Cleanly separated by category for easy, smooth navigation
+              {pageCfg.pageSubtitle || 'Cleanly separated by category for easy, smooth navigation'}
             </p>
           </div>
 
@@ -449,7 +498,7 @@ export function HomeServicesLandingPage() {
             </span>
           </button>
 
-          {HOME_SERVICE_GROUPS.map((group) => {
+          {enabledGroups.map((group) => {
             const isActive = activeTab === group.id;
             const Icon = group.icon;
             return (
@@ -473,7 +522,7 @@ export function HomeServicesLandingPage() {
         {/* ── Categorized Content ── */}
         {activeTab === 'all' ? (
           <div className="space-y-7">
-            {HOME_SERVICE_GROUPS.map((group) => (
+            {enabledGroups.map((group) => (
               <div key={group.id} className="space-y-3.5">
                 {/* Clean Category Group Header */}
                 <div className="flex items-center justify-between pb-2 border-b border-[#EAF2FF]">
@@ -652,33 +701,39 @@ export function HomeServicesLandingPage() {
 /* 2. CONTRACTORS */
 export function ContractorsLandingPage() {
   const { services, loading } = useCategoryServices('contractors');
+  const pageCfg = useLiveSitePageConfig('contractors');
 
-  const sections = [
+  const allSections = [
     {
+      featureKey: 'enableInteriorDesign',
       title: 'Interior Design',
       desc: 'Photos and videos of residential and commercial interiors uploaded by designers.',
       to: '/contractors/interior-design',
       image: '/src/assets/images/svc_interior_design_1794825494857.jpg',
     },
     {
+      featureKey: 'enableFurnitureDesign',
       title: 'Furniture Design',
       desc: 'Chairs, Sofas, Beds, Tables, Wardrobes, and TV Units with custom build quotes.',
       to: '/contractors/furniture',
       image: '/src/assets/images/svc_furniture_design_1794825495056.jpg',
     },
     {
+      featureKey: 'enableSkilledWorkers',
       title: 'Workers',
       desc: 'Book painters, masons, general labour, electricians, and carpenters by count & days.',
       to: '/contractors/workers',
       image: '/src/assets/images/svc_site_workers_1794825495047.jpg',
     },
     {
+      featureKey: 'enableVehiclesMachinery',
       title: 'Vehicles & Machinery',
       desc: 'Earth-moving, material transport, concrete, and road construction vehicles.',
       to: '/contractors/vehicles',
       image: '/src/assets/images/svc_jcb_machinery_1794825496052.jpg',
     },
     {
+      featureKey: 'enableHomeConstruction',
       title: 'Home Construction (Free Promotion)',
       desc: 'Explore past residential & apartment builds and send a free project enquiry.',
       to: '/contractors/home-construction',
@@ -686,13 +741,19 @@ export function ContractorsLandingPage() {
     },
   ];
 
+  const sections = allSections.filter((s) => isFeatureOn(pageCfg, s.featureKey));
+
   return (
     <div className="space-y-8">
+      <PageNoticeBanner notice={pageCfg.noticeText} />
       <CategoryHero
-        title="Contractors"
-        subtitle="Interior design, furniture, skilled site workers, heavy machinery & free home construction enquiries."
+        title={pageCfg.pageTitle || 'Contractors'}
+        subtitle={
+          pageCfg.pageSubtitle ||
+          'Interior design, furniture, skilled site workers, heavy machinery & free home construction enquiries.'
+        }
         image="/src/assets/images/hero_contractors_1794821794462.jpg"
-        ctaLabel="Explore Interiors"
+        ctaLabel={pageCfg.ctaLabel || 'Explore Interiors'}
         ctaTo="/contractors/interior-design"
       />
 
@@ -773,14 +834,19 @@ const OTHER_EVENT_SERVICES = [
 export function EventsLandingPage() {
   const { services, loading } = useCategoryServices('events');
   const [selectedEventType, setSelectedEventType] = useState(EVENT_TYPES[0]);
+  const pageCfg = useLiveSitePageConfig('events');
 
   return (
     <div className="space-y-8">
+      <PageNoticeBanner notice={pageCfg.noticeText} />
       <CategoryHero
-        title="Events"
-        subtitle="Book one individual specialist or combine multiple launch services into one event quotation."
+        title={pageCfg.pageTitle || 'Events'}
+        subtitle={
+          pageCfg.pageSubtitle ||
+          'Book one individual specialist or combine multiple launch services into one event quotation.'
+        }
         image="/src/assets/images/hero_events_1794821796128.jpg"
-        ctaLabel="Multi-Service Event Planner"
+        ctaLabel={pageCfg.ctaLabel || 'Multi-Service Event Planner'}
         ctaTo="/events/plan"
       />
 
@@ -809,7 +875,9 @@ export function EventsLandingPage() {
       </section>
 
       {/* Verified Nearby Event Planners, Portfolios & Pre-Decided Event Packages */}
-      <EventPlannersDirectory selectedEventType={selectedEventType} />
+      {isFeatureOn(pageCfg, 'enableEventPlanners') && (
+        <EventPlannersDirectory selectedEventType={selectedEventType} />
+      )}
 
       {/* Six Launch Services (DJ is standalone with no subcategories) */}
       <section className="space-y-3">
@@ -862,9 +930,11 @@ export function EventsLandingPage() {
 /* 4. AGRICULTURE */
 export function AgricultureLandingPage() {
   const { services, loading } = useCategoryServices('agriculture');
+  const pageCfg = useLiveSitePageConfig('agriculture');
 
-  const entryPaths = [
+  const allEntryPaths = [
     {
+      featureKey: 'enableBookWorkers',
       num: '01',
       title: 'Book Agricultural Workers',
       desc: 'Hire individual farm workers or teams of 5, 10, 20, or custom counts.',
@@ -873,6 +943,7 @@ export function AgricultureLandingPage() {
       image: '/src/assets/images/svc_agri_workers_1794825499110.jpg',
     },
     {
+      featureKey: 'enableBookServices',
       num: '02',
       title: 'Book Agricultural Services',
       desc: 'Land preparation, harvesting, drone spraying, weeding, irrigation, dairy & sorting.',
@@ -881,6 +952,7 @@ export function AgricultureLandingPage() {
       image: '/src/assets/images/svc_agri_drone_irrigation_1794825499973.jpg',
     },
     {
+      featureKey: 'enableRentMachinery',
       num: '03',
       title: 'Rent Agricultural Machinery',
       desc: 'Tractors, land levellers, combine harvesters, agricultural drones & sprayers.',
@@ -890,13 +962,19 @@ export function AgricultureLandingPage() {
     },
   ];
 
+  const entryPaths = allEntryPaths.filter((p) => isFeatureOn(pageCfg, p.featureKey));
+
   return (
     <div className="space-y-8">
+      <PageNoticeBanner notice={pageCfg.noticeText} />
       <CategoryHero
-        title="Agriculture"
-        subtitle="Connect with verified agricultural worker teams, farm service specialists, and machinery owners."
+        title={pageCfg.pageTitle || 'Agriculture'}
+        subtitle={
+          pageCfg.pageSubtitle ||
+          'Connect with verified agricultural worker teams, farm service specialists, and machinery owners.'
+        }
         image="/src/assets/images/hero_agriculture_1794821795928.jpg"
-        ctaLabel="Book Farm Services"
+        ctaLabel={pageCfg.ctaLabel || 'Book Farm Services'}
         ctaTo="/agriculture/services"
       />
 
@@ -942,7 +1020,13 @@ function TractorIcon({ className }: { className?: string }) {
 
 /* 5. MOVING AND SHIFTING - Porter Logistics & Packers Format */
 export function MovingLandingPage() {
-  return <PorterMovingPage />;
+  const pageCfg = useLiveSitePageConfig('moving');
+  return (
+    <div className="space-y-4">
+      <PageNoticeBanner notice={pageCfg.noticeText} />
+      <PorterMovingPage />
+    </div>
+  );
 }
 
 /* Sub-route Detail Page for Phase 2 (every tile opens a real page with portfolio / details) */
