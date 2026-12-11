@@ -42,6 +42,12 @@ export const CONTRACTOR_WORKER_TRADES: ContractorWorkerTrade[] = [
     dailyRatePaise: 105000, // ₹1,050/day
     specialty: 'Underground drainage, CPVC conduit lines & overhead tank plumbing',
   },
+  {
+    id: 'cw-electrician',
+    name: 'Site Electrician & Wiring Technician',
+    dailyRatePaise: 110000, // ₹1,100/day
+    specialty: 'Concealed conduit wiring, DB box setup, earthing & site power supply',
+  },
 ];
 
 export interface ContractorMachineryItem {

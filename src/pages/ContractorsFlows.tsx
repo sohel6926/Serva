@@ -35,11 +35,68 @@ interface MachineryItem {
 
 const FURNITURE_CATEGORIES = ['Chair', 'Sofa', 'Bed', 'Table', 'Wardrobe', 'TV Unit', 'Modular Kitchen'];
 
+const WORK_TYPES = [
+  'New Construction',
+  'Renovation & Remodelling',
+  'Repair & Maintenance',
+  'Plastering & Painting',
+  'Flooring & Tiling',
+  'Plumbing & Electrical Work',
+  'Centering & Slab Work',
+  'Site Cleanup & Material Shifting',
+  'Other',
+];
+
+const FALLBACK_WORKER_TRADES: WorkerTrade[] = [
+  {
+    id: 'cw-mason',
+    name: 'Master Mason (Brick & Plaster)',
+    dailyRatePaise: 110000,
+    specialty: 'Bricklaying, stone cladding, tile installation & fine plastering',
+  },
+  {
+    id: 'cw-helper',
+    name: 'Site Labour / Construction Helper',
+    dailyRatePaise: 65000,
+    specialty: 'Mortar mixing, bricks & sand carrying, site clearance & cleanup',
+  },
+  {
+    id: 'cw-barbender',
+    name: 'Steel Bender & Centering Specialist',
+    dailyRatePaise: 115000,
+    specialty: 'Slab reinforcement, column tying, rebar fabrication & formwork',
+  },
+  {
+    id: 'cw-carpenter',
+    name: 'Civil & Shuttering Carpenter',
+    dailyRatePaise: 120000,
+    specialty: 'Centering, plywood shuttering, beam framing & safety scaffolding',
+  },
+  {
+    id: 'cw-painter',
+    name: 'Commercial Site Painter',
+    dailyRatePaise: 95000,
+    specialty: 'Exterior weatherproof coating, primer & spray painting',
+  },
+  {
+    id: 'cw-plumber',
+    name: 'Sanitary & Concealed Pipe Plumber',
+    dailyRatePaise: 105000,
+    specialty: 'Underground drainage, CPVC conduit lines & overhead tank plumbing',
+  },
+  {
+    id: 'cw-electrician',
+    name: 'Site Electrician & Wiring Technician',
+    dailyRatePaise: 110000,
+    specialty: 'Concealed conduit wiring, DB box setup, earthing & site power supply',
+  },
+];
+
 export function ContractorsSectionPage({ section }: { section: string }) {
   const { user, city } = useAuth();
   const { navigate } = useRouter();
 
-  const [workerTrades, setWorkerTrades] = useState<WorkerTrade[]>([]);
+  const [workerTrades, setWorkerTrades] = useState<WorkerTrade[]>(FALLBACK_WORKER_TRADES);
   const [machinery, setMachinery] = useState<MachineryItem[]>([]);
 
   // Shared booking state
@@ -54,6 +111,8 @@ export function ContractorsSectionPage({ section }: { section: string }) {
 
   // Workers state
   const [selectedTradeId, setSelectedTradeId] = useState('cw-mason');
+  const [workType, setWorkType] = useState('New Construction');
+  const [customWorkType, setCustomWorkType] = useState('');
   const [workerCount, setWorkerCount] = useState(4);
   const [days, setDays] = useState(5);
 
@@ -80,7 +139,9 @@ export function ContractorsSectionPage({ section }: { section: string }) {
     fetch('/api/contractors/catalog')
       .then((r) => r.json())
       .then((d) => {
-        setWorkerTrades(d.workerTrades ?? []);
+        if (Array.isArray(d.workerTrades) && d.workerTrades.length > 0) {
+          setWorkerTrades(d.workerTrades);
+        }
         setMachinery(d.machinery ?? []);
       })
       .catch(() => {});
@@ -122,6 +183,12 @@ export function ContractorsSectionPage({ section }: { section: string }) {
         ? 'concrete-road-machinery'
         : 'jcb-excavator';
 
+    const resolvedWorkType = workType === 'Other' ? (customWorkType.trim() || 'Other Construction Work') : workType;
+    const finalNotes =
+      section === 'workers'
+        ? [`Type of Work: ${resolvedWorkType}`, notes.trim()].filter(Boolean).join('\n')
+        : notes;
+
     setSubmitting(true);
     try {
       const res = await fetch('/api/contractors/book', {
@@ -134,6 +201,7 @@ export function ContractorsSectionPage({ section }: { section: string }) {
           scheduledTime,
           address: { line1: line1.trim(), area: area.trim(), city, pincode: pincode.trim() },
           workerTradeId: selectedTradeId,
+          workType: resolvedWorkType,
           workerCount,
           days,
           machineId: selectedMachineId,
@@ -141,7 +209,7 @@ export function ContractorsSectionPage({ section }: { section: string }) {
           operatorRequired,
           furnitureCategory,
           interiorRoomType,
-          notes,
+          notes: finalNotes,
         }),
       });
       const d = await res.json();
@@ -391,9 +459,14 @@ export function ContractorsSectionPage({ section }: { section: string }) {
 
             {section === 'workers' && (
               <div className="space-y-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#5B6B8C] flex items-center gap-1.5">
-                  <Hammer className="w-4 h-4 text-[#0B5FD9]" /> Select Trade, Count & Days
-                </p>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#5B6B8C] flex items-center gap-1.5">
+                    <Hammer className="w-4 h-4 text-[#0B5FD9]" /> What type of workers are needed?
+                  </p>
+                  <p className="text-xs text-[#5B6B8C] mt-1">
+                    Choose the worker type, number of workers, and how many days you need them.
+                  </p>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {workerTrades.map((t) => (
                     <button
@@ -413,6 +486,34 @@ export function ContractorsSectionPage({ section }: { section: string }) {
                       </p>
                     </button>
                   ))}
+                </div>
+
+                <div>
+                  <label htmlFor="cw-work-type" className="block text-xs font-semibold text-[#0A1F5C] mb-1">
+                    What type of work is needed?
+                  </label>
+                  <select
+                    id="cw-work-type"
+                    value={workType}
+                    onChange={(e) => setWorkType(e.target.value)}
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white"
+                  >
+                    {WORK_TYPES.map((wt) => (
+                      <option key={wt} value={wt}>
+                        {wt}
+                      </option>
+                    ))}
+                  </select>
+                  {workType === 'Other' && (
+                    <input
+                      type="text"
+                      aria-label="Describe the type of work"
+                      value={customWorkType}
+                      onChange={(e) => setCustomWorkType(e.target.value)}
+                      placeholder="Describe the type of work needed..."
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm mt-2"
+                    />
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -679,6 +780,21 @@ export function ContractorsSectionPage({ section }: { section: string }) {
                 Estimated
               </span>
             </div>
+            {section === 'workers' && activeTrade && (
+              <div className="text-xs text-[#5B6B8C] space-y-1">
+                <p>
+                  Worker type: <strong className="text-[#0A1F5C]">{activeTrade.name}</strong> ·{' '}
+                  <strong className="text-[#0A1F5C]">{workerCount}</strong> workers ×{' '}
+                  <strong className="text-[#0A1F5C]">{days}</strong> days
+                </p>
+                <p>
+                  Type of work:{' '}
+                  <strong className="text-[#0A1F5C]">
+                    {workType === 'Other' ? (customWorkType.trim() || 'Other Construction Work') : workType}
+                  </strong>
+                </p>
+              </div>
+            )}
             <p className="text-sm font-mono-num font-bold text-[#0B5FD9]">
               {section === 'workers' && activeTrade
                 ? `Est. ₹${Math.round(
