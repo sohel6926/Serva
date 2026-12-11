@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
+import { EditableDropdown } from '../components/common/EditableDropdown.tsx';
 
 export type MovingServiceType = 'TRUCK' | 'TWO_WHEELER' | 'PACKERS_MOVERS';
 
@@ -374,17 +375,13 @@ export function PorterMovingPage() {
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-[#0B5FD9] shrink-0" />
                 <span className="text-xs font-bold text-[#5B6B8C]">City:</span>
-                <select
+                <EditableDropdown
+                  ariaLabel="City"
+                  fieldId="mv_cities"
                   value={selectedCity}
-                  onChange={(e) => setSelectedCity(e.target.value)}
+                  onChange={setSelectedCity}
                   className="bg-[#F4F8FE] border border-[#DCE7F9] rounded-xl px-3 py-1.5 text-xs font-black text-[#0A1F5C] focus:outline-none focus:border-[#0B5FD9] cursor-pointer"
-                >
-                  {CITIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
 
               {/* 3 Service Cards: Truck | Two Wheeler | Packers & Movers */}

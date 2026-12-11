@@ -13,6 +13,7 @@ import { PortfolioGallery } from '../components/gallery/PortfolioGallery.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
 import { EventPlannersDirectory } from '../components/events/EventPlannersDirectory.tsx';
+import { EditableDropdown } from '../components/common/EditableDropdown.tsx';
 
 interface LaunchService {
   slug: 'decoration' | 'catering' | 'dance' | 'singing' | 'photography' | 'dj';
@@ -265,18 +266,12 @@ export function EventServiceFlowPage({ serviceSlug }: { serviceSlug: string }) {
               <label htmlFor="ev-type" className="block text-xs font-semibold text-[#0A1F5C] mb-1">
                 Event Type
               </label>
-              <select
+              <EditableDropdown
                 id="ev-type"
+                fieldId="ev_event_types"
                 value={eventType}
-                onChange={(e) => setEventType(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white"
-              >
-                {eventTypes.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
+                onChange={setEventType}
+              />
             </div>
             <div>
               <label htmlFor="ev-name" className="block text-xs font-semibold text-[#0A1F5C] mb-1">

@@ -15,11 +15,13 @@ import { PortfolioGallery } from '../components/gallery/PortfolioGallery.tsx';
 import { InteriorDesignersDirectory } from '../components/contractors/InteriorDesignersDirectory.tsx';
 import type { InteriorDesigner } from '../data/interiorDesignersData.ts';
 import {
+  addWorkType,
   CONTRACTOR_WORKERS_EVENT,
   getStoredWorkerTrades,
   getStoredWorkTypes,
   type WorkerTradeOption,
 } from '../data/contractorWorkersData.ts';
+import { EditableDropdown } from '../components/common/EditableDropdown.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
 
@@ -321,17 +323,12 @@ export function ContractorsSectionPage({ section }: { section: string }) {
                   <label htmlFor="hc-type" className="block text-xs font-semibold text-[#0A1F5C] mb-1">
                     Project / Building Type
                   </label>
-                  <select
+                  <EditableDropdown
                     id="hc-type"
+                    fieldId="con_building_types"
                     value={buildingType}
-                    onChange={(e) => setBuildingType(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white"
-                  >
-                    <option>Residential Independent House (G+1)</option>
-                    <option>Duplex Villa</option>
-                    <option>Apartment Block (G+4 / G+5)</option>
-                    <option>Renovation & Floor Extension</option>
-                  </select>
+                    onChange={setBuildingType}
+                  />
                 </div>
 
                 <div>
@@ -453,18 +450,13 @@ export function ContractorsSectionPage({ section }: { section: string }) {
                   <label htmlFor="cw-work-type" className="block text-xs font-semibold text-[#0A1F5C] mb-1">
                     What type of work is needed?
                   </label>
-                  <select
+                  <EditableDropdown
                     id="cw-work-type"
                     value={workType}
-                    onChange={(e) => setWorkType(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white"
-                  >
-                    {workTypes.map((wt) => (
-                      <option key={wt} value={wt}>
-                        {wt}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setWorkType}
+                    options={workTypes}
+                    onAddOption={(val) => setWorkTypes(addWorkType(val))}
+                  />
                   {workType === 'Other' && (
                     <input
                       type="text"
@@ -643,17 +635,12 @@ export function ContractorsSectionPage({ section }: { section: string }) {
                   <label htmlFor="int-room" className="block text-xs font-semibold text-[#0A1F5C] mb-1">
                     Interior Scope
                   </label>
-                  <select
+                  <EditableDropdown
                     id="int-room"
+                    fieldId="con_interior_scopes"
                     value={interiorRoomType}
-                    onChange={(e) => setInteriorRoomType(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white"
-                  >
-                    <option>Full 3 BHK Home</option>
-                    <option>Modular Kitchen Only</option>
-                    <option>Living & Dining Room</option>
-                    <option>Office / Commercial Interior</option>
-                  </select>
+                    onChange={setInteriorRoomType}
+                  />
                 </div>
               </div>
             )}
@@ -676,18 +663,12 @@ export function ContractorsSectionPage({ section }: { section: string }) {
                 <label htmlFor="con-time" className="block text-xs font-semibold text-[#0A1F5C] mb-1">
                   Time Slot (12-hour)
                 </label>
-                <select
+                <EditableDropdown
                   id="con-time"
+                  fieldId="con_time_slots"
                   value={scheduledTime}
-                  onChange={(e) => setScheduledTime(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white"
-                >
-                  {['08:00 AM', '09:00 AM', '11:00 AM', '02:00 PM', '04:00 PM'].map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setScheduledTime}
+                />
               </div>
             </div>
 

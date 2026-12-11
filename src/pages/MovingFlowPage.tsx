@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AlertCircle, ArrowRight, Box, Info, Truck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
+import { EditableDropdown } from '../components/common/EditableDropdown.tsx';
 
 interface BoxSpec {
   id: 'small' | 'medium' | 'large' | 'xl' | 'custom';
@@ -399,18 +400,13 @@ export function MovingFlowPage({ serviceSlug }: { serviceSlug: string }) {
               Item Inventory & Fragile Tagging
             </p>
             <div className="flex flex-wrap gap-2">
-              <select
-                aria-label="Item category"
+              <EditableDropdown
+                ariaLabel="Item category"
+                fieldId="mv_item_categories"
                 value={itemCat}
-                onChange={(e) => setItemCat(e.target.value)}
+                onChange={setItemCat}
                 className="min-h-[40px] px-3 rounded-xl border border-[#DCE7F9] text-xs bg-white"
-              >
-                {inventoryCats.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+              />
               <input
                 type="text"
                 value={itemName}

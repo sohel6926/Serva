@@ -109,6 +109,18 @@ import {
   updateSitePageConfig,
   resetSitePagesConfigToDefault,
 } from '../data/sitePagesConfigData.ts';
+import {
+  type DropdownFieldConfig,
+  DROPDOWN_OPTIONS_EVENT,
+  getStoredDropdownFields,
+  renameDropdownFieldLabel,
+  addDropdownOption,
+  renameDropdownOption,
+  removeDropdownOption,
+  addCustomDropdownField,
+  resetDropdownField,
+} from '../data/dropdownOptionsData.ts';
+import { EditableDropdown } from '../components/common/EditableDropdown.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
 import { BrandLogo } from '../components/common/BrandLogo.tsx';
@@ -1375,6 +1387,86 @@ export function AdminDashboardPage() {
     setSitePagesConfig(defaults);
     setPageControlFeedback('All page settings and features reset to defaults.');
     setTimeout(() => setPageControlFeedback(null), 3000);
+  };
+
+  // Editable Fields & Dropdown Options per Category & Sub-Category
+  const [dropdownFields, setDropdownFields] = useState<DropdownFieldConfig[]>(() => getStoredDropdownFields());
+  const [dropdownOptionDrafts, setDropdownOptionDrafts] = useState<Record<string, string>>({});
+  const [dropdownPreviewValues, setDropdownPreviewValues] = useState<Record<string, string>>({});
+  const [editingFieldLabelId, setEditingFieldLabelId] = useState<string | null>(null);
+  const [editingFieldLabelVal, setEditingFieldLabelVal] = useState('');
+  const [editingOptionKey, setEditingOptionKey] = useState<string | null>(null);
+  const [editingOptionVal, setEditingOptionVal] = useState('');
+  const [addingFieldForCat, setAddingFieldForCat] = useState<string | null>(null);
+  const [newFieldLabel, setNewFieldLabel] = useState('');
+  const [newFieldSubCat, setNewFieldSubCat] = useState('');
+  const [newFieldOptionsText, setNewFieldOptionsText] = useState('');
+
+  useEffect(() => {
+    const syncFields = () => setDropdownFields(getStoredDropdownFields());
+    window.addEventListener(DROPDOWN_OPTIONS_EVENT, syncFields);
+    window.addEventListener('storage', syncFields);
+    return () => {
+      window.removeEventListener(DROPDOWN_OPTIONS_EVENT, syncFields);
+      window.removeEventListener('storage', syncFields);
+    };
+  }, []);
+
+  const handleSaveFieldLabel = (fieldId: string) => {
+    if (!editingFieldLabelVal.trim()) return;
+    const updated = renameDropdownFieldLabel(fieldId, editingFieldLabelVal);
+    setDropdownFields(updated);
+    setEditingFieldLabelId(null);
+    setCategoryFeedback(`Renamed field to "${editingFieldLabelVal.trim()}".`);
+    setTimeout(() => setCategoryFeedback(null), 3000);
+  };
+
+  const handleAddFieldOption = (fieldId: string) => {
+    const draft = dropdownOptionDrafts[fieldId] || '';
+    if (!draft.trim()) return;
+    const updated = addDropdownOption(fieldId, draft);
+    setDropdownFields(updated);
+    setDropdownOptionDrafts((prev) => ({ ...prev, [fieldId]: '' }));
+    setCategoryFeedback(`Added option "${draft.trim()}".`);
+    setTimeout(() => setCategoryFeedback(null), 2500);
+  };
+
+  const handleSaveDropdownOption = (fieldId: string, oldOpt: string) => {
+    if (!editingOptionVal.trim()) return;
+    const updated = renameDropdownOption(fieldId, oldOpt, editingOptionVal);
+    setDropdownFields(updated);
+    setEditingOptionKey(null);
+    setCategoryFeedback(`Updated option "${oldOpt}" to "${editingOptionVal.trim()}".`);
+    setTimeout(() => setCategoryFeedback(null), 2500);
+  };
+
+  const handleRemoveDropdownOption = (fieldId: string, opt: string) => {
+    const updated = removeDropdownOption(fieldId, opt);
+    setDropdownFields(updated);
+    setCategoryFeedback(`Removed option "${opt}".`);
+    setTimeout(() => setCategoryFeedback(null), 2500);
+  };
+
+  const handleCreateCustomField = (e: React.FormEvent, categoryId: string) => {
+    e.preventDefault();
+    if (!newFieldLabel.trim()) return;
+    const opts = newFieldOptionsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const updated = addCustomDropdownField({
+      categoryId,
+      subCategoryLabel: newFieldSubCat || 'General',
+      label: newFieldLabel,
+      options: opts.length > 0 ? opts : ['Option 1', 'Option 2'],
+    });
+    setDropdownFields(updated);
+    setAddingFieldForCat(null);
+    setNewFieldLabel('');
+    setNewFieldSubCat('');
+    setNewFieldOptionsText('');
+    setCategoryFeedback(`Added field "${newFieldLabel.trim()}".`);
+    setTimeout(() => setCategoryFeedback(null), 3000);
   };
 
   // Staff & Roles State
@@ -3468,6 +3560,295 @@ export function AdminDashboardPage() {
                                 );
                               })}
                             </div>
+
+                            {/* Editable Fields & Dropdown Options for this Category & Sub-Categories */}
+                            {(() => {
+                              const catFields = dropdownFields.filter((f) => {
+                                if (f.categoryId === cat.id) return true;
+                                const catLower = cat.name.toLowerCase();
+                                if (f.categoryId === 'home-services' && catLower.includes('home')) return true;
+                                if (f.categoryId === 'contractors' && catLower.includes('contractor')) return true;
+                                if (f.categoryId === 'agriculture' && catLower.includes('agri')) return true;
+                                if (f.categoryId === 'events' && catLower.includes('event')) return true;
+                                if (f.categoryId === 'moving' && catLower.includes('mov')) return true;
+                                return false;
+                              });
+
+                              return (
+                                <div className="pt-4 border-t border-[#EAF2FF] space-y-4">
+                                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div>
+                                      <h4 className="text-sm font-bold text-[#0A1F5C]">
+                                        Editable Fields &amp; Dropdown Options ({catFields.length})
+                                      </h4>
+                                      <p className="text-[11px] text-[#5B6B8C]">
+                                        Edit field labels, add/edit/remove dropdown options, or add more options directly from the dropdown button.
+                                      </p>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setAddingFieldForCat(addingFieldForCat === cat.id ? null : cat.id);
+                                        setNewFieldLabel('');
+                                        setNewFieldSubCat('');
+                                        setNewFieldOptionsText('');
+                                      }}
+                                      className="px-3 py-1.5 rounded-xl bg-[#EBF2FE] hover:bg-[#DCE7F9] text-[#0B5FD9] text-xs font-bold flex items-center gap-1 self-start sm:self-auto cursor-pointer"
+                                    >
+                                      <Plus className="w-3.5 h-3.5" />
+                                      <span>Add New Field / Dropdown</span>
+                                    </button>
+                                  </div>
+
+                                  {addingFieldForCat === cat.id && (
+                                    <form
+                                      onSubmit={(e) => handleCreateCustomField(e, cat.id)}
+                                      className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#0B5FD9]/40 space-y-3"
+                                    >
+                                      <p className="text-xs font-bold text-[#0A1F5C]">
+                                        New Dropdown Field for {cat.name}
+                                      </p>
+                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        <input
+                                          type="text"
+                                          value={newFieldLabel}
+                                          onChange={(e) => setNewFieldLabel(e.target.value)}
+                                          placeholder="Field Label (e.g. Service Priority)"
+                                          className="px-3 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-white"
+                                          required
+                                        />
+                                        <input
+                                          type="text"
+                                          value={newFieldSubCat}
+                                          onChange={(e) => setNewFieldSubCat(e.target.value)}
+                                          placeholder="Sub-Category (e.g. Kitchen Repair)"
+                                          className="px-3 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-white"
+                                        />
+                                      </div>
+                                      <div className="flex flex-col sm:flex-row gap-2">
+                                        <input
+                                          type="text"
+                                          value={newFieldOptionsText}
+                                          onChange={(e) => setNewFieldOptionsText(e.target.value)}
+                                          placeholder="Initial options separated by comma (e.g. Standard, Express, Same-Day)"
+                                          className="flex-1 px-3 py-2 text-xs rounded-xl border border-[#DCE7F9] bg-white"
+                                        />
+                                        <div className="flex gap-2">
+                                          <button
+                                            type="submit"
+                                            className="px-4 py-2 rounded-xl bg-[#0B5FD9] text-white text-xs font-bold cursor-pointer"
+                                          >
+                                            Save Field
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => setAddingFieldForCat(null)}
+                                            className="px-3 py-2 rounded-xl border border-[#DCE7F9] bg-white text-xs font-semibold text-[#5B6B8C] cursor-pointer"
+                                          >
+                                            Cancel
+                                          </button>
+                                        </div>
+                                      </div>
+                                    </form>
+                                  )}
+
+                                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                    {catFields.map((field) => {
+                                      const isEditingLabel = editingFieldLabelId === field.id;
+                                      const previewVal =
+                                        dropdownPreviewValues[field.id] || field.options[0] || '';
+                                      return (
+                                        <div
+                                          key={field.id}
+                                          className="p-4 rounded-2xl bg-[#F8FAFD] border border-[#DCE7F9] space-y-3"
+                                        >
+                                          <div className="flex items-start justify-between gap-2">
+                                            <div className="min-w-0 flex-1">
+                                              {isEditingLabel ? (
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                  <input
+                                                    type="text"
+                                                    value={editingFieldLabelVal}
+                                                    onChange={(e) => setEditingFieldLabelVal(e.target.value)}
+                                                    onKeyDown={(e) => {
+                                                      if (e.key === 'Enter') {
+                                                        e.preventDefault();
+                                                        handleSaveFieldLabel(field.id);
+                                                      }
+                                                    }}
+                                                    className="px-2.5 py-1 text-xs font-bold rounded-lg border border-[#0B5FD9] bg-white"
+                                                    autoFocus
+                                                  />
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => handleSaveFieldLabel(field.id)}
+                                                    className="px-2.5 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
+                                                  >
+                                                    Save
+                                                  </button>
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => setEditingFieldLabelId(null)}
+                                                    className="px-2 py-1 rounded-lg border border-[#DCE7F9] bg-white text-[11px] text-[#5B6B8C] cursor-pointer"
+                                                  >
+                                                    Cancel
+                                                  </button>
+                                                </div>
+                                              ) : (
+                                                <div className="flex items-center gap-1.5">
+                                                  <h5 className="text-xs sm:text-sm font-bold text-[#0A1F5C] truncate">
+                                                    {field.label}
+                                                  </h5>
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                      setEditingFieldLabelId(field.id);
+                                                      setEditingFieldLabelVal(field.label);
+                                                    }}
+                                                    className="p-1 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-white cursor-pointer"
+                                                    title="Edit field label"
+                                                  >
+                                                    <Edit3 className="w-3 h-3" />
+                                                  </button>
+                                                </div>
+                                              )}
+                                              <p className="text-[11px] text-[#5B6B8C]">
+                                                Sub-Category: {field.subCategoryLabel} &middot; {field.options.length} options
+                                              </p>
+                                            </div>
+                                            <button
+                                              type="button"
+                                              onClick={() => setDropdownFields(resetDropdownField(field.id))}
+                                              className="px-2 py-1 rounded-lg border border-[#DCE7F9] bg-white hover:bg-[#EBF2FE] text-[10px] font-bold text-[#0A1F5C] flex items-center gap-1 shrink-0 cursor-pointer"
+                                              title="Reset field options to default"
+                                            >
+                                              <RefreshCw className="w-2.5 h-2.5 text-[#5B6B8C]" />
+                                              <span>Reset</span>
+                                            </button>
+                                          </div>
+
+                                          {/* Live Dropdown Preview with "+ Add more option..." inside dropdown */}
+                                          <div>
+                                            <span className="block text-[10px] font-bold uppercase text-[#5B6B8C] mb-1">
+                                              Live Dropdown (try &ldquo;+ Add more option...&rdquo;)
+                                            </span>
+                                            <EditableDropdown
+                                              fieldId={field.id}
+                                              value={previewVal}
+                                              onChange={(val) =>
+                                                setDropdownPreviewValues((prev) => ({ ...prev, [field.id]: val }))
+                                              }
+                                              className="w-full min-h-[38px] px-3 rounded-xl border border-[#DCE7F9] text-xs bg-white font-semibold text-[#0A1F5C]"
+                                            />
+                                          </div>
+
+                                          {/* Quick Add Option Input */}
+                                          <div className="flex gap-2">
+                                            <input
+                                              type="text"
+                                              value={dropdownOptionDrafts[field.id] || ''}
+                                              onChange={(e) =>
+                                                setDropdownOptionDrafts((prev) => ({
+                                                  ...prev,
+                                                  [field.id]: e.target.value,
+                                                }))
+                                              }
+                                              onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                  e.preventDefault();
+                                                  handleAddFieldOption(field.id);
+                                                }
+                                              }}
+                                              placeholder={`Add option to ${field.label}...`}
+                                              className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-[#DCE7F9] bg-white focus:outline-none focus:border-[#0B5FD9]"
+                                            />
+                                            <button
+                                              type="button"
+                                              onClick={() => handleAddFieldOption(field.id)}
+                                              className="px-3 py-1.5 rounded-xl bg-[#0B5FD9] hover:bg-[#094FB6] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                                            >
+                                              <Plus className="w-3.5 h-3.5" />
+                                              <span>Add</span>
+                                            </button>
+                                          </div>
+
+                                          {/* Editable Options List */}
+                                          <div className="space-y-1 max-h-44 overflow-y-auto pr-1">
+                                            {field.options.map((opt) => {
+                                              const optKey = `${field.id}:${opt}`;
+                                              const isEditingOpt = editingOptionKey === optKey;
+                                              return (
+                                                <div
+                                                  key={opt}
+                                                  className="px-3 py-2 rounded-xl bg-white border border-[#EAF2FF] flex items-center justify-between gap-2 text-xs"
+                                                >
+                                                  {isEditingOpt ? (
+                                                    <div className="flex items-center gap-1.5 flex-1">
+                                                      <input
+                                                        type="text"
+                                                        value={editingOptionVal}
+                                                        onChange={(e) => setEditingOptionVal(e.target.value)}
+                                                        onKeyDown={(e) => {
+                                                          if (e.key === 'Enter') {
+                                                            e.preventDefault();
+                                                            handleSaveDropdownOption(field.id, opt);
+                                                          }
+                                                        }}
+                                                        className="flex-1 px-2 py-1 text-xs rounded-lg border border-[#0B5FD9]"
+                                                        autoFocus
+                                                      />
+                                                      <button
+                                                        type="button"
+                                                        onClick={() => handleSaveDropdownOption(field.id, opt)}
+                                                        className="px-2 py-1 rounded-lg bg-[#0B5FD9] text-white text-[11px] font-bold cursor-pointer"
+                                                      >
+                                                        Save
+                                                      </button>
+                                                      <button
+                                                        type="button"
+                                                        onClick={() => setEditingOptionKey(null)}
+                                                        className="px-2 py-1 rounded-lg border border-[#DCE7F9] text-[11px] text-[#5B6B8C] cursor-pointer"
+                                                      >
+                                                        Cancel
+                                                      </button>
+                                                    </div>
+                                                  ) : (
+                                                    <>
+                                                      <span className="font-medium text-[#0A1F5C] truncate">{opt}</span>
+                                                      <div className="flex items-center gap-1 shrink-0">
+                                                        <button
+                                                          type="button"
+                                                          onClick={() => {
+                                                            setEditingOptionKey(optKey);
+                                                            setEditingOptionVal(opt);
+                                                          }}
+                                                          className="p-1 rounded-lg text-[#5B6B8C] hover:text-[#0B5FD9] hover:bg-[#EBF2FE] cursor-pointer"
+                                                          title={`Edit ${opt}`}
+                                                        >
+                                                          <Edit3 className="w-3 h-3" />
+                                                        </button>
+                                                        <button
+                                                          type="button"
+                                                          onClick={() => handleRemoveDropdownOption(field.id, opt)}
+                                                          className="p-1 rounded-lg text-[#5B6B8C] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                                          title={`Remove ${opt}`}
+                                                        >
+                                                          <Trash2 className="w-3 h-3" />
+                                                        </button>
+                                                      </div>
+                                                    </>
+                                                  )}
+                                                </div>
+                                              );
+                                            })}
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              );
+                            })()}
 
                             {/* Dedicated Skilled Construction Workers Options inside Contractors Section */}
                             {isContractorsCat && (

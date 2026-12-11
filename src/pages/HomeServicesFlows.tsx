@@ -16,6 +16,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { PortfolioGallery } from '../components/gallery/PortfolioGallery.tsx';
+import { EditableDropdown } from '../components/common/EditableDropdown.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
 
@@ -210,18 +211,12 @@ function ScheduleAddressFields({
           <label htmlFor="hs-time" className="block text-xs font-semibold text-[#0A1F5C] mb-1">
             Time Slot (12-hour)
           </label>
-          <select
+          <EditableDropdown
             id="hs-time"
+            fieldId="hs_time_slots"
             value={time}
-            onChange={(e) => setTime(e.target.value)}
-            className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white"
-          >
-            {['08:00 AM', '10:00 AM', '12:00 PM', '02:00 PM', '04:00 PM', '06:00 PM'].map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+            onChange={setTime}
+          />
         </div>
       </div>
 

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, Info, ShieldCheck, Sprout, Users, Wrench } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Link, useRouter } from '../lib/router.tsx';
+import { EditableDropdown } from '../components/common/EditableDropdown.tsx';
 
 export interface AgriWorkTypeOption {
   id: string;
@@ -491,18 +492,13 @@ export function AgricultureFlowPage({ entryPath }: { entryPath: 'workers' | 'ser
                     <label htmlFor="ag-crop" className="block text-xs font-bold text-[#0A1F5C] mb-1.5">
                       Type of Crop (పంట రకం) *
                     </label>
-                    <select
+                    <EditableDropdown
                       id="ag-crop"
+                      fieldId="ag_crop_types"
                       value={cropType}
-                      onChange={(e) => setCropType(e.target.value)}
+                      onChange={setCropType}
                       className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE7F9] text-sm bg-white font-semibold text-[#0A1F5C]"
-                    >
-                      {AGRI_CROP_OPTIONS.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
+                    />
                     {cropType === 'Other Crop' && (
                       <input
                         type="text"
